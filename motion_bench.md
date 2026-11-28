@@ -1,5 +1,57 @@
 # Motion: simple alternatives vs production (identical R1 samples)
 
+
+# Set A: every issue time where production, persistence, steering and pair_median all had a forecast
+
+Samples: 651 issue times x 9 points where every method had a forecast and the next 60 min was observed. Per storm: Nov 15 217, Nov 18 217, Nov 24 217.
+
+## R1: 60-min rain error, wet cases (MAE, inches; lower is better)
+
+| Method | Nov 15 | Nov 18 | Nov 24 | Pooled | Pooled bias |
+|---|---|---|---|---|---|
+| production | 0.0507 | 0.1149 | 0.0781 | 0.0853 | -0.0141 |
+| persistence | 0.0698 | 0.1678 | 0.0919 | 0.1187 | -0.0039 |
+| steering | 0.0460 | 0.0992 | 0.0701 | 0.0750 | -0.0324 |
+| pair_median | 0.0691 | 0.1435 | 0.0878 | 0.1066 | -0.0145 |
+
+## By lead time (pooled MAE, wet cases)
+
+| Method | 0-15 | 15-30 | 30-60 |
+|---|---|---|---|
+| production | 0.0286 | 0.0390 | 0.0662 |
+| persistence | 0.0362 | 0.0456 | 0.0802 |
+| steering | 0.0252 | 0.0344 | 0.0612 |
+| pair_median | 0.0341 | 0.0421 | 0.0737 |
+
+## By observed 60-min rain (pooled MAE; all cases in the bin)
+
+| Method | < 0.05 | 0.05-0.20 | >= 0.20 |
+|---|---|---|---|
+| production | 0.0095 (n=3778) | 0.0741 (n=1198) | 0.1908 (n=883) |
+| persistence | 0.0160 (n=3778) | 0.1121 (n=1198) | 0.2432 (n=883) |
+| steering | 0.0081 (n=3778) | 0.0575 (n=1198) | 0.1766 (n=883) |
+| pair_median | 0.0128 (n=3778) | 0.0977 (n=1198) | 0.2271 (n=883) |
+
+## Heavy (>= 0.20" in 60 min): hits / misses / false alarms, pooled
+
+| Method | Hits | Misses | False alarms | CSI |
+|---|---|---|---|---|
+| production | 620 | 263 | 196 | 0.575 |
+| persistence | 468 | 415 | 280 | 0.402 |
+| steering | 598 | 285 | 96 | 0.611 |
+| pair_median | 471 | 412 | 198 | 0.436 |
+
+## Production confidence vs its own R1 error (pooled MAE, wet cases)
+
+| Confidence | Issue times | Production MAE | Persistence MAE, same samples |
+|---|---|---|---|
+| high | 89 | 0.0556 | 0.0715 |
+| medium | 16 | 0.1020 | 0.1445 |
+| low | 546 | 0.0881 | 0.1233 |
+| (steering fallback used) | 210 | 0.1110 | 0.1649 |
+
+# Set B: the subset of A where at least 2 consecutive pairs moved >= 3 km/h, so pair_median_mv exists
+
 Samples: 101 issue times x 9 points where every method had a forecast and the next 60 min was observed. Per storm: Nov 15 33, Nov 18 35, Nov 24 33.
 
 ## R1: 60-min rain error, wet cases (MAE, inches; lower is better)
