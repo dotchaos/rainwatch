@@ -37,6 +37,8 @@ from rainwatch.net import session  # noqa: E402
 from rainwatch.sources import radar  # noqa: E402
 
 METHODS = ["production", "persistence", "steering", "pair_median", "pair_median_mv"]
+CORE = METHODS[:4]          # sample set A: these four have a forecast at (nearly) every time
+# sample set B: the subset of A where pair_median_mv also exists (>= 2 moving pairs); reported separately
 LEADS = {"0-15": range(1, 4), "15-30": range(4, 7), "30-60": range(7, 13)}
 INTENS = [("< 0.05", 0, 0.05), ("0.05-0.20", 0.05, 0.20), (">= 0.20", 0.20, 99)]
 
@@ -121,12 +123,12 @@ def main():
                 if len(mv) >= 2:
                     vec["pair_median_mv"] = (float(np.median([p[0] for p in mv])), float(np.median([p[1] for p in mv])))
             obs_frames = [fr.get(t + timedelta(minutes=5 * k)) for k in range(1, 13)]
-            if all(f is not None for f in obs_frames) and all(k in vec for k in METHODS):
+            if all(f is not None for f in obs_frames) and all(k in vec for k in CORE):
                 obs = np.stack([steps(f, pts, 0, 0, [0])[:, 0] for f in obs_frames], axis=1)          # (9, 12)
-                fc = {k: steps(L, pts, *vec[k], range(1, 13)) for k in METHODS}
+                fc = {k: steps(L, pts, *vec[k], range(1, 13)) for k in METHODS if k in vec}
                 samples.append({"storm": name, "t": t.isoformat(), "confidence": m.confidence, "source": m.source,
                                 "obs": obs.round(5).tolist(), "fc": {k: v.round(5).tolist() for k, v in fc.items()},
-                                "speed_kmh": {k: round(math.hypot(*mr.kmh_vec(*vec[k], L.dx, cfg.lat)), 1) for k in METHODS}})
+                                "speed_kmh": {k: round(math.hypot(*mr.kmh_vec(*vec[k], L.dx, cfg.lat)), 1) for k in METHODS if k in vec}})
             # R1/R2 comparability: R2's own sample (next clock hour at the block)
             nc = nowcast.run(frames, cfg.lat, cfg.lon, cfg.nowcast_max_h, st_)
             hk = hour_floor(t) + timedelta(hours=1)
@@ -148,8 +150,18 @@ def score(pairs):
     return {"n": len(wet), "mae": sum(abs(f - o) for f, o in wet) / len(wet), "bias": sum(f - o for f, o in wet) / len(wet)}
 
 
-def report(samples, r2s):
+def report(all_samples, r2s):
+    print("# Motion: simple alternatives vs production (identical R1 samples)\n")
+    A = all_samples
+    B = [x for x in all_samples if "pair_median_mv" in x["fc"]]
+    _report(A, CORE, "Set A: every issue time where production, persistence, steering and pair_median all had a forecast")
+    _report(B, METHODS, "Set B: the subset of A where at least 2 consecutive pairs moved >= 3 km/h, so pair_median_mv exists")
+    r2_table(r2s)
+
+
+def _report(samples, methods, title):
     storms = list(mr.PEAKS)
+    print(f"\n# {title}\n")
 
     def pairs(sel, meth, lead="0-60"):
         ks = list(range(12)) if lead == "0-60" else [k - 1 for k in LEADS[lead]]
@@ -161,23 +173,21 @@ def report(samples, r2s):
 
     def fmt(x):
         return "-" if x is None else f"{x['mae']:.4f}"
-
-    print("# Motion: simple alternatives vs production (identical R1 samples)\n")
     print(f"Samples: {len(samples)} issue times x 9 points where every method had a forecast and the next 60 min was observed. "
           f"Per storm: " + ", ".join(f"{s} {sum(1 for x in samples if x['storm'] == s)}" for s in storms) + ".\n")
     print("## R1: 60-min rain error, wet cases (MAE, inches; lower is better)\n")
     print("| Method | " + " | ".join(storms) + " | Pooled | Pooled bias |\n|---|" + "---|" * (len(storms) + 2))
-    for meth in METHODS:
+    for meth in methods:
         row = [score(pairs([x for x in samples if x["storm"] == s], meth)) for s in storms]
         p = score(pairs(samples, meth))
         print(f"| {meth} | " + " | ".join(fmt(r) for r in row) + f" | {fmt(p)} | {p['bias']:+.4f} |")
     print("\n## By lead time (pooled MAE, wet cases)\n")
     print("| Method | " + " | ".join(LEADS) + " |\n|---|" + "---|" * len(LEADS))
-    for meth in METHODS:
+    for meth in methods:
         print(f"| {meth} | " + " | ".join(fmt(score(pairs(samples, meth, ld))) for ld in LEADS) + " |")
     print("\n## By observed 60-min rain (pooled MAE; all cases in the bin)\n")
     print("| Method | " + " | ".join(b[0] for b in INTENS) + " |\n|---|" + "---|" * len(INTENS))
-    for meth in METHODS:
+    for meth in methods:
         cells = []
         for lab, lo, hi in INTENS:
             ps = [(f, o) for f, o in pairs(samples, meth) if lo <= o < hi]
@@ -185,7 +195,7 @@ def report(samples, r2s):
         print(f"| {meth} | " + " | ".join(cells) + " |")
     print("\n## Heavy (>= 0.20\" in 60 min): hits / misses / false alarms, pooled\n")
     print("| Method | Hits | Misses | False alarms | CSI |\n|---|---|---|---|---|")
-    for meth in METHODS:
+    for meth in methods:
         ps = pairs(samples, meth)
         h = sum(f >= 0.2 and o >= 0.2 for f, o in ps)
         mi = sum(f < 0.2 and o >= 0.2 for f, o in ps)
@@ -199,6 +209,13 @@ def report(samples, r2s):
         print(f"| {c} | {len(sel)} | {fmt(pr)} | {fmt(pe)} |")
     sel = [x for x in samples if x["source"] == "steering"]
     print(f"| (steering fallback used) | {len(sel)} | {fmt(score(pairs(sel, 'production')))} | {fmt(score(pairs(sel, 'persistence')))} |")
+
+
+def r2_table(r2s):
+    storms = list(mr.PEAKS)
+
+    def fmt(x):
+        return "-" if x is None else f"{x['mae']:.4f}"
     print("\n## R1 / R2 comparability (R2's samples: next clock hour, block only)\n")
     print("| Storm | n (wet) | Production deterministic extrapolation MAE | Production delivered (ensemble median) MAE | Delivered bias |\n|---|---|---|---|---|")
     for s in storms + ["pooled"]:
