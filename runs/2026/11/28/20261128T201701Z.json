@@ -1,0 +1,54 @@
+{
+ "run": "20261128T201701Z",
+ "collector_version": "1.0",
+ "started": "2026-11-28T20:17:01.858973+00:00",
+ "sources": {
+  "nws_gridpoint": {
+   "status": "ok",
+   "seconds": 0.1,
+   "failures": 0
+  },
+  "wpc_ero": {
+   "status": "ok",
+   "seconds": 2.7,
+   "failures": 0
+  },
+  "refs": {
+   "status": "ok",
+   "seconds": 230.6,
+   "failures": 0
+  },
+  "wpc_qpf": {
+   "status": "ok",
+   "seconds": 0.8,
+   "failures": 0
+  }
+ },
+ "failures": [],
+ "nws_update_time": "2026-11-28T18:27:25+00:00",
+ "refs_cycles_listed": [
+  "2026112700",
+  "2026112706",
+  "2026112712",
+  "2026112718",
+  "2026112800",
+  "2026112806",
+  "2026112812",
+  "2026112818"
+ ],
+ "wpc_qpf_files_listed": 807,
+ "finished": "2026-11-28T20:20:56.051431+00:00",
+ "http_requests": 452,
+ "counts": {
+  "nws_gridpoint": {
+   "duplicate": 2
+  },
+  "wpc_ero": {
+   "revision": 1,
+   "new": 4
+  },
+  "refs": {
+   "new": 984
+  }
+ }
+}
