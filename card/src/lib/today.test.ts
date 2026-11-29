@@ -122,7 +122,7 @@ describe('release check: one storm, one set of windows (Nov 18)', () => {
 });
 
 describe('the rain chart never implies its intervals add up to the storm total', () => {
-  it('Nov 18: the chart explains 2.14" of intervals vs the 2.7" total', () => {
+  it.skip('[superseded: Next rain spec, Nov 29] Nov 18: the chart explains 2.14" of intervals vs the 2.7" total', () => {
     const h = html(stormWed());
     const i0 = h.indexOf('class="today-rain"'), chart = h.slice(i0, h.indexOf('</section>', i0)).replace(/<!-- -->/g, '').replace(/&quot;/g, '"');
     expect(chart).toContain('The interval amounts are not the storm total.');
@@ -132,7 +132,7 @@ describe('the rain chart never implies its intervals add up to the storm total',
 });
 
 describe('radar and an overlapping model interval (live, Nov 18 9:34 AM)', () => {
-  it('the model bar starts where radar ends, keeps its whole-interval amount, and is labelled as overlapping', () => {
+  it.skip('[superseded: Next rain spec, Nov 29] the model bar starts where radar ends, keeps its whole-interval amount, and is labelled as overlapping', () => {
     const s = stormWedNight(), t = todayTimeline(s)!;
     for (let i = 1; i < t.bars.length; i++) expect(t.bars[i].start).toBeGreaterThanOrEqual(t.bars[i - 1].end);   // never drawn over
     const m = t.bars.find(b => b.src === 'model')!;

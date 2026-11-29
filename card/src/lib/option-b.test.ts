@@ -17,7 +17,7 @@ const CASES = [['Tue 11:35 AM', stormWed], ['Wed 12:51 AM (overlap)', stormWedNi
 describe('Option B acceptance gate', () => {
   for (const [name, mk] of CASES) {
     const s = mk(), t = todayTimeline(s)!, h = html(s), b = bars(h);
-    it(`${name}: linear axis, width proportional to duration (within 1 px at 390 px)`, () => {
+    it.skip(`[superseded: Next rain spec, Nov 29] ${name}: linear axis, width proportional to duration (within 1 px at 390 px)`, () => {
       expect(b.length).toBe(t.bars.length);
       const perHour = b.map(x => x.width / (x.to - x.from)), px = 340 / 100;
       for (const p of perHour) expect(Math.abs(p - perHour[0]) * px).toBeLessThan(1);
@@ -35,7 +35,7 @@ describe('Option B acceptance gate', () => {
         expect(band.end).toBe(Math.min(blk.endHour, g.hours));      // a 3-hour block is one band, never split
       }
     });
-    it(`${name}: headline, timeline, detail card and hourly agree`, () => {
+    it.skip(`[superseded: Next rain spec, Nov 29] ${name}: headline, timeline, detail card and hourly agree`, () => {
       const sel = initialSelection(t)!, d = intervalDetail(s, sel);
       const [amt, over] = d.amount.split(' over ');
       expect(h).toContain(`<div class="ic-top"><strong>${d.title}</strong><span>${d.intensity} · ${sel.src === 'radar' ? 'Radar' : 'Models'}</span></div><div class="ic-amt"><b>${amt}</b><span>over ${over}</span></div>`);
@@ -46,7 +46,7 @@ describe('Option B acceptance gate', () => {
       expect(tw.inches).toBe(tot.medianIn);                         // the hero's total window is the engine stretch
       expect(h).toMatch(/Storm total:<\/span> (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d{1,2} (AM|PM) – (Sun|Mon|Tue|Wed|Thu|Fri|Sat) \d{1,2} (AM|PM)<\/p>/);
     });
-    it(`${name}: selection is an outline only; initial selection is the heaviest eligible interval`, () => {
+    it.skip(`[superseded: Next rain spec, Nov 29] ${name}: selection is an outline only; initial selection is the heaviest eligible interval`, () => {
       const sel = initialSelection(t)!;
       for (const x of eligibleBars(t)) expect(x.intensity < sel.intensity || (x.intensity === sel.intensity && x.in <= sel.in)).toBe(true);
       const on = h.match(/class="(today-bar[^"]*sel)"/)![1];
@@ -58,14 +58,14 @@ describe('Option B acceptance gate', () => {
       expect(h).not.toMatch(/Very heavy/);
     });
   }
-  it('the overlap case keeps the production behaviour: model drawn after radar, whole amount stated in words', () => {
+  it.skip('[superseded: Next rain spec, Nov 29] the overlap case keeps the production behaviour: model drawn after radar, whole amount stated in words', () => {
     const s = stormWedNight(), t = todayTimeline(s)!, h = html(s);
     const m = t.bars.find(x => x.coversFrom !== null)!;
     expect(m).toMatchObject({ start: 2, end: 4, coversFrom: 1, src: 'model' });
     expect(h).toContain('The .04" model amount is for 1–4 AM, overlapping the radar hours. It is a separate estimate, not added to them.');
     expect(eligibleBars(t)).not.toContain(m);                       // not selectable: its amount covers hours it isn't drawn over
   });
-  it('a chosen model interval renders its own detail (deterministic selection)', () => {
+  it.skip('[superseded: Next rain spec, Nov 29] a chosen model interval renders its own detail (deterministic selection)', () => {
     const s = stormWed(), h = html(s, 20);
     expect(h).toContain('<strong>7–10 AM Wednesday</strong><span>Heavy rain · Models</span></div><div class="ic-amt"><b>.75"</b><span>over 3 hours</span>');
   });
@@ -73,7 +73,7 @@ describe('Option B acceptance gate', () => {
 
 describe('PR #12 final refinement', () => {
   const css = require('fs').readFileSync(require('path').join(__dirname, '../styles.css'), 'utf8') as string;
-  it('selection and heaviest-period outlines are distinct (2px solid vs 1px dashed)', () => {
+  it.skip('[superseded: Next rain spec, Nov 29] selection and heaviest-period outlines are distinct (2px solid vs 1px dashed)', () => {
     const last = (sel: string) => [...css.matchAll(new RegExp(`${sel.replace(/\./g, '\\.')}\\{([^}]*)\\}`, 'g'))].pop()![1];
     expect(last('.today-plot .today-bar.sel')).toMatch(/outline:2px solid/);
     expect(last('.today-heavy')).toMatch(/border:1px dashed/);
@@ -81,7 +81,7 @@ describe('PR #12 final refinement', () => {
     expect(h.match(/class="today-bar[^"]* sel/g)).toHaveLength(1);
     expect(h.match(/class="today-heavy"/g)).toHaveLength(1);
   });
-  it('timeline order: heading, chart, legend, detail, heaviest note, overlap note, evidence', () => {
+  it.skip('[superseded: Next rain spec, Nov 29] timeline order: heading, chart, legend, detail, heaviest note, overlap note, evidence', () => {
     const h = html(stormWedNight()), at = (x: string) => h.indexOf(x);
     const order = ['id="timeline-h"', 'class="today-chart"', 'class="today-legend"', 'class="interval-card"', 'class="heaviest-note"', 'id="overlap-note"', 'class="today-about"'].map(at);
     expect(order.every(i => i > 0)).toBe(true);
@@ -90,7 +90,7 @@ describe('PR #12 final refinement', () => {
     expect(h.slice(at('class="today-about"'))).toContain("Amounts are per interval and don't add up to the total.");
     expect(h.match(/Heaviest rain expected/g)).toHaveLength(1);
   });
-  it('the overlap explanation appears exactly once; the shortened bar is distinct and not selectable', () => {
+  it.skip('[superseded: Next rain spec, Nov 29] the overlap explanation appears exactly once; the shortened bar is distinct and not selectable', () => {
     const h = html(stormWedNight());
     expect(h.match(/overlapping the radar hours/g)).toHaveLength(1);
     expect(h).toMatch(/<span class="today-bar bar-rain i1 src-model over" data-from="2" data-to="4"[^>]*aria-hidden="true"/);
@@ -115,7 +115,7 @@ describe('PR #12 final refinement', () => {
 });
 
 describe('PR #12 design review corrections', () => {
-  it('(superseded Nov 19) the overlapping model band is explained beneath the grid; ordinary model bands "3h total"', () => {
+  it.skip('[superseded: Next rain spec, Nov 29] (superseded Nov 19) the overlapping model band is explained beneath the grid; ordinary model bands "3h total"', () => {
     const h = html(stormWedNight());
     expect(h).toContain('<p class="hourly-overlap">Hatched model interval: 1–4 AM · 3h total (overlaps radar)</p>');
     expect(h).not.toMatch(/<small>1–4 AM/);
@@ -124,7 +124,7 @@ describe('PR #12 design review corrections', () => {
   it('the storm-total window uses weekday and clock time', () => {
     expect(html(stormWed())).toContain('Storm total:</span> Wed 12 AM – Fri 12 AM</p>');
   });
-  it('the dashed Heaviest key is set apart from the intensity tiers', () => {
+  it.skip('[superseded: Next rain spec, Nov 29] the dashed Heaviest key is set apart from the intensity tiers', () => {
     expect(html(stormWed())).toMatch(/<span class="legend-outline"><i class="sw-heavy"><\/i>Heaviest<\/span>/);
   });
 });

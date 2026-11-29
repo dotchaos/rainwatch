@@ -26,7 +26,8 @@ describe('R1 Nov 19 observed shower', () => {
   it('says showers are possible in the classified hours, then dry until the next possible hour', () => {
     const s = r1();
     expect(nearTermLead(s, todayTimeline(s)!)).toBe('Showers possible 11 AM–1 PM, then dry until 1 AM Fri');
-    expect(leadOf(s)).toBe('Showers possible 11 AM–1 PM, then dry until 1 AM Fri');
+    expect(leadOf(s)).toBeNull();          // Next rain spec (Nov 29): the lead line is replaced by the headline
+    expect(html(s)).toContain('<p class="nr-headline">Possible rain');
   });
   it('headline, gear and selection are unchanged', () => {
     const s = r1(), h = html(s);
@@ -39,9 +40,9 @@ describe('R1 Nov 19 observed shower', () => {
 
 describe('R2 Nov 17 genuinely dry window', () => {
   it('Tue 11 AM card: "Dry until 1 AM Wed", as before', () => {
-    const before = leadOf(stormWed()), s = withSignals(stormWed(), nov17);
-    expect(before).toBe('Dry until 1 AM Wed');
-    expect(leadOf(s)).toBe('Dry until 1 AM Wed');
+    const s = withSignals(stormWed(), nov17);
+    expect(nearTermLead(s, todayTimeline(s)!)).toBe('Dry until 1 AM Wed');   // library wording unchanged
+    expect(leadOf(s)).toBeNull();                                           // superseded on the card by Next rain
   });
 });
 
@@ -51,8 +52,9 @@ describe('R3 Nov 18 meaningful storm', () => {
     expect((nov18.rainSignals.hours as { state: string }[]).slice(0, 3).map(h => h.state)).toEqual(['dry', 'possible', 'measurable']);
     expect(leadOf(before)).toBeNull();
     expect(leadOf(s)).toBeNull();
-    const strip = (x: string) => x.replace(/<p class="today-dry">[^<]*<\/p>/, '');
-    expect(strip(html(s))).toBe(strip(html(before)));                  // everything else identical
+    // everything outside Next rain is identical: the engine states feed only that section
+    const strip = (x: string) => x.replace(/<section class="nr"[\s\S]*?<\/details><\/section>/, '');
+    expect(strip(html(s))).toBe(strip(html(before)));
   });
 });
 

@@ -10,7 +10,7 @@ import { liveThu, stormWed } from './cases';
 import type { Scenario } from '../types';
 
 const html = (s: Scenario) => renderToString(createElement(WeatherCard, { scenario: s })).replace(/<!-- -->/g, '');
-const grid = (h: string) => h.slice(h.indexOf('class="hgrid"'), h.indexOf('class="hourly-note"'));
+const grid = (h: string) => { const a = h.indexOf('class="hgrid"'); return h.slice(a, h.indexOf('</section>', a)); };
 
 describe('aged hourly row', () => {
   for (const [name, mk] of [['Nov 19 live card', liveThu], ['storm-Wed live card', stormWed]] as const) {
@@ -28,10 +28,10 @@ describe('aged hourly row', () => {
         expect(h).toContain(`style="width:calc(${g.hours - k} * var(--hcell))"`);
         expect(h.indexOf(`data-from="${k}"`)).toBeGreaterThan(-1);
         expect(h).not.toMatch(/left:calc\(-\d/);
-        for (const b of [...g.bands, ...g.noData]) expect(h).toContain(`data-from="${b.start}"`);
-        const first = [...g.bands, ...g.noData].sort((a, b) => a.start - b.start)[0];
-        if (first) expect(h).toContain(`data-from="${first.start}" data-to="${first.end}"`);
-        expect(h).toMatch(new RegExp(`left:calc\\(0 \\* var\\(--hcell\\)\\)`));
+        // Next rain spec (Nov 29): the hourly row has no rain bands; only no-data markers stay under the columns
+        for (const n of g.noData) expect(h).toContain(`data-from="${n.start}" data-to="${n.end}"`);
+        expect(h).not.toContain('hband-rain');
+        expect(h).toContain(`data-from="${k}" data-to="${k + 1}"`);       // the first column is the Now hour
       }
     });
   }

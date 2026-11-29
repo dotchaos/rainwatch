@@ -8,6 +8,7 @@ import { liveThu, liveThuLight, narrativeCases, shiftEarlier, stormCut, stormWed
 import { Timeline } from './components/Timeline';
 import { validateScenario } from './lib/rules';
 import { ageCard, elapsedHours, floodPotentials } from './lib/derive';
+import * as NR from './lib/nextrain-cases';
 import './styles.css';
 const CHIP:Record<string,string>={october:'Calm',rain:'Intermittent','rain-soon':'Starting soon',storm:'Extreme storm',heat:'Heatwave',incomplete:'Incomplete',upcoming:'Bigger storm ahead'};
 function Lab(){const [selected,setSelected]=useState(scenarios[0].id);
@@ -31,7 +32,7 @@ function Live(){
  if(!card)return <main className="live"><p className="muted">Loading the forecast…</p></main>;
  const shown=ageCard(card,elapsedHours(card,Date.now()));   // the card as of now on this device (v0.18)
  const errors=validateScenario(shown), gen=card.provenance.generated??'', stale=gen&&(Date.now()-new Date(gen).getTime())>45*60000;
- return <main className="live"><div className={`live-bar${stale?' stale':''}`}><span>{stale?`Late: last updated ${ago(gen)}`:''}</span></div><WeatherCard scenario={shown} detailsHref="details/" potential="outline"/>{errors.length>0&&<div className="validation">Forecast data problem: {errors.join(', ')}</div>}</main>;
+ return <main className="live"><div className={`live-bar${stale?' stale':''}`}><span>{stale?`Late: last updated ${ago(gen)}`:''}</span></div><WeatherCard scenario={shown} detailsHref="details/" potential="outline" nowMs={Date.now()}/>{errors.length>0&&<div className="validation">Forecast data problem: {errors.join(', ')}</div>}</main>;
 }
 /** ?lab&potential: the flood-potential state (v0.19 exploration) on the Storm ahead fixture, three ways side by side. */
 function PotentialLab(){const s=scenarios.find(x=>x.id==='storm-ahead')!;const p=floodPotentials(s);
@@ -77,9 +78,26 @@ function EventLab(){
  useEffect(()=>{if(!at)return;document.querySelectorAll('.hours-scroll').forEach(el=>{const items=el.querySelectorAll('.hour');const it=items[at] as HTMLElement|undefined;if(it)el.scrollLeft=it.offsetLeft-(el as HTMLElement).offsetLeft-19;});},[at]);
  const rows=EVENT_CASES.filter(c=>!id||c[0]===id);
  return <main className="event-lab">{rows.map(([k,t,f])=>{const s=f(),err=validateScenario(s);return <section key={k} className="event-case"><h3>{t}</h3><WeatherCard scenario={s} potential="outline" selected={sel}/>{err.length>0&&<div className="validation">{err.join('; ')}</div>}</section>})}</main>}
+/** ?lab&nextrain&case=A|B|C|D|E|F[&burst][&min=N][&sel=H]: Next rain acceptance fixtures (spec section 13). &burst adds the
+ *  fixture-only uncertain-burst annotation to A; &min ages F by N minutes; &sel opens the period containing hour H. */
+const NR_CASES:Record<string,[string,()=>{s:Scenario;nowMs:number}]>={
+ A:['A · Nov 29 11:44 AM (saved live card)',()=>({s:NR.A(),nowMs:NR.A_NOW})],
+ B:['B · Intermittent (synthetic, from A)',()=>({s:NR.B(),nowMs:NR.A_NOW})],
+ C:['C · Nov 24 11:08 PM (reconstructed)',()=>({s:NR.C(),nowMs:NR.C_NOW})],
+ D:['D · Dry day (synthetic, from A)',()=>({s:NR.D(),nowMs:NR.A_NOW})],
+ E:['E · Missing data 9 PM–1 AM (synthetic, from A)',()=>({s:NR.E(),nowMs:NR.A_NOW})],
+ F:['F · A aged on the device clock',()=>NR.F(Number(new URLSearchParams(location.search).get('min'))||156)],
+};
+function NextRainLab(){
+ const q=new URLSearchParams(location.search),c=NR_CASES[q.get('case')??'A']??NR_CASES.A,{s,nowMs}=c[1]();
+ const sel=q.get('sel')===null?undefined:Number(q.get('sel')),err=validateScenario(s);
+ return <main className="event-lab"><section className="event-case"><h3>{c[0]}{q.has('burst')?' · with burst annotation':''}</h3>
+  <WeatherCard scenario={s} potential="outline" nowMs={nowMs} burst={q.has('burst')?NR.A_BURST:undefined} selected={sel}/>
+  {err.length>0&&<div className="validation">{err.join('; ')}</div>}</section></main>}
 const lab=new URLSearchParams(location.search).has('lab');
+const nextRainLab=lab&&new URLSearchParams(location.search).has('nextrain');
 const eventLab=lab&&new URLSearchParams(location.search).has('event');
 const narrativeLab=lab&&new URLSearchParams(location.search).has('narrative');
 const graphLab=lab&&new URLSearchParams(location.search).has('graph');
 const potentialLab=lab&&new URLSearchParams(location.search).has('potential');
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>{eventLab?<EventLab/>:narrativeLab?<NarrativeLab/>:graphLab?<GraphLab/>:potentialLab?<PotentialLab/>:lab?<Lab/>:<Live/>}</React.StrictMode>);
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>{nextRainLab?<NextRainLab/>:eventLab?<EventLab/>:narrativeLab?<NarrativeLab/>:graphLab?<GraphLab/>:potentialLab?<PotentialLab/>:lab?<Lab/>:<Live/>}</React.StrictMode>);
