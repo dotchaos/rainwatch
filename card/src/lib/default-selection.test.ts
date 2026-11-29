@@ -25,13 +25,6 @@ describe('light rain only (archived Thu 8:29 AM card: "Only a slight chance of s
     expect(h).not.toContain('interval-card');
     expect(radios(h).some(r => r.checked)).toBe(false);
   });
-  it.skip('[superseded: Next rain spec, Nov 29] the timeline and every eligible interval stay interactive; the group is reachable by Tab', () => {
-    const r = radios(h), el = eligibleBars(t);
-    expect(el.length).toBeGreaterThan(0);
-    expect(r.map(x => x.from)).toEqual(el.map(b => b.start));
-    expect(r.filter(x => x.tab === 0).map(x => x.from)).toEqual([el[0].start]);
-    expect(h).toContain('role="radiogroup"');
-  });
 });
 
 describe('rain event: the default belongs to the event', () => {
@@ -42,27 +35,7 @@ describe('rain event: the default belongs to the event', () => {
     expect(s.rainTotals!.map(x => [x.startHour, x.endHour])).toEqual([[2, 3]]);
     expect(rainEventHours(liveThuLight())).toEqual([]);
   });
-  it.skip('[superseded: Next rain spec, Nov 29] Thu 7:57 AM: the event\'s only interval (7–10 AM, radar overlap) is not selectable, so nothing is selected', () => {
-    const s = liveThu(), t = todayTimeline(s)!;
-    expect(rainEventExpected(s)).toBe(true);
-    expect(initialSelection(t)).not.toBeNull();                 // the old fallback (Fri 4–7 AM, .01") ...
-    expect(overlaps(initialSelection(t)!, rainEventHours(s))).toBe(false);   // ... was outside the event
-    expect(resolveSelection(s, t, null)).toBeNull();
-    const h = html(s);
-    expect(h).not.toContain('interval-card');
-    expect(radios(h).some(r => r.checked)).toBe(false);
-    expect(radios(h).map(r => r.from)).toEqual(eligibleBars(t).map(b => b.start));   // all still interactive
-    expect(radios(h).filter(r => r.tab === 0)).toHaveLength(1);
-  });
   for (const [name, mk] of [['Tue 11:35 AM (flood)', stormWed], ['Wed 12:51 AM (flood, overlap)', stormWedNight]] as const) {
-    it.skip(`[superseded: Next rain spec, Nov 29] ${name}: existing priority within the event; unchanged from before`, () => {
-      const s = mk(), t = todayTimeline(s)!, sel = resolveSelection(s, t, null)!;
-      expect(sel).toBe(initialSelection(t));                     // the storm defaults are unchanged
-      expect(overlaps(sel, rainEventHours(s))).toBe(true);
-      const h = html(s);
-      expect(radios(h).filter(x => x.checked).map(x => x.from)).toEqual([sel.start]);
-      expect(h).toContain(`<strong>${intervalDetail(s, sel).title}</strong>`);
-    });
   }
   it('a heavier interval outside the event never wins the default', () => {
     // same storm, but the engine's event is only 1–4 AM Wed (.07"): the .75" 7–10 AM interval is outside it
@@ -70,14 +43,6 @@ describe('rain event: the default belongs to the event', () => {
     const t = todayTimeline(s)!, sel = defaultSelection(s, t)!;
     expect([sel.start, sel.end, sel.in]).toEqual([14, 17, 0.072]);
     expect(initialSelection(t)!.start).toBe(20);
-  });
-  it.skip('[superseded: Next rain spec, Nov 29] the heaviest-period highlight is independent of the default selection', () => {
-    const s = stormWed(), t = todayTimeline(s)!;
-    const moved = { ...s, timeline: { ...s.timeline!, intervals: [{ startHour: 14, endHour: 17, severity: 1, confidence: 'unknown' as const }] } };
-    expect(t.heavy).toEqual({ start: 17, end: 23 });
-    expect(html(s)).toContain('class="today-heavy" data-from="17" data-to="23"');
-    expect(html(liveThu())).not.toContain('today-heavy');          // no heavy period, no highlight, selection or not
-    expect(defaultSelection(moved as Scenario, todayTimeline(moved as Scenario)!)!.start).not.toBe(t.heavy!.start);
   });
 });
 
@@ -102,19 +67,8 @@ describe('radar overlap', () => {
 
 describe('manual selection', () => {
   const s = liveThuLight(), t = todayTimeline(s)!, pick = eligibleBars(t).find(b => b.kind === 'rain')!;
-  it.skip('[superseded: Next rain spec, Nov 29] a chosen interval is selected and shows its details normally', () => {
-    expect(resolveSelection(s, t, absHour(s, pick.start))).toBe(pick);
-    const h = html(s, pick.start), d = intervalDetail(s, pick);
-    expect(radios(h).filter(x => x.checked).map(x => x.from)).toEqual([pick.start]);
-    expect(h).toContain(`<div class="ic-top"><strong>${d.title}</strong><span>${d.intensity} · Models</span></div>`);
-  });
   it('on a rain-event card, a manual choice still wins over the default', () => {
     const r = stormWed(), rt = todayTimeline(r)!, other = eligibleBars(rt).find(b => b !== initialSelection(rt))!;
     expect(resolveSelection(r, rt, absHour(r, other.start))).toBe(other);
-  });
-  it.skip('[superseded: Next rain spec, Nov 29] Thu 7:57 AM: an interval outside the event can still be chosen manually and shows its details', () => {
-    const r = liveThu(), rt = todayTimeline(r)!, pick = eligibleBars(rt)[0];
-    expect(resolveSelection(r, rt, absHour(r, pick.start))).toBe(pick);
-    expect(html(r, pick.start)).toContain(`<strong>${intervalDetail(r, pick).title}</strong>`);
   });
 });

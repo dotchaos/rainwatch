@@ -18,6 +18,7 @@ const intervalLine = (s: Scenario, x: NativeInterval, ref: number) =>
   `${rangeText(s, x.start, x.end, ref)}: ${x.in === 0 ? 'no rain' : `${Number(x.in.toFixed(3))}″`} · ${x.res === 1 ? '1-hour' : `${x.res}-hour`} ${SRC_WORD[x.src]} interval`;
 /** "Dry stretch overnight · 10 PM–4 AM": each part after a " · " is kept on one line. */
 const nowrapRange = (x: string) => x.split(' · ').map((part, i) => <span key={i} className="nr-nw">{i ? ' · ' : ''}{part}</span>);
+const LEGEND_ORDER: Period['cls'][] = ['dry', 'possible', 'light', 'moderate', 'heavy', 'unknown'];
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 const RANGE: Partial<Record<Period['cls'], string>> = {
   light: INTENSITY_LEGEND[0].range, moderate: INTENSITY_LEGEND[1].range, heavy: INTENSITY_LEGEND[2].range,
@@ -67,7 +68,11 @@ export function NextRain({ s, nowMs, burst, selected }: { s: Scenario; nowMs?: n
     const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width)); ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  if (!n) return null;
+  if (!n) return s.hazard === 'heat' ? null : <section className="nr" aria-labelledby="nr-h">
+    <h2 className="section-title" id="nr-h">Next rain</h2>
+    <p className="nr-headline">Rain forecast unavailable</p>
+    <p className="nr-summary">This forecast doesn’t include the hourly rain states the timeline is drawn from.</p>
+  </section>;
   const span = n.to - n.from, x = (h: number) => `${((h - n.from) / span) * 100}%`, w = (a: number, b: number) => `${((b - a) / span) * 100}%`;
   const sel = resolvePeriod(s, n, key);
   const toggle = (p: Period) => setKey(sel === p ? null : periodKey(s, p));
@@ -89,14 +94,15 @@ export function NextRain({ s, nowMs, burst, selected }: { s: Scenario; nowMs?: n
   return <section className="nr" aria-labelledby="nr-h">
     <h2 className="section-title" id="nr-h">Next rain</h2>
     {n.dryDay ? <p className="nr-headline">{dryStatement(s, n)}</p> : <>
-      {hl ? <><p className="nr-headline">{hl.text}</p><p className="nr-summary">{nowrapRange(hl.summary)}</p></>
+      {hl ? <><p className="nr-headline">{hl.text}</p><p className="nr-summary">{nowrapRange(hl.summary)}</p>
+        {hl.heaviest && <p className="nr-heaviest">{hl.heaviest}</p>}</>
         : <p className="nr-headline">{dryStatement(s, n)}</p>}
       <div className="nr-chart">
         {showBurst && <span className="nr-burst-label" aria-hidden style={{ left: x(Math.max(burst.start, n.from)) }}>Possible burst</span>}
         <div className="nr-plot" ref={plot} role="group" aria-label={`Rain over the next ${span.toFixed(0)} hours`}
           onKeyDown={e => { if (e.key === 'Escape' && sel) { e.preventDefault(); setKey(null); } }}>
-          <div className="nr-bar">{n.periods.map(p =>
-            <button type="button" key={p.start} className={`nr-seg nr-${p.cls}${sel === p ? ' sel' : ''}`} aria-pressed={sel === p}
+          <div className="nr-bar">{n.periods.map((p, i) =>
+            <button type="button" key={p.start} className={`nr-seg nr-${p.cls}${i > 0 && n.periods[i - 1].cls === p.cls ? ' nr-split' : ''}${sel === p ? ' sel' : ''}`} aria-pressed={sel === p}
               data-from={p.start} data-to={p.end} data-cls={p.cls} aria-label={periodLabel(s, p, n.from)}
               style={{ left: x(p.start), width: w(p.start, p.end) }} onClick={() => toggle(p)} />)}</div>
           {sel && <span className="nr-outline" aria-hidden style={{ left: x(sel.start), width: w(sel.start, sel.end) }} />}
@@ -109,8 +115,10 @@ export function NextRain({ s, nowMs, burst, selected }: { s: Scenario; nowMs?: n
         </div>
         <div className="nr-days" aria-hidden>{ax.days.filter(d => d.to - d.from >= 3).map(d =>
           <span key={d.from} style={{ left: x((d.from + d.to) / 2) }}>{d.text}</span>)}</div>
+        <ul className="nr-legend" aria-label="Key">{LEGEND_ORDER.filter(c => n.periods.some(p => p.cls === c)).map(c =>
+          <li key={c}><i className={`nr-sw nr-${c}`} aria-hidden />{c === 'unknown' ? 'No forecast data' : CLASS_NAME[c]}</li>)}</ul>
       </div>
-      {hasUnknown && <p className="nr-unknown-note"><i className="nr-sw nr-unknown-sw" aria-hidden />Hatched: no forecast data for those hours. They are not known to be dry.</p>}
+      {hasUnknown && <p className="nr-unknown-note">Hatched: no forecast data for those hours. They are not known to be dry.</p>}
       {showBurst && <div className="nr-burst-note"><strong>{burstHeading(s, burst)}</strong><p>{BURST_TEXT}</p></div>}
       {sel && <Details s={s} p={sel} from={n.from} onClose={() => setKey(null)} />}
       {dry && <p className="nr-drystretch">{nowrapRange(dry)}</p>}

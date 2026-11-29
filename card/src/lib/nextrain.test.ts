@@ -1,20 +1,26 @@
 /** Next rain (final implementation specification, Nov 29): period derivation and rendering, fixtures A–F. */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { WeatherCard } from '../components/WeatherCard';
 import type { Scenario } from '../types';
-import { goingOutside } from './today';
+import { goingOutside, stormTotalWindow } from './today';
 import { validateScenario } from './rules';
-import { stormWedNight } from './cases';
+import { stormWed, stormWedNight } from './cases';
 import { floodStorm } from './derive';
 import nov18 from '../../scenarios/near-term/nov18_storm_0014.json';
+import nov17 from '../../scenarios/near-term/nov17_dry_1100.json';
 import { A, A_BURST, A_NOW, B, C, C_NOW, D, E, F } from './nextrain-cases';
-import { axis, dryStatement, dryStretch, fitTicks, headline, hourClass, nextRain, periodAmount, periodKey, rangeText, resolvePeriod, type NextRain } from './nextrain';
+import { scenarios } from '../data/scenarios';
+import { liveThu } from './cases';
+import { ageCard, elapsedHours } from './derive';
+import { axis, isStale, dryStatement, dryStretch, fitTicks, headline, hourClass, nextRain, periodAmount, periodKey, rangeText, resolvePeriod, type NextRain } from './nextrain';
 
 const html = (s: Scenario, extra: Record<string, unknown> = {}) =>
   renderToString(createElement(WeatherCard, { scenario: s, ...extra })).replace(/<!-- -->/g, '');
 const section = (h: string) => h.slice(h.indexOf('<section class="nr"'), h.indexOf('</details></section>', h.indexOf('<section class="nr"')));
+const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) as Scenario;
 const shape = (s: Scenario, n: NextRain) => n.periods.map(p => `${p.cls} ${rangeText(s, p.start, p.end, n.from)}`);
 
 describe('A. Nov 29 11:44 AM', () => {
@@ -135,19 +141,38 @@ describe('B. intermittent (synthetic)', () => {
   });
 });
 
-describe('C. Nov 24-type, reconstructed', () => {
+describe('C. Nov 24-type, reconstructed from the saved hourly forecast', () => {
   const s = C(), n = nextRain(s, C_NOW)!;
-  it('radar hours keep their amounts; no 3-hour totals are invented; current flood validation (Rain boots, not driveway)', () => {
-    expect(s.provenance.note).toMatch(/^Reconstructed/);
-    expect(s.timeline!.intervals.map(i => i.severity)).toEqual([2]);
-    expect(n.periods[0]).toMatchObject({ cls: 'heavy', gear: 2, end: 2 });
-    expect(n.periods[0].intervals.map(x => [x.in, x.res, x.src])).toEqual([[0.67, 1, 'radar'], [0.49, 1, 'radar']]);
-    expect(n.periods[0].amountIn).toBeNull();                 // the 11 PM hour began before now (11:08): never a partial amount
-    expect(headline(s, n)).toMatchObject({ text: 'Heavy rain now', summary: 'Now–1 AM' });
+  it('states, gear and amounts come from the saved hours; current flood validation (Rain boots, not driveway)', () => {
+    expect(s.provenance.note).toMatch(/^Reconstructed from the saved 11:08 PM forecast/);
+    expect(s.rainSignals!.hours.slice(0, 6).map(h => h.state)).toEqual(['measurable', 'measurable', 'measurable', 'measurable', 'measurable', 'dry']);
+    expect(s.timeline!.intervals.map(i => [i.startHour, i.endHour, i.severity])).toEqual([[0, 2, 2], [2, 5, 1]]);
+    expect(s.rainBlocks!.map(b => [b.startHour, b.in, b.src])).toEqual([[0, 0.67, 'radar'], [1, 0.49, 'radar']]);   // no model amounts invented
+    expect(s.hourly.every(h => h.temperatureF === null)).toBe(true);                                         // not saved: not shown
+  });
+  it('the two heavy radar hours stay separate periods (native interval boundary), then light rain to 4 AM', () => {
+    expect(shape(s, n)).toEqual(['heavy 11:08 PM–midnight', 'heavy Midnight–1 AM Wed', 'light 1–4 AM Wed', 'dry 4 AM–11:08 PM Wed']);
+    expect(n.periods[0].amountIn).toBeNull();                // the 11 PM hour began before now (11:08): never a partial amount
+    expect(n.periods[1].amountIn).toBeCloseTo(0.49);
+  });
+  it('headline: mixed classes say "Rain" with the whole window; the heavy window is its own line', () => {
+    expect(headline(s, n)).toMatchObject({ text: 'Rain now', summary: 'Now–4 AM', heaviest: 'Heaviest rain: now–1 AM' });
     const h = section(html(s, { nowMs: C_NOW }));
+    expect(h).toContain('<p class="nr-heaviest">Heaviest rain: now–1 AM</p>');
+    expect(h).toContain('nr-seg nr-heavy nr-split');           // the second heavy hour is drawn apart from the first
     expect(h).toContain('11 PM–midnight: 0.67″ · 1-hour radar interval');
     expect(h).toContain('Midnight–1 AM Wed: 0.49″ · 1-hour radar interval');
     expect(h).not.toMatch(/3-hour/);
+  });
+  it('Flood risk keeps its place: urgent above Going outside; otherwise between Next rain and the hourly forecast', () => {
+    const src = readFileSync(new URL('../components/WeatherCard.tsx', import.meta.url), 'utf8');
+    const body = src.slice(src.indexOf('export function WeatherCard'));
+    const order = ['{urgent && <FloodRisk', '<GoingOutside', '<NextRain', '{!urgent && <FloodRisk', '<Hourly s={s} />'].map(x => body.lastIndexOf(x));
+    expect(order.every(x => x > 0)).toBe(true);
+    expect([...order].sort((x, y) => x - y)).toEqual(order);
+    const h = html(byId('storm'));                                          // urgent flood: above Going outside, as before
+    expect(h.indexOf('todo-flood')).toBeGreaterThan(0);
+    expect(h.indexOf('todo-flood')).toBeLessThan(h.indexOf('id="outside-h"'));
   });
 });
 
@@ -190,42 +215,169 @@ describe('F. aging and refresh', () => {
       const { s, nowMs } = F(min), n = nextRain(s, nowMs)!;
       expect(n.from).toBeCloseTo((44.8 + min) / 60, 3);
       expect(n.periods[0].start).toBe(n.from);
+      expect(Math.floor(n.from)).toBe(s.nowOffset ?? 0);      // one effective time: the card's aged hour
     }
   });
-  it('2:20 PM: rain now, the summary starts at now and no partial amount is manufactured', () => {
+  it('2:20 PM: Going outside and Next rain read the same time; no partial amount is manufactured', () => {
     const { s, nowMs } = F(156), n = nextRain(s, nowMs)!;
+    expect(goingOutside(s)).toMatchObject({ label: 'Umbrella or jacket', detail: 'Now until 7 PM' });
     expect(headline(s, n)).toMatchObject({ text: 'Light rain now', summary: 'Now–7 PM' });
     expect(n.periods[0].amountIn).toBeNull();
+    expect(isStale(s, nowMs)).toBe(false);
   });
-  it('across local midnight (12:30 AM Mon): day names follow the device date, ticks stay on local 6-hour marks', () => {
-    const { s, nowMs } = F(12 * 60 + 46), n = nextRain(s, nowMs)!;
-    expect(rangeText(s, n.from, n.from + 1, n.from)).toBe('12:30–1:30 AM');
-    const ax = axis(s, n);
-    expect(ax.days[0].text).toBe('Today');                     // Monday is today once the clock passes midnight
-    expect(shape(s, n)).toEqual(['dry 12:30–4 AM', 'possible 4–10 AM', 'dry 10 AM–12:30 AM']);
-    expect(ax.ticks.map(t => t.text)).toEqual(['6 AM', 'Noon', '6 PM', '12 AM']);
-    expect(shape(s, n)[0]).toBe('dry 12:30–4 AM');
+  it('past the age limit or across midnight: an explicit stale state, no current advice', () => {
+    for (const min of [6 * 60 + 30, 12 * 60 + 46]) {          // 6:14 PM (past the 6-hour limit), 12:30 AM Mon (midnight)
+      const { s, nowMs } = F(min);
+      expect(isStale(s, nowMs), `${min}`).toBe(true);
+      const h = html(s, { nowMs });
+      expect(h).toContain('Forecast out of date');
+      for (const x of ['id="outside-h"', 'id="nr-h"', 'class="next-hours"', 'Umbrella or jacket', 'todo-flood', 'class="now-next"'])
+        expect(h, x).not.toContain(x);
+    }
+  });
+  it('the stale card still shows official NWS products, flood products included', () => {
+    const s = C(), nowMs = C_NOW + 7 * 3.6e6;
+    const h = html(ageCard(s, elapsedHours(s, nowMs)), { nowMs });
+    expect(h).toContain('Forecast out of date');
+    expect(h).toContain('Flood Advisory');
   });
 });
 
 describe('period amounts (section 7)', () => {
   const xs = [{ start: 0, end: 1, in: 0.67, src: 'radar' as const, res: 1 }, { start: 1, end: 2, in: 0.49, src: 'radar' as const, res: 1 },
               { start: 0, end: 3, in: 0.5, src: 'model' as const, res: 3 }, { start: 3, end: 6, in: 0.2, src: 'model' as const, res: 3 }];
-  it('never sums overlapping radar and model intervals, never splits a 3-hour amount', () => {
-    expect(periodAmount(xs, 0, 2)).toBeNull();           // the 0–3 model block overlaps
+  it('never sums overlapping intervals, never splits a 3-hour amount, never bridges a gap', () => {
+    expect(periodAmount(xs, 0, 2)).toBeNull();           // the 0–3 model block overlaps the radar hours
     expect(periodAmount(xs, 3, 6)).toBeCloseTo(0.2);
     expect(periodAmount(xs, 3, 5)).toBeNull();
     expect(periodAmount(xs.filter(x => x.src === 'radar'), 0, 2)).toBeCloseTo(1.16);
+    expect(periodAmount(xs.filter(x => x.start !== 1 && x.res === 1), 0, 2)).toBeNull();   // gap
+  });
+  it('sums successive radar hours and model blocks that exactly tile the period (review decision)', () => {
+    const seq = [{ start: 0, end: 1, in: 0.3, src: 'radar' as const, res: 1 }, { start: 1, end: 2, in: 0.2, src: 'radar' as const, res: 1 },
+                 { start: 2, end: 5, in: 0.15, src: 'model' as const, res: 3 }];
+    expect(periodAmount(seq, 0, 5)).toBeCloseTo(0.65);
+    expect(periodAmount(seq, 0, 4)).toBeNull();
   });
 });
 
 describe('flood storm (Nov 18 12:51 AM card with its engine states)', () => {
   const s = { ...stormWedNight(), rainSignals: nov18.rainSignals } as unknown as Scenario, n = nextRain(s)!;
-  it('never merges across the heavy period or a gear change; amounts only where whole intervals fit', () => {
+  it('never merges across the heavy period, a gear change or a native boundary of moderate or heavy rain', () => {
     const hv = floodStorm(s)!.heavy!;
     for (const e of [hv.start, hv.end]) expect(n.periods.some(p => p.start === e), `edge ${e}`).toBe(true);
-    expect(shape(s, n)).toEqual(['dry Midnight–1 AM', 'possible 1–2 AM', 'light 2–5 AM', 'light 5–7 AM', 'heavy 7–11 AM',
+    expect(shape(s, n)).toEqual(['dry Midnight–1 AM', 'possible 1–2 AM', 'light 2–5 AM', 'light 5–7 AM', 'heavy 7–10 AM', 'heavy 10–11 AM',
       'moderate 11 AM–1 PM', 'light 1–4 PM', 'possible 4–7 PM', 'light 7 PM–midnight']);
-    expect(n.periods.map(p => p.gear)).toEqual([0, 0, 1, 3, 3, 2, 1, 1, 1]);
+    expect(n.periods.map(p => p.gear)).toEqual([0, 0, 1, 3, 3, 3, 2, 1, 1, 1]);
+  });
+  it('the event is never described by its maximum intensity: "Rain" over 2 AM–4 PM, heaviest rain 7–11 AM apart', () => {
+    expect(headline(s, n)).toMatchObject({ text: 'Rain this morning', summary: '2 AM–4 PM', heaviest: 'Heaviest rain: 7–11 AM' });
+  });
+});
+
+describe('headline semantics', () => {
+  it('one class throughout: that class and its whole window (uniform light, uniform heavy)', () => {
+    const s = A(), n = nextRain(s, A_NOW)!;
+    expect(headline(s, n)?.text).toBe('Light rain this afternoon');
+    const h = A(); for (const x of h.rainHours!) x.intensity = 3;
+    const m = nextRain(h, A_NOW)!;
+    expect(headline(h, m)).toMatchObject({ text: 'Heavy rain this afternoon', summary: '1–7 PM · About 0.2″', heaviest: null });
+  });
+  it('mixed classes without heavy rain: "Rain", no heaviest line (rain fixture)', () => {
+    const s = byId('rain'), n = nextRain(s)!;
+    expect(headline(s, n)).toMatchObject({ text: 'Rain now', summary: 'Now–2 PM', heaviest: null });
+  });
+  it('two disjoint heavy windows in one event: the first is named, both stay on the bar', () => {
+    const s = byId('rain-soon'); s.rainHours = [{ startHour: 2, endHour: 4, intensity: 3 }, { startHour: 4, endHour: 6, intensity: 1 }, { startHour: 6, endHour: 8, intensity: 3 }, { startHour: 8, endHour: 10, intensity: 1 }];
+    const n = nextRain(s)!;
+    expect(headline(s, n)).toMatchObject({ text: 'Rain this evening', heaviest: 'Heaviest rain: 4–6 PM' });
+    // both heavy windows stay on the bar (the second is two periods: the gear rung changes at 9 PM)
+    expect(n.periods.filter(p => p.cls === 'heavy').map(p => rangeText(s, p.start, p.end, n.from))).toEqual(['4–6 PM', '8–9 PM', '9–10 PM']);
+  });
+});
+
+describe('legend and unavailable state', () => {
+  it('a one-row key under the day labels lists only the classes on the bar, in plain words', () => {
+    const h = section(html(A(), { nowMs: A_NOW }));
+    const key = h.slice(h.indexOf('<ul class="nr-legend"'), h.indexOf('</ul>', h.indexOf('<ul class="nr-legend"')));
+    expect(key.replace(/<[^>]+>/g, '|').split('|').filter(Boolean)).toEqual(['Dry', 'Possible rain', 'Light rain']);
+    expect(h.indexOf('nr-legend')).toBeGreaterThan(h.indexOf('nr-days'));
+    const e = section(html(E(), { nowMs: A_NOW }));
+    expect(e).toContain('No forecast data');
+  });
+  it('a card without hourly rain states says the rain forecast is unavailable (never silently omitted)', () => {
+    const h = html(liveThu());
+    expect(h).toContain('<p class="nr-headline">Rain forecast unavailable</p>');
+    expect(h).not.toContain('nr-plot');
+  });
+  it('maintained illustrative fixtures carry explicit hourly states and draw Next rain', () => {
+    for (const s of scenarios.filter(x => x.hazard !== 'heat')) {
+      expect(s.rainSignals, s.id).toBeDefined();
+      expect(html(s), s.id).not.toContain('Rain forecast unavailable');
+    }
+    expect(html(byId('heat'))).not.toContain('id="nr-h"');         // heat cards have no Next rain section, as before
+  });
+});
+
+/* Invariants reinstated from the 33 superseded timeline tests (audit, docs/next-rain-final/README.md). */
+describe('reinstated invariants (audit of the superseded timeline tests)', () => {
+  const storm = () => ({ ...stormWedNight(), rainSignals: nov18.rainSignals } as unknown as Scenario);
+  const stormTue = () => ({ ...stormWed(), rainSignals: nov17.rainSignals } as unknown as Scenario);
+  const segs = (h: string) => [...h.matchAll(/class="nr-seg ([^"]*)"[^>]*data-from="([\d.]+)" data-to="([\d.]+)"[^>]*style="left:([\d.e-]+)%;width:([\d.e-]+)%"/g)]
+    .map(m => ({ cls: m[1], from: +m[2], to: +m[3], left: +m[4], width: +m[5] }));
+  it('linear time axis: left and width proportional to time, contiguous, never drawn over each other', () => {
+    for (const [s, ms] of [[A(), A_NOW], [C(), C_NOW], [storm(), undefined]] as const) {
+      const n = nextRain(s, ms)!, b = segs(section(html(s, { nowMs: ms }))), span = n.to - n.from;
+      expect(b.length, s.id).toBe(n.periods.length);
+      for (const x of b) {
+        expect(Math.abs(x.left - ((x.from - n.from) / span) * 100)).toBeLessThan(0.01);
+        expect(Math.abs(x.width - ((x.to - x.from) / span) * 100)).toBeLessThan(0.01);
+      }
+      for (let i = 1; i < b.length; i++) expect(Math.abs(b[i].left - (b[i - 1].left + b[i - 1].width))).toBeLessThan(0.01);
+      expect(Math.abs(b[b.length - 1].left + b[b.length - 1].width - 100)).toBeLessThan(0.01);
+    }
+  });
+  it('amounts are the engine\'s own: every native interval appears with its original amount; the storm total is unchanged', () => {
+    const s = storm(), h = section(html(s)).replace(/&quot;/g, '"');
+    for (const b of s.rainBlocks!.filter(b => b.startHour < 24)) expect(h).toContain(`${b.in === 0 ? 'no rain' : `${Number(b.in.toFixed(3))}″`} · ${b.res}-hour`);
+    const t = stormTotalWindow(s)!;
+    expect(t.inches).toBe(s.rainTotals!.find(x => (x.fromHour ?? x.startHour) === t.from)!.medianIn);
+  });
+  it('an overlapping model interval keeps its whole range and amount and is never added to the radar hours', () => {
+    const s = storm(), n = nextRain(s)!, h = section(html(s));
+    expect(h).toContain('1–4 AM: 0.036″ · 3-hour model interval');            // its whole interval, as the engine gave it
+    for (const p of n.periods.filter(p => p.start < 4 && p.end > 1)) expect(p.amountIn).toBeNull();
+  });
+  it('the interval amounts are never presented as the storm total', () => {
+    const s = stormTue(), h = section(html(s)).replace(/&quot;/g, '"');
+    expect(h).toMatch(/The storm total above is 2\.7″ from .*period amounts are sums of whole forecast intervals and are not the storm total\./);
+  });
+  it('selection is an outline only: the period keeps its fill; the selection and burst outlines differ', () => {
+    const h = section(html(A(), { nowMs: A_NOW, selected: 3, burst: A_BURST }));
+    expect(h).toMatch(/class="nr-seg nr-light sel" aria-pressed="true"/);
+    expect(h.match(/class="nr-outline"/g)).toHaveLength(1);
+    const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.nr-outline\{[^}]*border:2px solid/);
+    expect(css).toMatch(/\.nr-burst\{[^}]*linear-gradient\(90deg,var\(--nr-burst\) 50%,transparent 50%\) top\/6px 2px/);   // 3/3 dashes, 2px
+  });
+  it('every period is an interactive, labelled button reachable by Tab (no roving tabindex), none pressed by default', () => {
+    for (const [s, ms] of [[A(), A_NOW], [storm(), undefined]] as const) {
+      const h = section(html(s, { nowMs: ms })), n = nextRain(s, ms)!;
+      const b = [...h.matchAll(/<button type="button" class="nr-seg[^>]*>/g)].map(m => m[0]);
+      expect(b).toHaveLength(n.periods.length);
+      for (const x of b) { expect(x).toMatch(/aria-label="[^"]+"/); expect(x).not.toContain('tabindex'); expect(x).toContain('aria-pressed="false"'); }
+    }
+  });
+  it('any period can be chosen, including dry periods and periods outside the rain event', () => {
+    const h = section(html(A(), { nowMs: A_NOW, selected: 12 }));        // 11 PM: the overnight dry stretch
+    expect(h).toContain('<strong>10 PM–4 AM</strong>');
+    expect(h).toContain('<p class="nr-panel-state">Dry</p>');
+  });
+  it('the hourly row never carries rain amounts in its hour cells', () => {
+    for (const [s, ms] of [[A(), A_NOW], [storm(), undefined], [C(), C_NOW]] as const) {
+      const h = html(s, { nowMs: ms }), i = h.indexOf('hgrid-cells');
+      const cells = h.slice(i, h.indexOf('</section>', i));
+      expect(cells).not.toMatch(/>[\d.]+"<|>[\d.]+″<|Trace|h total/);
+    }
   });
 });

@@ -6,7 +6,7 @@ import { isUnknown, showTimeline } from '../lib/rules';
 import { edgeNote, eventHero, fiveDays, hourLabel, nowNext, type EventHero, rainAmount, stripCoverageNote, stripWords, upcomingEvent, type FiveDayRow } from '../lib/derive';
 import { WeatherIcon } from './WeatherIcon';
 import { NextRain } from './NextRain';
-import type { Burst } from '../lib/nextrain';
+import { isStale, type Burst } from '../lib/nextrain';
 import { Timeline, type GraphStyle, type PotentialStyle } from './Timeline';
 import { hourlyGrid, alertSummary, coastalFloodActive, firstVisibleTile, hourlyDayHeading, clockRange, dayClock, dayCoverage, dayInStormTotal, stormTotalWindow, nearDisagreement, officialAlerts, goingOutside, propertyFlood } from '../lib/today';
 
@@ -88,8 +88,8 @@ export function NowAndNext({ s }: { s: Scenario }) {
 
 /** Official alerts from the National Weather Service, apart from Rainwatch's own signals: a neutral panel that names
  *  the issuer first. Flood products are in Flood risk instead (official state), so they are not repeated here. */
-function OfficialAlerts({ s }: { s: Scenario }) {
-  const al = officialAlerts(s), sum = alertSummary(al);
+function OfficialAlerts({ s, withFlood = false }: { s: Scenario; withFlood?: boolean }) {
+  const al = officialAlerts(s, withFlood), sum = alertSummary(al);
   if (!sum) return null;
   // warnings (and watches) keep a stronger treatment, and a warning starts open: it is never folded into a quiet summary
   const strong = sum.top === 'warning' || sum.top === 'watch', Icon = strong ? TriangleAlert : Info;
@@ -256,8 +256,11 @@ function FiveDays({ s, rows }: { s: Scenario; rows: FiveDayRow[] }) {
 }
 
 /** 4. More information: daily rows with totals, then details and sources. */
-function MoreInformation({ s, detailsHref }: { s: Scenario; detailsHref?: string }) {
+function MoreInformation({ s, detailsHref, linksOnly = false }: { s: Scenario; detailsHref?: string; linksOnly?: boolean }) {
   const five = fiveDays(s);
+  const footer = <footer>{detailsHref && <nav className="more-links"><a className="more-link" href={detailsHref}>Forecast evidence →</a><a className="more-link quiet" href={`${detailsHref}#about`}>About this forecast</a></nav>}
+      <span>{s.provenance.type === 'live' ? s.provenance.note : 'Illustrative scenario only · Not a live forecast or official warning.'}</span></footer>;
+  if (linksOnly) return <section className="more-info">{footer}</section>;
   return <section className="more-info">
     <h2 className="section-title">Looking ahead</h2>
     {five ? <FiveDays s={s} rows={five} /> : <div className="days">{s.days.map(d => <div className="day" key={d.label}>
@@ -265,8 +268,7 @@ function MoreInformation({ s, detailsHref }: { s: Scenario; detailsHref?: string
       <span className="day-temps">{deg(d.highF)} / {deg(d.lowF)}</span>
     </div>)}</div>}
     {!five && showTimeline(s) && edgeNote(s) && <p className="edge-note">{edgeNote(s)}</p>}
-    <footer>{detailsHref && <nav className="more-links"><a className="more-link" href={detailsHref}>Forecast evidence →</a><a className="more-link quiet" href={`${detailsHref}#about`}>About this forecast</a></nav>}
-      <span>{s.provenance.type === 'live' ? s.provenance.note : 'Illustrative scenario only · Not a live forecast or official warning.'}</span></footer>
+    {footer}
   </section>;
 }
 
@@ -276,6 +278,17 @@ export function WeatherCard({ scenario: s, detailsHref, potential, graph, select
   /** Fixture-only uncertain-burst annotation (spec section 9); never derived from live data. */
   burst?: Burst }) {
   const flood = propertyFlood(s), urgent = flood && flood.state !== 'none';
+  // one effective time for every section: past the hours ageCard can advance a card to (its age limit, local midnight),
+  // nothing time-sensitive is shown as current; official NWS products (with their own times) and the links stay
+  if (isStale(s, nowMs)) return <article className="weather-card">
+    <Header s={s} />
+    <OfficialAlerts s={s} withFlood />
+    <section className="stale-card" role="status">
+      <h2 className="section-title">Forecast out of date</h2>
+      <p>This forecast was made {s.observedAt.split('·').pop()!.trim()} and is too old to show as current. Going outside, Next rain, flood risk and the hourly forecast are hidden until a newer forecast loads.</p>
+    </section>
+    <MoreInformation s={s} detailsHref={detailsHref} linksOnly />
+  </article>;
   return <article className="weather-card">
     <Header s={s} />
     <OfficialAlerts s={s} />
@@ -284,8 +297,8 @@ export function WeatherCard({ scenario: s, detailsHref, potential, graph, select
     {urgent && <FloodRisk s={s} />}
     <GoingOutside s={s} potential={potential} graph={graph} />
     <NextRain s={s} nowMs={nowMs} burst={burst} selected={selected} />
-    <Hourly s={s} />
     {!urgent && <FloodRisk s={s} />}
+    <Hourly s={s} />
     <MoreInformation s={s} detailsHref={detailsHref} />
   </article>;
 }

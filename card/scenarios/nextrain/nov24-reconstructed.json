@@ -9,538 +9,414 @@
  "hazard": "rain",
  "startDate": "2026-11-24",
  "current": {
-  "temperatureF": 60,
+  "temperatureF": null,
   "condition": "Heavy rain",
   "icon": "heavy-rain",
-  "highF": 65,
-  "lowF": 52
+  "highF": null,
+  "lowF": null
  },
  "hourly": [
   {
    "hour": 0,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "heavy-rain"
   },
   {
    "hour": 1,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "heavy-rain"
   },
   {
    "hour": 2,
-   "temperatureF": 60,
-   "icon": "overcast"
+   "temperatureF": null,
+   "icon": "rain"
   },
   {
    "hour": 3,
-   "temperatureF": 60,
-   "icon": "overcast"
+   "temperatureF": null,
+   "icon": "rain"
   },
   {
    "hour": 4,
-   "temperatureF": 60,
-   "icon": "overcast"
+   "temperatureF": null,
+   "icon": "rain"
   },
   {
    "hour": 5,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 6,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 7,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 8,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 9,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 10,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 11,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 12,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 13,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 14,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 15,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 16,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 17,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 18,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 19,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 20,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 21,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 22,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 23,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 24,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 25,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 26,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 27,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 28,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 29,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 30,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 31,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 32,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 33,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 34,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 35,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 36,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 37,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 38,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 39,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 40,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 41,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 42,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 43,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 44,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 45,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 46,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 47,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 48,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 49,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 50,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 51,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 52,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 53,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 54,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 55,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 56,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 57,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 58,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 59,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 60,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 61,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 62,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 63,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 64,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 65,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 66,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 67,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 68,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 69,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 70,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
   },
   {
    "hour": 71,
-   "temperatureF": 60,
+   "temperatureF": null,
    "icon": "overcast"
-  },
-  {
-   "hour": 72,
-   "temperatureF": 60,
-   "icon": "overcast"
-  },
-  {
-   "hour": 73,
-   "temperatureF": 60,
-   "icon": "overcast"
-  },
-  {
-   "hour": 74,
-   "temperatureF": 60,
-   "icon": "overcast"
-  },
-  {
-   "hour": 75,
-   "temperatureF": 60,
-   "icon": "overcast"
-  },
-  {
-   "hour": 76,
-   "temperatureF": 60,
-   "icon": "overcast"
-  },
-  {
-   "hour": 77,
-   "temperatureF": 60,
-   "icon": "overcast"
-  },
-  {
-   "hour": 78,
-   "temperatureF": 60,
-   "icon": "overcast"
-  },
-  {
-   "hour": 79,
-   "temperatureF": 60,
-   "icon": "overcast"
-  },
-  {
-   "hour": 80,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 81,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 82,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 83,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 84,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 85,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 86,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 87,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 88,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 89,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 90,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 91,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 92,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 93,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 94,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 95,
-   "temperatureF": null,
-   "icon": "unknown"
-  },
-  {
-   "hour": 96,
-   "temperatureF": null,
-   "icon": "unknown"
   }
  ],
  "days": [
   {
    "label": "Today",
-   "description": "Heavy rain at times",
+   "description": "Not reconstructed",
    "icon": "heavy-rain",
-   "lowF": 52,
-   "highF": 65,
-   "rainIn": 0.68
+   "lowF": null,
+   "highF": null,
+   "rainIn": null
   },
   {
    "label": "Tomorrow",
-   "description": "Heavy rain at times",
+   "description": "Not reconstructed",
    "icon": "heavy-rain",
-   "lowF": 52,
-   "highF": 65,
-   "rainIn": 0.51
+   "lowF": null,
+   "highF": null,
+   "rainIn": null
   },
   {
    "label": "Thursday",
-   "description": "Cloudy",
+   "description": "Not reconstructed",
    "icon": "overcast",
-   "lowF": 52,
-   "highF": 65,
-   "rainIn": 0.0
+   "lowF": null,
+   "highF": null,
+   "rainIn": null
   },
   {
    "label": "Friday",
-   "description": "Cloudy",
+   "description": "Not reconstructed",
    "icon": "overcast",
-   "lowF": 52,
-   "highF": 65,
-   "rainIn": 0.0
+   "lowF": null,
+   "highF": null,
+   "rainIn": null
   },
   {
    "label": "Saturday",
-   "description": "Rain forecast incomplete",
+   "description": "Not reconstructed",
    "icon": "unknown",
    "lowF": null,
-   "highF": null
+   "highF": null,
+   "rainIn": null
   }
  ],
  "observedNow": {
@@ -552,6 +428,11 @@
    "startHour": 0,
    "endHour": 2,
    "intensity": 3
+  },
+  {
+   "startHour": 2,
+   "endHour": 5,
+   "intensity": 1
   }
  ],
  "unknownHours": [
@@ -562,8 +443,8 @@
  ],
  "provenance": {
   "type": "illustrative",
-  "generated": "2026-11-25T07:08:15+00:00",
-  "note": "Reconstructed, not the published card: built by the current engine (flood validation as now, after PR #36) from the engine test fixture nov24() in tests/test_radar_safeguard.py, with the radar hours set to the saved 11:08 PM forecast (11 PM\u2013midnight 0.67\", midnight\u20131 AM 0.49\"). The saved forecast has no 3-hour model amounts, so none are shown."
+  "generated": "2026-11-25T07:08:15.791564+00:00",
+  "note": "Reconstructed from the saved 11:08 PM forecast by tools/nov24_fixture.py: hourly states, gear (current flood validation) and radar amounts from the saved hours; no 3-hour model amounts, temperatures or sky conditions were saved, so none are shown. Not the published card."
  },
  "timeline": {
   "title": "Rain outlook",
@@ -574,373 +455,90 @@
     "severity": 2,
     "confidence": "unknown",
     "pattern": "steady"
+   },
+   {
+    "startHour": 2,
+    "endHour": 5,
+    "severity": 1,
+    "confidence": "unknown",
+    "pattern": "steady"
    }
   ]
  },
  "evidence": {
   "pHeavy": [
-   0.95,
-   0.95,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0,
-   0
-  ],
-  "heavyRuns": [
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ],
-   [
-    0,
-    30
-   ]
+   0.85,
+   0.85,
+   0.0,
+   0.0,
+   0.0,
+   0.008,
+   0.008,
+   0.008,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
   ],
   "floodValidated": false,
   "pFlood": [
@@ -1113,7 +711,7 @@
   "nearDisagree": {
    "kind": "amount",
    "hours": 2,
-   "radarIn": 1.18,
+   "radarIn": 1.15,
    "modelsIn": 0.03
   }
  },
@@ -1139,11 +737,10 @@
     "signals": {
      "radar": {
       "pMeasurable": 1.0,
-      "medianIn": 0.678,
-      "window": "latest frame to end of hour"
+      "medianIn": 0.666
      },
      "ensemble": {
-      "pMeasurable": 0.867,
+      "pMeasurable": 0.623,
       "medianIn": 0.016
      }
     },
@@ -1159,10 +756,10 @@
     "signals": {
      "radar": {
       "pMeasurable": 1.0,
-      "medianIn": 0.503
+      "medianIn": 0.487
      },
      "ensemble": {
-      "pMeasurable": 0.867,
+      "pMeasurable": 0.566,
       "medianIn": 0.016
      }
     },
@@ -1170,39 +767,45 @@
    },
    {
     "hour": 2,
-    "state": "dry",
-    "reasons": [],
+    "state": "measurable",
+    "reasons": [
+     "ensemble"
+    ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.004
+      "pMeasurable": 0.549,
+      "medianIn": 0.016
      }
     },
     "unavailable": []
    },
    {
     "hour": 3,
-    "state": "dry",
-    "reasons": [],
+    "state": "measurable",
+    "reasons": [
+     "ensemble"
+    ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.001
+      "pMeasurable": 0.566,
+      "medianIn": 0.016
      }
     },
     "unavailable": []
    },
    {
     "hour": 4,
-    "state": "dry",
-    "reasons": [],
+    "state": "measurable",
+    "reasons": [
+     "ensemble"
+    ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "pMeasurable": 0.516,
+      "medianIn": 0.012
      }
     },
     "unavailable": []
@@ -1214,7 +817,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
+      "pMeasurable": 0.09,
       "medianIn": 0.0
      }
     },
@@ -1227,7 +830,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
+      "pMeasurable": 0.09,
       "medianIn": 0.0
      }
     },
@@ -1240,7 +843,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
+      "pMeasurable": 0.09,
       "medianIn": 0.0
      }
     },
@@ -1253,7 +856,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
+      "pMeasurable": 0.008,
       "medianIn": 0.0
      }
     },
@@ -1266,7 +869,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
+      "pMeasurable": 0.008,
       "medianIn": 0.0
      }
     },
@@ -1279,7 +882,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
+      "pMeasurable": 0.008,
       "medianIn": 0.0
      }
     },
@@ -2033,7 +1636,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
+      "pMeasurable": 0.016,
       "medianIn": 0.0
      }
     },
@@ -2046,7 +1649,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
+      "pMeasurable": 0.016,
       "medianIn": 0.0
      }
     },
@@ -2059,7 +1662,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
+      "pMeasurable": 0.016,
       "medianIn": 0.0
      }
     },
@@ -2079,7 +1682,7 @@
     "unavailable": []
    }
   ],
-  "dryUntilHour": null
+  "dryUntilHour": 0
  },
  "rainBlocks": [
   {

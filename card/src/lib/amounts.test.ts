@@ -4,7 +4,9 @@ import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
 import { daysAt, validateScenario } from './rules';
 import { deriveInsight, rainAmount } from './derive';
-const rain = () => structuredClone(scenarios.find(s => s.id === 'rain')!) as Scenario;
+// the cases below rewrite the rain fixture's forecast; its hourly states (added for Next rain, Nov 29) describe the
+// original, so they are dropped (the cases ran without them before)
+const rain = () => { const s = structuredClone(scenarios.find(s => s.id === 'rain')!) as Scenario; delete s.rainSignals; return s; };
 
 /** After editing a test card's graph, make its hours and day rows agree with it again (as the producer does). */
 function syncHours(s: Scenario): Scenario {

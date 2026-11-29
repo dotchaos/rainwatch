@@ -87,12 +87,14 @@ const NR_CASES:Record<string,[string,()=>{s:Scenario;nowMs:number}]>={
  D:['D · Dry day (synthetic, from A)',()=>({s:NR.D(),nowMs:NR.A_NOW})],
  E:['E · Missing data 9 PM–1 AM (synthetic, from A)',()=>({s:NR.E(),nowMs:NR.A_NOW})],
  F:['F · A aged on the device clock',()=>NR.F(Number(new URLSearchParams(location.search).get('min'))||156)],
+ S:['S · Nov 18 storm card (12:51 AM) with the engine\'s 12:14 AM hourly states (near-term export)',()=>({s:NR.S(),nowMs:NaN})],
+ U:['U · Archived Nov 19 7:57 AM card (no hourly rain states)',()=>({s:liveThu(),nowMs:NaN})],
 };
 function NextRainLab(){
  const q=new URLSearchParams(location.search),c=NR_CASES[q.get('case')??'A']??NR_CASES.A,{s,nowMs}=c[1]();
  const sel=q.get('sel')===null?undefined:Number(q.get('sel')),err=validateScenario(s);
  return <main className="event-lab"><section className="event-case"><h3>{c[0]}{q.has('burst')?' · with burst annotation':''}</h3>
-  <WeatherCard scenario={s} potential="outline" nowMs={nowMs} burst={q.has('burst')?NR.A_BURST:undefined} selected={sel}/>
+  <WeatherCard scenario={s} potential="outline" nowMs={Number.isNaN(nowMs)?undefined:nowMs} burst={q.has('burst')?NR.A_BURST:undefined} selected={sel}/>
   {err.length>0&&<div className="validation">{err.join('; ')}</div>}</section></main>}
 const lab=new URLSearchParams(location.search).has('lab');
 const nextRainLab=lab&&new URLSearchParams(location.search).has('nextrain');

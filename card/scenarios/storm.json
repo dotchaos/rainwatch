@@ -1,6 +1,6 @@
 {
   "location": "18th & Shotwell",
-  "observedAt": "Thursday · 9 AM",
+  "observedAt": "Thursday \u00b7 9 AM",
   "startDay": "Thu",
   "startHourLocal": 9,
   "provenance": {
@@ -182,7 +182,7 @@
     }
   ],
   "alert": {
-    "actionTitle": "Driveway · 18th & Shotwell",
+    "actionTitle": "Driveway \u00b7 18th & Shotwell",
     "action": "Consider flood barriers and moving your car to higher ground before heavy rain arrives.",
     "context": "Potential upstream pooling near 17th & Folsom is a local indicator; its relationship to driveway flooding is not yet validated.",
     "prepare": "Consider checking flood barriers before the storm."
@@ -468,5 +468,884 @@
         "endHour": 40
       }
     ]
+  },
+  "rainSignals": {
+    "measurableIn": 0.01,
+    "dryP": 0.2,
+    "wetP": 0.5,
+    "radar": {
+      "rainingNow": null,
+      "dbz": null,
+      "frameTime": null,
+      "minDbz": null,
+      "horizonHours": 0
+    },
+    "hours": [
+      {
+        "hour": 0,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 1,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 2,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 3,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 4,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 5,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 6,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 7,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 8,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 9,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 10,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 11,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 12,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 13,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 14,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 15,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 16,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 17,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 18,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 19,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 20,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 21,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 22,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 23,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 24,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 25,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 26,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 27,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 28,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 29,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 30,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 31,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 32,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 33,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 34,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 35,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 36,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 37,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 38,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 39,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 40,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 41,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 42,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 43,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 44,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 45,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 46,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 47,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 48,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 49,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 50,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 51,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 52,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 53,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 54,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 55,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 56,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 57,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 58,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 59,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 60,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 61,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 62,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 63,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 64,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 65,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 66,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 67,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 68,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 69,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 70,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      },
+      {
+        "hour": 71,
+        "state": "measurable",
+        "reasons": [
+          "fixture"
+        ],
+        "primary": null,
+        "signals": {},
+        "unavailable": [
+          "fixture: no probabilities"
+        ]
+      }
+    ],
+    "dryUntilHour": 0
   }
 }

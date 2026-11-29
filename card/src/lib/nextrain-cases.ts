@@ -7,6 +7,8 @@ import type { Scenario } from '../types';
 import nov29 from '../../scenarios/nextrain/nov29-1144.json';
 import nov24 from '../../scenarios/nextrain/nov24-reconstructed.json';
 import { ageCard, elapsedHours } from './derive';
+import { stormWedNight } from './cases';
+import nov18 from '../../scenarios/near-term/nov18_storm_0014.json';
 import type { Burst } from './nextrain';
 
 type State = 'measurable' | 'possible' | 'dry' | 'unknown';
@@ -78,3 +80,7 @@ export function F(minutes: number): { s: Scenario; nowMs: number } {
   const nowMs = A_NOW + minutes * 6e4, s0 = A();
   return { s: ageCard(s0, elapsedHours(s0, nowMs)), nowMs };
 }
+
+/** S. Storm review case: the archived Nov 18 12:51 AM card with the engine's hourly states exported for 12:14 AM
+ *  (scenarios/near-term, the pairing near-term.test.ts already uses). Labelled; not a historical card as published. */
+export const S = () => ({ ...stormWedNight(), rainSignals: nov18.rainSignals } as unknown as Scenario);

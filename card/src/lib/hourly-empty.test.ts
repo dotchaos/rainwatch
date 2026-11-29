@@ -31,24 +31,8 @@ describe('dry intervals: no visible rectangle', () => {
     expect(g.noData).toEqual([]);
     expect(g.cells.slice(23, 47).every(c => c.icon && c.temp !== null)).toBe(true);      // icons and temperatures stay
   });
-  it.skip('[superseded: Next rain spec, Nov 29] dry intervals keep their place on the shared hourly scale (nothing collapses or shifts)', () => {
-    const h = html(liveThuLight());
-    for (const b of hourlyGrid(liveThuLight()).bands)
-      expect(h).toContain(`data-from="${b.start}" data-to="${b.end}" data-res="${b.res}" style="left:calc(${b.start} * var(--hcell));width:calc(${b.end - b.start} * var(--hcell))"`);
-  });
 });
 
-describe('rain intervals unchanged', () => {
-  it.skip('[superseded: Next rain spec, Nov 29] positive amounts keep their band, amount and "3h total"; one amount per 3-hour interval', () => {
-    const h = bandsOf(html(liveThuLight()));
-    expect(h.match(/<b>\.01"<\/b><small>3h total<\/small>/g)).toHaveLength(hourlyGrid(liveThuLight()).bands.filter(b => b.kind === 'rain').length);
-  });
-  it.skip('[superseded: Next rain spec, Nov 29] radar/model overlap is unchanged: hatched shortened band with its amount, line beneath', () => {
-    const h = html(liveThu());
-    expect(h).toMatch(/class="hband hband-rain hband-model hband-group hband-short" data-from="2" data-to="3"[^>]*><b>.12"<\/b><\/div>/);
-    expect(h).toContain('Hatched model interval: 7–10 AM · 3h total (overlaps radar)');
-  });
-});
 
 describe('missing precipitation data', () => {
   const s = stormCut(40), g = hourlyGrid(s), h = html(s);

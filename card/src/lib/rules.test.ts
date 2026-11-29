@@ -3,7 +3,9 @@ import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
 import { daysAt, layoutLabels, showTimeline, tempScale, timeAt, validateScenario, windowLabel } from './rules';
 import { actionWindow, criticalWindows, deriveAlert, deriveDaysSummary, deriveInsight, jacketPlan, labelledWindows, rainEvents } from './derive';
-const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) as Scenario;
+// these cases rewrite the fixtures' forecasts; the fixtures' hourly states (added for Next rain, Nov 29) describe the
+// originals, so they are dropped here (the cases ran without them before)
+const byId = (id: string) => { const s = structuredClone(scenarios.find(s => s.id === id)!) as Scenario; delete s.rainSignals; return s; };
 
 describe('canonical scenarios', () => {
   it('all fixtures validate', () => { for (const s of scenarios) expect(validateScenario(s), s.id).toEqual([]); });

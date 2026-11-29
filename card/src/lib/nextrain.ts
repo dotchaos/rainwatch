@@ -75,7 +75,18 @@ export function nowFrac(s: Scenario, nowMs?: number): number {
   const ms = nowMs ?? (g ? new Date(g).getTime() : undefined);
   if (ms === undefined || !g) return base;
   const hour0 = Math.floor(new Date(g).getTime() / 3.6e6) * 3.6e6;
-  return Math.max(base, (ms - hour0) / 3.6e6);
+  // the same effective time as the rest of the card: inside its aged hour (nowAt). A device clock past that hour means
+  // ageCard could not advance the card (isStale); the card then shows its stale state instead of this section
+  return Math.min(base + 1 - 1e-9, Math.max(base, (ms - hour0) / 3.6e6));
+}
+
+/** True when the device clock has passed the hours the card can be aged to (ageCard stops at its age limit and at
+ *  local midnight). Every time-sensitive section is then suppressed: no old guidance is shown as current. */
+export function isStale(s: Scenario, nowMs?: number): boolean {
+  const g = s.provenance.generated;
+  if (nowMs === undefined || !g) return false;
+  const hour0 = Math.floor(new Date(g).getTime() / 3.6e6) * 3.6e6;
+  return Math.floor((nowMs - hour0) / 3.6e6) > nowAt(s);
 }
 
 function nativeIntervals(s: Scenario): NativeInterval[] {
@@ -86,16 +97,15 @@ function nativeIntervals(s: Scenario): NativeInterval[] {
 }
 
 /**
- * The amount for a period (spec section 7): the sum of complete, non-overlapping native intervals of one source that
- * exactly tile the period. Anything else gives null and the amount is omitted: an interval that runs past either edge
- * (3-hour amounts are never split), one that began before now (part of it has fallen), overlapping intervals (radar
- * and model estimates of the same hours), or a mix of sources (see the PR's data-contract notes).
+ * The amount for a period (spec section 7; review decision Nov 29): the sum of complete, non-overlapping native
+ * intervals that exactly tile the period, whatever their source (successive radar hours then model blocks are summed).
+ * Anything else gives null and the amount is omitted: an interval that runs past either edge (3-hour amounts are never
+ * split), one that began before now (part of it has fallen), overlapping intervals, or a gap.
  */
 export function periodAmount(xs: NativeInterval[], a: number, b: number): number | null {
   if (b - a < 1 || !Number.isInteger(a) || !Number.isInteger(b)) return null;
   const inside = xs.filter(x => x.start < b && a < x.end).sort((p, q) => p.start - q.start);
   if (!inside.length || inside.some(x => x.start < a || x.end > b)) return null;
-  if (new Set(inside.map(x => x.src)).size > 1) return null;
   let at = a;
   for (const x of inside) { if (x.start !== at) return null; at = x.end; }
   return at === b ? inside.reduce((n, x) => n + x.in, 0) : null;
@@ -104,6 +114,8 @@ export function periodAmount(xs: NativeInterval[], a: number, b: number): number
 export function nextRain(s: Scenario, nowMs?: number): NextRain | null {
   if (!s.rainSignals || s.hazard === 'heat') return null;
   const from = nowFrac(s, nowMs), to = from + HORIZON_H, edges = hazardEdges(s), xs = nativeIntervals(s);
+  // native interval edges: moderate and heavy rain keep the engine's own intervals (adjacent heavy radar hours stay apart)
+  const native = new Set(xs.flatMap(x => [x.start, x.end]));
   const hours: { a: number; b: number; cls: PeriodClass; gear: number }[] = [];
   for (let h = Math.floor(from); h < to; h++) {
     const a = Math.max(h, from), b = Math.min(h + 1, to);
@@ -112,7 +124,8 @@ export function nextRain(s: Scenario, nowMs?: number): NextRain | null {
   const periods: Period[] = [];
   for (const x of hours) {
     const last = periods[periods.length - 1];
-    const brk = !last || last.cls !== x.cls || last.gear !== x.gear || edges.has(Math.floor(x.a));
+    const strong = x.cls === 'moderate' || x.cls === 'heavy';
+    const brk = !last || last.cls !== x.cls || last.gear !== x.gear || edges.has(Math.floor(x.a)) || (strong && native.has(Math.floor(x.a)));
     if (brk) periods.push({ start: x.a, end: x.b, cls: x.cls, gear: x.gear, amountIn: null, intervals: [], hourly: [] });
     else last.end = x.b;
   }
@@ -169,7 +182,9 @@ export function rangeText(s: Scenario, a: number, b: number, ref = nowAt(s)): st
   const sameCal = calDay(s, a) === calDay(s, b) || (Number.isInteger(b) && localHour(s, b) === 0 && b - a <= 24 && calDay(s, b) - calDay(s, a) === 1);
   const r = sameCal && xm === ym && localHour(s, Math.floor(a)) < (localHour(s, b) || 24) ? `${xn}–${y}` : `${x}–${y}`;
   const today = calDay(s, Math.floor(a)) === calDay(s, Math.floor(ref));
-  const out = today ? r : sameCal ? `${r} ${dayName(s, Math.floor(a))}` : `${x} ${dayName(s, Math.floor(a))}–${y} ${dayName(s, b)}`;
+  // a range starting today that runs 12 hours or more into another day names its end day ("9 AM–9 AM Fri")
+  const endDay = today && !sameCal && b - a >= 12 ? ` ${dayName(s, Math.floor(b))}` : '';
+  const out = today ? `${r}${endDay}` : sameCal ? `${r} ${dayName(s, Math.floor(a))}` : `${x} ${dayName(s, Math.floor(a))}–${y} ${dayName(s, b)}`;
   return out[0].toUpperCase() + out.slice(1);
 }
 /** "About 0.2″" (tenths from 0.05″), "About 0.02″" below that. */
@@ -177,11 +192,18 @@ export function amountText(x: number): string {
   return x >= 0.05 ? `About ${(Math.round(x * 10 + 1e-9) / 10).toFixed(1)}″` : `About ${x.toFixed(2)}″`;
 }
 
-export interface Headline { text: string; summary: string; start: number; end: number; cls: PeriodClass }
+export interface Headline {
+  text: string; summary: string; start: number; end: number; cls: PeriodClass | 'mixed';
+  /** "Heaviest rain: 7–11 AM": the first heavy window, only when the event mixes classes and contains heavy rain. */
+  heaviest: string | null;
+}
 /**
- * The plain-language headline (spec section 7): the first run of measurable-rain periods (light, moderate, heavy,
- * adjacent), named by its strongest class and the part of day; without measurable rain, the first possible-rain
- * period. The summary is its range and, when supported, its amount.
+ * The plain-language headline (spec section 7; review corrections Nov 29). The event is the first run of adjacent
+ * measurable-rain periods (light, moderate, heavy); without one, the first possible-rain period.
+ *   one class throughout   that class and the whole window       "Light rain this afternoon · 1–7 PM · About 0.2″"
+ *   several classes        "Rain" and the whole window            "Rain this morning · 2 AM–4 PM"
+ *     with heavy rain      plus the first heavy window, apart     "Heaviest rain: 7–11 AM"
+ * The event is never described by its maximum intensity. The amount, when supported, covers the whole window.
  */
 export function headline(s: Scenario, n: NextRain): Headline | null {
   const ps = n.periods;
@@ -190,11 +212,22 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   else { i = j = ps.findIndex(p => p.cls === 'possible'); }
   if (i < 0) return null;
   const run = ps.slice(i, j + 1), a = run[0].start, b = run[run.length - 1].end;
-  const cls = run.reduce<PeriodClass>((m, p) => WET.indexOf(p.cls) > WET.indexOf(m) ? p.cls : m, run[0].cls);
+  const uniform = run.every(p => p.cls === run[0].cls), cls = uniform ? run[0].cls : 'mixed' as const;
   const now = a <= n.from + 1e-9;
   const amount = run.length === 1 ? run[0].amountIn : periodAmount(nativeIntervals(s), a, b);
   const range = now ? `Now–${clockAtFrac(s, b)}` : rangeText(s, a, b, n.from);
-  return { text: `${CLASS_NAME[cls]} ${now ? 'now' : partPhrase(s, a, b, n.from)}`, summary: amount === null ? range : `${range} · ${amountText(amount)}`, start: a, end: b, cls };
+  let heaviest: string | null = null;
+  if (!uniform) {
+    const k = run.findIndex(p => p.cls === 'heavy');
+    if (k >= 0) {
+      let m = k; while (m + 1 < run.length && run[m + 1].cls === 'heavy') m++;     // the whole first heavy window
+      const ha = run[k].start, hb = run[m].end;
+      heaviest = `Heaviest rain: ${ha <= n.from + 1e-9 ? `now–${clockAtFrac(s, hb)}` : rangeText(s, ha, hb, n.from)}`;
+    }
+  }
+  const name = uniform ? CLASS_NAME[cls as PeriodClass] : 'Rain';
+  return { text: `${name} ${now ? 'now' : partPhrase(s, a, b, n.from)}`, summary: amount === null ? range : `${range} · ${amountText(amount)}`,
+           start: a, end: b, cls, heaviest };
 }
 
 /** A useful dry stretch (spec section 10): the first engine-dry period of at least DRY_STRETCH_MIN_H after rain
