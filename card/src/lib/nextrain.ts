@@ -202,6 +202,7 @@ export interface Headline {
  * measurable-rain periods (light, moderate, heavy); without one, the first possible-rain period.
  *   one class throughout   that class and the whole window       "Light rain this afternoon · 1–7 PM · About 0.2″"
  *   several classes        "Rain" and the whole window            "Rain this morning · 2 AM–4 PM"
+ *   already falling        "… continuing" and its end             "Rain continuing · Until 4 AM"
  *     with heavy rain      plus the first heavy window, apart     "Heaviest rain: 7–11 AM"
  * The event is never described by its maximum intensity. The amount, when supported, covers the whole window.
  */
@@ -215,18 +216,19 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   const uniform = run.every(p => p.cls === run[0].cls), cls = uniform ? run[0].cls : 'mixed' as const;
   const now = a <= n.from + 1e-9;
   const amount = run.length === 1 ? run[0].amountIn : periodAmount(nativeIntervals(s), a, b);
-  const range = now ? `Now–${clockAtFrac(s, b)}` : rangeText(s, a, b, n.from);
+  // rain already falling (review, Nov 29): "Light rain continuing · Until 7 PM", never "now · Now–7 PM"
+  const range = now ? `Until ${clockAtFrac(s, b)}${calDay(s, Math.floor(b)) !== calDay(s, Math.floor(n.from)) && b - n.from >= 12 ? ` ${dayName(s, Math.floor(b))}` : ''}` : rangeText(s, a, b, n.from);
   let heaviest: string | null = null;
   if (!uniform) {
     const k = run.findIndex(p => p.cls === 'heavy');
     if (k >= 0) {
       let m = k; while (m + 1 < run.length && run[m + 1].cls === 'heavy') m++;     // the whole first heavy window
       const ha = run[k].start, hb = run[m].end;
-      heaviest = `Heaviest rain: ${ha <= n.from + 1e-9 ? `now–${clockAtFrac(s, hb)}` : rangeText(s, ha, hb, n.from)}`;
+      heaviest = `Heaviest rain: ${ha <= n.from + 1e-9 ? `until ${clockAtFrac(s, hb)}` : rangeText(s, ha, hb, n.from)}`;
     }
   }
   const name = uniform ? CLASS_NAME[cls as PeriodClass] : 'Rain';
-  return { text: `${name} ${now ? 'now' : partPhrase(s, a, b, n.from)}`, summary: amount === null ? range : `${range} · ${amountText(amount)}`,
+  return { text: `${name} ${now ? 'continuing' : partPhrase(s, a, b, n.from)}`, summary: amount === null ? range : `${range} · ${amountText(amount)}`,
            start: a, end: b, cls, heaviest };
 }
 

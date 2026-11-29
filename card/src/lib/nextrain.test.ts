@@ -156,9 +156,9 @@ describe('C. Nov 24-type, reconstructed from the saved hourly forecast', () => {
     expect(n.periods[1].amountIn).toBeCloseTo(0.49);
   });
   it('headline: mixed classes say "Rain" with the whole window; the heavy window is its own line', () => {
-    expect(headline(s, n)).toMatchObject({ text: 'Rain now', summary: 'Now–4 AM', heaviest: 'Heaviest rain: now–1 AM' });
+    expect(headline(s, n)).toMatchObject({ text: 'Rain continuing', summary: 'Until 4 AM', heaviest: 'Heaviest rain: until 1 AM' });
     const h = section(html(s, { nowMs: C_NOW }));
-    expect(h).toContain('<p class="nr-heaviest">Heaviest rain: now–1 AM</p>');
+    expect(h).toContain('<p class="nr-heaviest">Heaviest rain: until 1 AM</p>');
     expect(h).toContain('nr-seg nr-heavy nr-split');           // the second heavy hour is drawn apart from the first
     expect(h).toContain('11 PM–midnight: 0.67″ · 1-hour radar interval');
     expect(h).toContain('Midnight–1 AM Wed: 0.49″ · 1-hour radar interval');
@@ -221,7 +221,7 @@ describe('F. aging and refresh', () => {
   it('2:20 PM: Going outside and Next rain read the same time; no partial amount is manufactured', () => {
     const { s, nowMs } = F(156), n = nextRain(s, nowMs)!;
     expect(goingOutside(s)).toMatchObject({ label: 'Umbrella or jacket', detail: 'Now until 7 PM' });
-    expect(headline(s, n)).toMatchObject({ text: 'Light rain now', summary: 'Now–7 PM' });
+    expect(headline(s, n)).toMatchObject({ text: 'Light rain continuing', summary: 'Until 7 PM' });
     expect(n.periods[0].amountIn).toBeNull();
     expect(isStale(s, nowMs)).toBe(false);
   });
@@ -285,7 +285,7 @@ describe('headline semantics', () => {
   });
   it('mixed classes without heavy rain: "Rain", no heaviest line (rain fixture)', () => {
     const s = byId('rain'), n = nextRain(s)!;
-    expect(headline(s, n)).toMatchObject({ text: 'Rain now', summary: 'Now–2 PM', heaviest: null });
+    expect(headline(s, n)).toMatchObject({ text: 'Rain continuing', summary: 'Until 2 PM', heaviest: null });
   });
   it('two disjoint heavy windows in one event: the first is named, both stay on the bar', () => {
     const s = byId('rain-soon'); s.rainHours = [{ startHour: 2, endHour: 4, intensity: 3 }, { startHour: 4, endHour: 6, intensity: 1 }, { startHour: 6, endHour: 8, intensity: 3 }, { startHour: 8, endHour: 10, intensity: 1 }];
