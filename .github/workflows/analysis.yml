@@ -7,6 +7,7 @@ on:
         required: true
 permissions:
   contents: write
+  actions: read
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -20,6 +21,8 @@ jobs:
       - name: Check out data branch (inputs and outputs live there)
         run: git fetch -q origin data && git worktree add -B data data origin/data
       - run: python tools/${{ inputs.script }}.py > ${{ inputs.script }}.md; cat ${{ inputs.script }}.md
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Save to data branch
         if: always()
         run: |
