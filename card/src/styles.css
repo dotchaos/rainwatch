@@ -412,3 +412,54 @@ details.nws-advisory summary svg:first-child,details.nws-statement summary svg:f
 .hero-divider{border:0;border-top:1px solid #e8edef;margin:12px 0}
 .hero-divider+.event-label,.event-hero .hero-divider+.event-label{margin-top:0}
 .hero-divider+.headline,.weather-card .hero-divider+.headline{margin-top:0}
+
+/* Next rain (final specification, Nov 29). One continuous 32px bar from now; light theme only (no dark tokens exist). */
+.nr{--nr-dry:#e3e6e9;--nr-possible:#dce8f2;--nr-light:#a7c5df;--nr-moderate:#5f9bcf;--nr-heavy:#245d96;--nr-burst:#ae773b}
+.nr-headline{margin:4px 0 0;font-size:20px;font-weight:650;color:#1f2b33;line-height:1.25}
+.nr-summary{margin:2px 0 0;font-size:15px;color:#3f4d55}
+.nr-chart{position:relative;margin-top:26px}
+.nr-plot{position:relative;height:32px}
+.nr-bar{position:relative;height:32px;border-radius:4px;overflow:hidden;background:var(--nr-dry)}
+.nr-seg{position:absolute;top:0;bottom:0;margin:0;padding:0;border:0;border-radius:0;cursor:pointer;appearance:none}
+.nr-seg:focus-visible{outline:2px solid #1f2b33;outline-offset:-2px;z-index:1}
+.nr-dry{background:var(--nr-dry)}.nr-possible{background:var(--nr-possible)}.nr-light{background:var(--nr-light)}
+.nr-moderate{background:var(--nr-moderate)}.nr-heavy{background:var(--nr-heavy)}
+.nr-unknown,.nr-unknown-sw{background:#f4f5f6 repeating-linear-gradient(45deg,rgba(38,52,61,.28) 0 1.2px,transparent 1.2px 5px)}
+p.nr-unknown-note{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:14px;color:#3f4d55}
+.nr-sw{display:inline-block;width:18px;height:12px;border-radius:2px;flex:none}
+.nr-outline{position:absolute;top:-3px;bottom:-3px;border:2px solid #1f2b33;border-radius:5px;pointer-events:none;box-sizing:border-box}
+.nr-burst{position:absolute;top:-3px;bottom:-3px;pointer-events:none;box-sizing:border-box;
+  background:linear-gradient(90deg,var(--nr-burst) 50%,transparent 50%) top/6px 2px repeat-x,
+             linear-gradient(90deg,var(--nr-burst) 50%,transparent 50%) bottom/6px 2px repeat-x,
+             linear-gradient(0deg,var(--nr-burst) 50%,transparent 50%) left/2px 6px repeat-y,
+             linear-gradient(0deg,var(--nr-burst) 50%,transparent 50%) right/2px 6px repeat-y}
+.nr-burst-label{position:absolute;top:-24px;font-size:14px;color:#7a5022;white-space:nowrap}
+.nr-axis{position:relative;height:22px;margin-top:6px;font-size:14px;color:#4f5e67}
+.nr-axis span{position:absolute;top:0;white-space:nowrap}
+.nr-tick{transform:translateX(-50%)}
+.nr-now{left:0;font-weight:600;color:#26343d}
+.nr-days{position:relative;height:20px;font-size:14px;color:#26343d;font-weight:600}
+.nr-days span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.nr-burst-note{margin-top:12px}.nr-burst-note strong{font-size:15px}.nr-burst-note p{margin:2px 0 0;font-size:14px;color:#3f4d55}
+.nr-panel{margin-top:12px;padding:12px;border:1px solid #d9dfe3;border-radius:8px;font-size:14px;color:#26343d}
+.nr-panel p{margin:4px 0 0}
+.nr-panel-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.nr-panel-top strong{font-size:16px}
+.nr-close{font:inherit;font-size:14px;background:none;border:1px solid #c7cfd4;border-radius:6px;padding:4px 10px;cursor:pointer;color:#26343d}
+.nr-hourly,.nr-native{margin-top:8px}.nr-hourly>span,.nr-native>span{color:#4f5e67}
+.nr-panel ul{margin:2px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 12px}
+.nr-native ul{display:block}
+p.nr-drystretch{margin:12px 0 0;font-size:15px;color:#26343d}
+.nr-evidence{margin-top:14px;font-size:14px;color:#3f4d55}
+.nr-evidence summary{cursor:pointer;font-weight:600;color:#26343d}
+.nr-evidence ul{margin:4px 0 8px;padding-left:18px}
+.nr-link{font:inherit;background:none;border:0;padding:2px 0;color:#245d96;text-decoration:underline;cursor:pointer;text-align:left}
+.nr-link[aria-pressed="true"]{font-weight:650}
+.nr-nw{white-space:nowrap}
+.nr-heaviest{margin:2px 0 0;font-size:15px;font-weight:600;color:#1f2b33}
+.nr-split{box-shadow:inset 1px 0 0 rgba(255,255,255,.75)}
+.nr-legend{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:#3f4d55}
+.nr-legend li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.nr-legend .nr-sw{width:14px;height:14px;border-radius:3px}
+.nr-legend .nr-dry,.nr-legend .nr-possible{box-shadow:inset 0 0 0 1px rgba(38,52,61,.12)}
+.stale-card p{margin:0;font-size:15px;color:#26343d;line-height:1.45}

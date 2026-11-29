@@ -298,8 +298,9 @@ export const alertKind = (event: string): AlertKind => /Warning$/.test(event) ? 
 /** Non-flood alerts in force or coming within the card's range. Flood products appear in Street flood risk (official
  *  state), so they are not repeated here. Wording is the alert's own event name; times from its own NWS record
  *  (ends, else expires: "Expires …"); "Until further notice" only when NWS gave no end or expiry time. */
-export function officialAlerts(s: Scenario): OfficialAlert[] {
-  return (s.evidence?.alerts ?? []).filter(a => !a.flood).map(a => {
+/** `withFlood`: also the flood products (the stale card, which has no Flood risk section to show them in). */
+export function officialAlerts(s: Scenario, withFlood = false): OfficialAlert[] {
+  return (s.evidence?.alerts ?? []).filter(a => withFlood || !a.flood).map(a => {
     const now = a.startHour <= nowAt(s) + 0.5;
     // times from the alert's own NWS record (Nov 22); endHour is clipped to the card's window and is only a fallback
     // for cards built before the record's times were passed through

@@ -4,7 +4,9 @@ import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
 import { validateScenario, knownUntil } from './rules';
 import { actionWindow, coverageNote, deriveDaysSummary, deriveInsight, nowNext, rainEvents } from './derive';
-const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) as Scenario;
+// these cases rewrite the fixtures' forecasts; the fixtures' hourly states (added for Next rain, Nov 29) describe the
+// originals, so they are dropped here (the cases ran without them before)
+const byId = (id: string) => { const s = structuredClone(scenarios.find(s => s.id === id)!) as Scenario; delete s.rainSignals; return s; };
 /** The forecast stops at `cut`: no intervals after it, and those hours marked unknown. */
 /** A three-day card (no five-day rows), the shape older producers and today's live card send. */
 const threeDay = (s: Scenario) => { delete s.rainHours; s.days = s.days.slice(0, 3); return s; };

@@ -121,26 +121,7 @@ describe('release check: one storm, one set of windows (Nov 18)', () => {
   });
 });
 
-describe('the rain chart never implies its intervals add up to the storm total', () => {
-  it('Nov 18: the chart explains 2.14" of intervals vs the 2.7" total', () => {
-    const h = html(stormWed());
-    const i0 = h.indexOf('class="today-rain"'), chart = h.slice(i0, h.indexOf('</section>', i0)).replace(/<!-- -->/g, '').replace(/&quot;/g, '"');
-    expect(chart).toContain('The interval amounts are not the storm total.');
-    expect(chart).toMatch(/add up to 2\.14" from .* the storm total above is 2\.7"/);
-    expect(chart).toContain('The total is the better guide to how much rain; the intervals show when.');
-  });
-});
 
-describe('radar and an overlapping model interval (live, Nov 18 9:34 AM)', () => {
-  it('the model bar starts where radar ends, keeps its whole-interval amount, and is labelled as overlapping', () => {
-    const s = stormWedNight(), t = todayTimeline(s)!;
-    for (let i = 1; i < t.bars.length; i++) expect(t.bars[i].start).toBeGreaterThanOrEqual(t.bars[i - 1].end);   // never drawn over
-    const m = t.bars.find(b => b.src === 'model')!;
-    expect(m).toMatchObject({ start: 2, end: 4, coversFrom: 1, in: 0.036 });
-    const h = html(s).replace(/<!-- -->/g, '').replace(/&quot;/g, '"');
-    expect(h).toContain('The .04" model amount is for 1–4 AM, overlapping the radar hours. It is a separate estimate, not added to them.');
-  });
-});
 
 describe('rain chart labels never crowd at 390px', () => {
   it('numbers sit only over whole intervals of 3+ hours (each at least ~40px at 390px)', () => {

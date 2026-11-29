@@ -3,10 +3,12 @@ import type React from 'react';
 import { MapPin, ShieldAlert, Footprints, Sun, ChevronRight, ChevronDown, Umbrella, Shirt, Droplets, TriangleAlert, Info } from 'lucide-react';
 import type { Scenario } from '../types';
 import { isUnknown, showTimeline } from '../lib/rules';
-import { amountsVsTotal, edgeNote, eventHero, fiveDays, fmtAmount, hourLabel, nowNext, tenths, type EventHero, rainAmount, stripCoverageNote, stripWords, upcomingEvent, type FiveDayRow } from '../lib/derive';
+import { edgeNote, eventHero, fiveDays, hourLabel, nowNext, type EventHero, rainAmount, stripCoverageNote, stripWords, upcomingEvent, type FiveDayRow } from '../lib/derive';
 import { WeatherIcon } from './WeatherIcon';
+import { NextRain } from './NextRain';
+import { isStale, type Burst } from '../lib/nextrain';
 import { Timeline, type GraphStyle, type PotentialStyle } from './Timeline';
-import { nearTermLead, hourlyGrid, type RainBand, alertSummary, coastalFloodActive, absHour, firstVisibleTile, hourlyDayHeading, resolveSelection, barAmount, clockRange, dayClock, dayCoverage, dayInStormTotal, eligibleBars, stormTotalWindow, heaviestNote, INTENSITY_LEGEND, intervalDetail, nearDisagreement, officialAlerts, goingOutside, propertyFlood, sourcesCaption, todayTimeline, type TodayTimeline as TodayT } from '../lib/today';
+import { hourlyGrid, alertSummary, coastalFloodActive, firstVisibleTile, hourlyDayHeading, clockRange, dayClock, dayCoverage, dayInStormTotal, stormTotalWindow, nearDisagreement, officialAlerts, goingOutside, propertyFlood } from '../lib/today';
 
 /**
  * The integrated card (v0.12). One composition for every scenario:
@@ -84,82 +86,10 @@ export function NowAndNext({ s }: { s: Scenario }) {
 }
 
 
-/** Rainfall timeline (Option B, docs/spec-rainfall-timeline.md). One fixed-height segment per engine interval:
- *  width = duration on a linear axis, colour = the existing intensity tier, text = the interval's amount. Radar hours
- *  are their own segments; a model block that began under radar hours is drawn after them and keeps its whole-interval
- *  amount in words (production fix, PR #6/#7). Selecting a segment (outline only) drives the detail card; the heaviest
- *  PERIOD (outline + note) comes from the storm rule and need not match the selection. */
-function RainfallTimeline({ s, t, initial }: { s: Scenario; t: TodayT; initial?: number }) {
-  const lead = nearTermLead(s, t);
-  const rec = amountsVsTotal(s), eligible = eligibleBars(t);
-  // the reader's choice is kept as an absolute time (absHour), so a forecast refresh never re-points it at a different
-  // interval; if that interval is gone or not selectable, the approved default applies
-  const lab = initial !== undefined ? eligible.find(b => b.start === initial) : undefined;
-  const [chosen, setChosen] = useState<number | null>(lab ? absHour(s, lab.start) : null);
-  const sel = resolveSelection(s, t, chosen), selAt = sel ? sel.start : null, det = sel ? intervalDetail(s, sel) : null;
-  const setSel = (start: number) => setChosen(absHour(s, start));
-  const plot = useRef<HTMLDivElement>(null);
-  const n = t.to - t.from, x = (h: number) => `${((h - t.from) / n) * 100}%`, w = (a: number, b: number) => `${((b - a) / n) * 100}%`;
-  const label = (b: TodayT['bars'][number]) => b.kind === 'rain' && b.src !== 'radar' && b.coversFrom === null && b.end - b.start >= 2;
-  const over = t.bars.find(b => b.coversFrom !== null && b.kind === 'rain');
-  const bands = t.sources.filter((q, i) => i === 0 || q.src !== t.sources[i - 1].src)
-    .map((q, i, arr) => ({ ...q, end: (arr[i + 1]?.start ?? t.to) }));
-  const lvls = new Set(t.bars.filter(b => b.kind === 'rain').map(b => b.intensity));
-  const move = (d: number) => { const i = selAt === null ? 0 : eligible.findIndex(b => b.start === selAt), j = Math.min(eligible.length - 1, Math.max(0, i + d)); if (eligible[j]) { setSel(eligible[j].start);
-    requestAnimationFrame(() => plot.current?.querySelector<HTMLElement>(`[role="radio"][data-from="${eligible[j].start}"]`)?.focus()); } };
-  const note = heaviestNote(s, t);
-  return <section className="today-rain" aria-labelledby="timeline-h">
-    <h2 className="section-title" id="timeline-h">Next rain</h2>
-    {lead && <p className="today-dry">{lead}</p>}
-    <div className="today-chart">
-      {/* plain annotations, not tabs: the radar label starts over the radar hours, the models label ends at the
-          chart's right edge over the model intervals, so neither is squeezed into a narrow region */}
-      <div className="today-srclabels" aria-hidden>{bands.map(q => q.src === 'radar'
-        ? <span key={q.start} className="srcl srcl-radar" style={{ left: x(q.start) }}>Radar · hourly</span>
-        : <span key={q.start} className="srcl srcl-model">{q.src === 'nws' ? 'NWS · 6-hour intervals' : 'Models · 3-hour intervals'}</span>)}</div>
-      <div className="today-amts" aria-hidden>{t.bars.filter(label).map(b =>
-        <span key={b.start} style={{ left: x((b.start + b.end) / 2) }}>{barAmount(b)}</span>)}</div>
-      <div className="today-plot" ref={plot} role="radiogroup" aria-label="Rain by forecast interval"
-        onKeyDown={e => { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(1); } if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(-1); } }}>
-        {t.bars.map(b => {
-          const ok = eligible.includes(b), on = sel === b, d = ok ? intervalDetail(s, b) : null;
-          const focusable = on || (!sel && b === eligible[0]);   // with nothing selected, the group is still reachable by Tab
-          const cls = `today-bar bar-${b.kind}${b.intensity ? ` i${b.intensity}` : ''} src-${b.src}${on ? ' sel' : ''}${b.coversFrom !== null ? ' over' : ''}`;
-          const style = { left: x(b.start), width: w(b.start, b.end) };
-          return ok ? <button type="button" key={b.start} role="radio" aria-checked={on} tabIndex={focusable ? 0 : -1} className={cls}
-              data-from={b.start} data-to={b.end} data-res={b.res} data-in={b.in} style={style} onClick={() => setSel(b.start)}
-              aria-label={`${d!.title}, ${barAmount(b)}, ${d!.intensity.toLowerCase()}, ${d!.source.toLowerCase()}`} />
-            : <span key={b.start} className={cls} data-from={b.start} data-to={b.end} data-res={b.res} data-in={b.in} style={style} aria-hidden />;
-        })}
-        {t.now > t.from && <span className="today-past" style={{ width: w(t.from, t.now) }} />}
-        {t.now > t.from && <i className="now-mark" style={{ left: x(t.now) }} />}
-        {t.sources.slice(1).filter((q, i) => q.src !== t.sources[i].src).map(q => <i key={q.start} className="src-split" style={{ left: x(q.start) }} />)}
-        {t.heavy && <span className="today-heavy" data-from={t.heavy.start} data-to={t.heavy.end} style={{ left: x(t.heavy.start), width: w(t.heavy.start, t.heavy.end) }} />}
-      </div>
-      <div className="today-axis" aria-hidden>{t.ticks.filter(k => !(t.now > t.from && Math.abs(k.at - t.now) < 3)).map(k => <span key={k.at} className={k.at === t.from ? 'first' : ''} style={{ left: x(k.at) }}>{k.text}{k.day && <b>{k.day}</b>}</span>)}
-        {t.now > t.from && <span className="now-label" style={{ left: x(t.now) }}>Now</span>}</div>
-    </div>
-    <div className="today-legend" aria-label="Intensity">{INTENSITY_LEGEND.filter(l => lvls.has(l.level)).map(l =>
-      <span key={l.level} title={l.range}><i className={`sw i${l.level}`} />{l.name}</span>)}
-      {t.heavy && <span className="legend-outline"><i className="sw-heavy" />Heaviest</span>}{over && <span className={t.heavy ? '' : 'legend-outline'}><i className="sw-over" />Overlap</span>}</div>
-    {det && sel && <div className="interval-card" aria-live="polite">
-      <div className="ic-top"><strong>{det.title}</strong><span>{det.intensity} · {sel.src === 'radar' ? 'Radar' : sel.src === 'nws' ? 'NWS' : 'Models'}</span></div>
-      <div className="ic-amt"><b>{barAmount(sel)}</b><span>over {sel.end - sel.start === 1 ? '1 hour' : `${sel.end - sel.start} hours`}</span></div></div>}
-    {note && <p className="heaviest-note">{note}</p>}
-    {over && <p className="today-overlap" id="overlap-note">The {barAmount(over)} model amount is for {clockRange(s, over.coversFrom!, over.end)}, overlapping the radar hours. It is a separate estimate, not added to them.</p>}
-    <details className="today-about"><summary>Forecast evidence for these amounts</summary><p>{sourcesCaption(t)}</p>
-      <p>Intensity: {INTENSITY_LEGEND.map(l => `${l.name} ${l.range}`).join(' · ')}.</p>
-      <p>Amounts are per interval and don't add up to the total.</p>
-      {rec && <p className="today-total-note">The interval amounts are not the storm total. {rec.exact ? 'The intervals' : 'The intervals fully inside the storm window'} add up to {fmtAmount(rec.blocksIn)} from {rec.from} through {rec.to};
-        the storm total above is {tenths(rec.totalIn)}" for the same hours.{rec.blocksIn < rec.totalIn - 0.05 ? ' The difference is real, not rounding: each interval shows a typical model run for those hours alone, and the runs disagree on timing, so the intervals come out drier than a typical run\'s whole storm. The total is the better guide to how much rain; the intervals show when.' : ''}</p>}</details>
-  </section>;
-}
-
-
 /** Official alerts from the National Weather Service, apart from Rainwatch's own signals: a neutral panel that names
  *  the issuer first. Flood products are in Flood risk instead (official state), so they are not repeated here. */
-function OfficialAlerts({ s }: { s: Scenario }) {
-  const al = officialAlerts(s), sum = alertSummary(al);
+function OfficialAlerts({ s, withFlood = false }: { s: Scenario; withFlood?: boolean }) {
+  const al = officialAlerts(s, withFlood), sum = alertSummary(al);
   if (!sum) return null;
   // warnings (and watches) keep a stronger treatment, and a warning starts open: it is never folded into a quiet summary
   const strong = sum.top === 'warning' || sum.top === 'watch', Icon = strong ? TriangleAlert : Info;
@@ -268,8 +198,6 @@ function Hourly({ s }: { s: Scenario }) {
 function HourlyGrid({ s }: { s: Scenario }) {
   const g = hourlyGrid(s), W = 'var(--hcell)';
   const at = (h: number) => `calc(${h} * ${W})`, pos = (h: number) => at(h - g.from);   // placed from the row's first hour (now)
-  const bandLabel = (b: RainBand) => `${clockRange(s, b.wholeStart, b.wholeEnd)}: ${b.amount ? `rain ${b.amount}` : 'no rain'}`
-    + `${b.res > 1 ? `, ${b.res}-hour total` : ', 1 hour'}${b.src === 'radar' ? ', radar' : ', models'}${b.shortened ? ', overlaps radar hours' : ''}`;
   return <section className="next-hours"><div className="section-heading"><strong>Hourly forecast</strong><span>Local time</span></div>
     <HourlyRow s={s} grid>
       <div className="hgrid" style={{ width: at(g.hours - g.from) }}>
@@ -279,21 +207,13 @@ function HourlyGrid({ s }: { s: Scenario }) {
             <span className="hcell-time">{c.text}</span>
             <WeatherIcon name={c.icon} size={22} label /><strong>{c.unknown ? '—' : deg(c.temp)}</strong>
           </div>)}</div>
-        <div className="hgrid-bands" role="list" aria-label="Rain amounts by source interval">{g.bands.map(b =>
-          <div key={b.start} role="listitem" aria-label={bandLabel(b)}
-            className={`hband hband-${b.kind} hband-${b.src}${b.res > 1 ? ' hband-group' : ''}${b.shortened ? ' hband-short' : ''}`}
-            data-from={b.start} data-to={b.end} data-res={b.res} style={{ left: pos(b.start), width: at(b.end - b.start) }}>
-            {b.amount && <b>{b.amount}</b>}
-            {b.res > 1 && b.amount && !b.shortened && <small>{b.res}h total</small>}
-          </div>)}
+        {g.noData.length > 0 && <div className="hgrid-bands" role="list" aria-label="Hours without forecast data">
           {g.noData.map(n => <div key={`nd-${n.start}`} role="listitem" aria-label={`${clockRange(s, n.start, n.end)}: no data`}
             className="hband hband-nodata" data-from={n.start} data-to={n.end} style={{ left: pos(n.start), width: at(n.end - n.start) }}>
-            <small>No data</small></div>)}</div>
+            <small>No data</small></div>)}</div>}
       </div>
     </HourlyRow>
-    {g.bands.filter(b => b.shortened).map(b =>
-      <p className="hourly-overlap" key={`ov-${b.start}`}>Hatched model interval: {clockRange(s, b.wholeStart, b.wholeEnd)} · {b.res}h total (overlaps radar)</p>)}
-    <p className="hourly-note">Radar is hourly. Forecast amounts cover 3-hour periods.</p></section>;
+  </section>;
 }
 
 /** A day's rain amount, only when it is rain worth a number (see DISPLAY-RULES.md, Rain amounts). */
@@ -336,8 +256,11 @@ function FiveDays({ s, rows }: { s: Scenario; rows: FiveDayRow[] }) {
 }
 
 /** 4. More information: daily rows with totals, then details and sources. */
-function MoreInformation({ s, detailsHref }: { s: Scenario; detailsHref?: string }) {
+function MoreInformation({ s, detailsHref, linksOnly = false }: { s: Scenario; detailsHref?: string; linksOnly?: boolean }) {
   const five = fiveDays(s);
+  const footer = <footer>{detailsHref && <nav className="more-links"><a className="more-link" href={detailsHref}>Forecast evidence →</a><a className="more-link quiet" href={`${detailsHref}#about`}>About this forecast</a></nav>}
+      <span>{s.provenance.type === 'live' ? s.provenance.note : 'Illustrative scenario only · Not a live forecast or official warning.'}</span></footer>;
+  if (linksOnly) return <section className="more-info">{footer}</section>;
   return <section className="more-info">
     <h2 className="section-title">Looking ahead</h2>
     {five ? <FiveDays s={s} rows={five} /> : <div className="days">{s.days.map(d => <div className="day" key={d.label}>
@@ -345,13 +268,27 @@ function MoreInformation({ s, detailsHref }: { s: Scenario; detailsHref?: string
       <span className="day-temps">{deg(d.highF)} / {deg(d.lowF)}</span>
     </div>)}</div>}
     {!five && showTimeline(s) && edgeNote(s) && <p className="edge-note">{edgeNote(s)}</p>}
-    <footer>{detailsHref && <nav className="more-links"><a className="more-link" href={detailsHref}>Forecast evidence →</a><a className="more-link quiet" href={`${detailsHref}#about`}>About this forecast</a></nav>}
-      <span>{s.provenance.type === 'live' ? s.provenance.note : 'Illustrative scenario only · Not a live forecast or official warning.'}</span></footer>
+    {footer}
   </section>;
 }
 
-export function WeatherCard({ scenario: s, detailsHref, potential, graph, selected }: { scenario: Scenario; detailsHref?: string; potential?: PotentialStyle; graph?: GraphStyle; selected?: number }) {
-  const today = todayTimeline(s), flood = propertyFlood(s), urgent = flood && flood.state !== 'none';
+export function WeatherCard({ scenario: s, detailsHref, potential, graph, selected, nowMs, burst }: { scenario: Scenario; detailsHref?: string; potential?: PotentialStyle; graph?: GraphStyle; selected?: number;
+  /** The device clock (live card); fixtures and tests default to the card's generation time. */
+  nowMs?: number;
+  /** Fixture-only uncertain-burst annotation (spec section 9); never derived from live data. */
+  burst?: Burst }) {
+  const flood = propertyFlood(s), urgent = flood && flood.state !== 'none';
+  // one effective time for every section: past the hours ageCard can advance a card to (its age limit, local midnight),
+  // nothing time-sensitive is shown as current; official NWS products (with their own times) and the links stay
+  if (isStale(s, nowMs)) return <article className="weather-card">
+    <Header s={s} />
+    <OfficialAlerts s={s} withFlood />
+    <section className="stale-card" role="status">
+      <h2 className="section-title">Forecast out of date</h2>
+      <p>This forecast was made {s.observedAt.split('·').pop()!.trim()} and is too old to show as current. Going outside, Next rain, flood risk and the hourly forecast are hidden until a newer forecast loads.</p>
+    </section>
+    <MoreInformation s={s} detailsHref={detailsHref} linksOnly />
+  </article>;
   return <article className="weather-card">
     <Header s={s} />
     <OfficialAlerts s={s} />
@@ -359,7 +296,7 @@ export function WeatherCard({ scenario: s, detailsHref, potential, graph, select
     <NearDisagreement s={s} />
     {urgent && <FloodRisk s={s} />}
     <GoingOutside s={s} potential={potential} graph={graph} />
-    {today && <RainfallTimeline s={s} t={today} initial={selected} />}
+    <NextRain s={s} nowMs={nowMs} burst={burst} selected={selected} />
     {!urgent && <FloodRisk s={s} />}
     <Hourly s={s} />
     <MoreInformation s={s} detailsHref={detailsHref} />

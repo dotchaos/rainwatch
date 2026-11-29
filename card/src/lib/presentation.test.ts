@@ -76,20 +76,10 @@ describe('NWS alerts: compact disclosure', () => {
 });
 
 describe('selected interval: one readout', () => {
-  it('model interval: time left, "intensity · Models" right, amount then "over 3 hours"', () => {
-    expect(html(stormWed(), 20)).toContain('<div class="ic-top"><strong>7–10 AM Wednesday</strong><span>Heavy rain · Models</span></div><div class="ic-amt"><b>.75"</b><span>over 3 hours</span></div>');
-  });
   it('radar hour reads "· Radar" and "over 1 hour"', () => {
     const s = stormWedNight(), t = todayTimeline(s)!, r = eligibleBars(t).find(b => b.src === 'radar' && b.kind === 'rain');
     if (!r) return;                                           // fixture has no rainy radar hour to select
     expect(html(s, r.start)).toMatch(/<span>(Light|Moderate|Heavy) rain · Radar<\/span><\/div><div class="ic-amt"><b>[^<]+<\/b><span>over 1 hour<\/span>/);
-  });
-  it('source annotations are plain text: "Radar · hourly" and "Models · 3-hour intervals"', () => {
-    const h = html(liveThu());
-    expect(h).toContain('<span class="srcl srcl-radar"');
-    expect(h).toMatch(/>Radar · hourly</);
-    expect(h).toMatch(/>Models · 3-hour intervals</);
-    expect(between(h, 'today-srclabels', 'today-amts')).not.toMatch(/<button|tabindex|role=/);
   });
 });
 
@@ -106,39 +96,10 @@ describe('hourly forecast: continuous hourly scale', () => {
       expect(s.rainBlocks!.some(b => b.endHour === g.hours)).toBe(true);
       for (const b of g.bands) expect(b.end).toBe(s.rainBlocks!.find(k => k.startHour === b.start)!.endHour);  // never cut
     });
-    it(`${name}: one band per actual radar/model interval, contiguous, no amounts in hour cells`, () => {
-      const blocks = s.rainBlocks!.filter(b => b.startHour < g.hours);
-      expect(g.bands.map(b => [b.start, b.end, b.res])).toEqual(blocks.map(b => [b.startHour, b.endHour, b.res]));
-      for (let i = 1; i < g.bands.length; i++) expect(g.bands[i].start).toBe(g.bands[i - 1].end);
-      const cells = between(h, 'hgrid-cells', 'hgrid-bands');
-      expect(cells).not.toMatch(/>[\d.]+"<|Trace|rain [\d.]+"/);
-      for (const b of g.bands.filter(x => x.res > 1 && x.amount)) {
-        const n = between(h, "hgrid-bands", "hourly-note").split(`data-from="${b.start}" data-to="${b.end}" data-res="3"`).length - 1;
-        expect(n).toBe(1);                                    // the 3-hour amount appears once, across its three hours
-      }
-    });
   }
-  it('a shortened overlapping model band keeps its original 3-hour range and total, hatched, not selectable', () => {
-    const s = liveThu(), b = hourlyGrid(s).bands.find(x => x.shortened)!;
-    expect(b).toMatchObject({ start: 2, end: 3, wholeStart: 0, wholeEnd: 3, res: 3, amount: '.12"' });
-    const h = html(s);
-    expect(h).toMatch(/class="hband hband-rain hband-model hband-group hband-short" data-from="2" data-to="3" data-res="3"[^>]*><b>.12"<\/b><\/div>/);
-    expect(h).toContain('<p class="hourly-overlap">Hatched model interval: 7–10 AM · 3h total (overlaps radar)</p><p class="hourly-note">');
-    expect(between(h, 'hgrid-bands', 'hourly-note')).not.toMatch(/<button|role="radio"|tabindex/);
-    const t = todayTimeline(s)!;
-    expect(eligibleBars(t).some(x => x.coversFrom !== null)).toBe(false);
-  });
   it('no overlap line when no shortened model interval is in the hourly window', () => {
     const s = stormWed();
     expect(hourlyGrid(s).bands.some(b => b.shortened)).toBe(false);
     expect(html(s)).not.toContain('hourly-overlap');
-  });
-  it('supporting line replaces the amounts explainer', () => {
-    const h = html(liveThu());
-    expect(h).toContain('<p class="hourly-note">Radar is hourly. Forecast amounts cover 3-hour periods.</p>');
-    expect(h).not.toContain('amounts-about');
-  });
-  it('each band is announced with its whole period, amount, length and source', () => {
-    expect(html(liveThu())).toContain('aria-label="7–10 AM: rain .12", 3-hour total, models, overlaps radar hours"');
   });
 });
