@@ -30,7 +30,7 @@ print(f"# Native precipitation step by lead time ({now:%Y-%m-%d %H:%M} UTC)\n")
 for m in cfg.ensemble_models:
     j = get_json(s, openmeteo.ENS, **openmeteo._params(cfg.lat, cfg.lon, m, days=10))
     h = j["hourly"]
-    ts = [datetime.fromtimestamp(t, timezone.utc) for t in h["time"]]
+    ts = [datetime.fromtimestamp(t, timezone.utc) - timedelta(hours=1) for t in h["time"]]   # hour-start keys, as the engine (openmeteo._times)
     cols = {k: v for k, v in h.items() if k.startswith("precipitation")}
     try:
         init = openmeteo.run_time(s, m)
