@@ -221,7 +221,7 @@ describe('F. aging and refresh', () => {
   it('2:20 PM: Going outside and Next rain read the same time; no partial amount is manufactured', () => {
     const { s, nowMs } = F(156), n = nextRain(s, nowMs)!;
     expect(goingOutside(s)).toMatchObject({ label: 'Umbrella or jacket', detail: 'Now until 7 PM' });
-    expect(headline(s, n)).toMatchObject({ text: 'Light rain continuing', summary: 'Until 7 PM' });
+    expect(headline(s, n)).toMatchObject({ text: 'Light rain until 7 PM', summary: '' });     // no observation of rain now
     expect(n.periods[0].amountIn).toBeNull();
     expect(isStale(s, nowMs)).toBe(false);
   });
@@ -285,7 +285,7 @@ describe('headline semantics', () => {
   });
   it('mixed classes without heavy rain: "Rain", no heaviest line (rain fixture)', () => {
     const s = byId('rain'), n = nextRain(s)!;
-    expect(headline(s, n)).toMatchObject({ text: 'Rain continuing', summary: 'Until 2 PM', heaviest: null });
+    expect(headline(s, n)).toMatchObject({ text: 'Rain until 2 PM', summary: '', heaviest: null });
   });
   it('two disjoint heavy windows in one event: the first is named, both stay on the bar', () => {
     const s = byId('rain-soon'); s.rainHours = [{ startHour: 2, endHour: 4, intensity: 3 }, { startHour: 4, endHour: 6, intensity: 1 }, { startHour: 6, endHour: 8, intensity: 3 }, { startHour: 8, endHour: 10, intensity: 1 }];
@@ -393,5 +393,40 @@ describe('reinstated invariants (audit of the superseded timeline tests)', () =>
       const cells = h.slice(i, h.indexOf('</section>', i));
       expect(cells).not.toMatch(/>[\d.]+"<|>[\d.]+″<|Trace|h total/);
     }
+  });
+});
+
+describe('rain spanning the current time (wording correction, Nov 29)', () => {
+  const summaryOf = (h: string) => /<p class="nr-summary">/.test(h);
+  it('possible rain now: "Possible rain until 1 PM", one line, no repeated end time', () => {
+    const s = D(); for (const h of s.rainSignals!.hours) if (h.hour < 2) h.state = 'possible';   // like the 7:33 PM live card
+    s.observedNow = { rainingNow: false, recentRain: false };
+    const n = nextRain(s, A_NOW)!;
+    expect(headline(s, n)).toMatchObject({ text: 'Possible rain until 1 PM', summary: '', heaviest: null });
+    const h = section(html(s, { nowMs: A_NOW }));
+    expect(h).toContain('<p class="nr-headline">Possible rain until 1 PM</p>');
+    expect(summaryOf(h)).toBe(false);
+    expect(h).not.toContain('continuing');
+  });
+  it('forecast rain now without an observation of rain (radar unavailable or dry): "until", never "continuing"', () => {
+    for (const obs of [undefined, { rainingNow: null, recentRain: null }, { rainingNow: false, recentRain: true }]) {
+      const { s, nowMs } = F(156); s.observedNow = obs;
+      const n = nextRain(s, nowMs)!;
+      expect(headline(s, n)?.text, JSON.stringify(obs)).toBe('Light rain until 7 PM');
+      expect(summaryOf(section(html(s, { nowMs }))), JSON.stringify(obs)).toBe(false);
+    }
+  });
+  it('observed rain now: "Light rain continuing · Until 7 PM"; mixed observed rain keeps its heaviest line (Nov 24)', () => {
+    const { s, nowMs } = F(156); s.observedNow = { rainingNow: true, recentRain: true };
+    const n = nextRain(s, nowMs)!;
+    expect(headline(s, n)).toMatchObject({ text: 'Light rain continuing', summary: 'Until 7 PM' });
+    expect(section(html(s, { nowMs }))).toContain('<p class="nr-headline">Light rain continuing</p><p class="nr-summary">');
+    const c = C();
+    expect(c.observedNow?.rainingNow).toBe(true);
+    expect(headline(c, nextRain(c, C_NOW)!)).toMatchObject({ text: 'Rain continuing', summary: 'Until 4 AM', heaviest: 'Heaviest rain: until 1 AM' });
+  });
+  it('a later rain event is unchanged: "Light rain this afternoon · 1–7 PM · About 0.2″"', () => {
+    const s = A(), n = nextRain(s, A_NOW)!;
+    expect(headline(s, n)).toMatchObject({ text: 'Light rain this afternoon', summary: '1–7 PM · About 0.2″' });
   });
 });
