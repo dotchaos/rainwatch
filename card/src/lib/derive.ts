@@ -611,6 +611,9 @@ function dayTotal(segs: StripSeg[], rainIn: number | undefined): DayTotal {
   if (segs.some(g => g.kind === 'unknown')) return { text: 'Incomplete', kind: 'incomplete' };
   const wet = segs.some(g => g.kind === 'rain'), a = rainAmount(rainIn);
   if (wet) return { text: a ?? (rainIn === undefined ? 'Rain' : '<0.1"'), kind: 'amount' };
+  // Possible hours only (cards with five-day states, Nov 30 review): a positive median under 0.05" reads "<0.1"", a zero
+  // (or missing) median reads "Possible"; never "Dry" beside possible hours. Larger totals keep their formatting.
+  if (segs.some(g => g.kind === 'possible')) return { text: a ?? (rainIn !== undefined && rainIn > 0 ? '<0.1"' : 'Possible'), kind: 'quiet' };
   return a ? { text: a, kind: 'quiet' } : { text: 'Dry', kind: 'dry' };
 }
 
@@ -626,7 +629,7 @@ export function fiveDays(s: Scenario): FiveDayRow[] | null {
       label: row?.label ?? d.name, description: (row?.description ?? '') + (into ? ' · continues overnight' : ''),
       highF: row?.highF ?? null, lowF: row?.lowF ?? null, segs, now: k === 0 ? s.startHourLocal + nowAt(s) : null,
       continuesFromPrev: from, continuesIntoNext: into, total,
-      timingUncertain: statesCoverStrip(s) && total.kind === 'quiet' && segs.every(g => g.kind === 'dry' || g.kind === 'past'),
+      timingUncertain: statesCoverStrip(s) && rainAmount(row?.rainIn) !== null && segs.every(g => g.kind === 'dry' || g.kind === 'past'),
     };
   });
 }

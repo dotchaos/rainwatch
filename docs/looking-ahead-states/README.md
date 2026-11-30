@@ -29,3 +29,13 @@
 - **Layout at 320 px and 390 px:**
   - no horizontal overflow;
   - the key stays on one line, except at 320 px when all five classes are present, where it wraps (approved).
+
+## Daily amount wording (review decision, Nov 30)
+| Condition | Display |
+|---|---|
+| Positive daily median below 0.05", with rain-classified hours | <0.1" |
+| Zero daily median, with Possible hours | Possible |
+| Fully covered, genuinely dry day | Dry |
+| Incomplete coverage | Incomplete |
+
+Larger totals keep their formatting. Older cards without five-day states keep their strips. Where such a card shows an amount but no rain on the strip, its accessible text reads "rain timing not shown", never "no rain".

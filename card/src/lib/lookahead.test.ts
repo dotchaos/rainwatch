@@ -131,3 +131,56 @@ describe('accessible words never contradict the displayed amount', () => {
     }
   });
 });
+
+describe('daily amount wording with five-day states (review decision, Nov 30)', () => {
+  const thursday = (rainIn: number | undefined) => {
+    const s = card(); s.days[3] = { ...s.days[3], rainIn } as never;
+    return fiveDays(s)![3];                                     // Thursday: Possible 10 AM–midnight, no light-or-heavier hour
+  };
+  it('a positive median under 0.05" with possible hours reads "<0.1""', () => {
+    for (const x of [0.01, 0.03, 0.049]) expect(thursday(x).total, `${x}`).toEqual({ text: '<0.1"', kind: 'quiet' });
+  });
+  it('a zero (or missing) median with possible hours reads "Possible", never "Dry"', () => {
+    expect(thursday(0).total).toEqual({ text: 'Possible', kind: 'quiet' });
+    expect(thursday(undefined).total).toEqual({ text: 'Possible', kind: 'quiet' });
+    expect(stripWords(thursday(0))).toBe('possible rain 10 AM–midnight');
+  });
+  it('larger totals keep their formatting', () => {
+    expect(thursday(0.05).total.text).toBe('<0.1"');
+    expect(thursday(0.14).total.text).toBe('~0.1"');
+    expect(thursday(0.15).total.text).toBe('~0.2"');
+    expect(thursday(0.62).total.text).toBe('~0.6"');
+  });
+  it('a genuinely dry, fully covered day reads "Dry"; incomplete coverage reads "Incomplete"', () => {
+    const s = card();
+    expect(fiveDays(s)![2].total).toEqual({ text: 'Dry', kind: 'dry' });
+    const d = stripDays(s)[4], h = (L: number) => d.start + L - d.localStart;
+    for (let L = 16; L < 24; L++) s.rainSignals!.hours[h(L)].state = 'unknown';
+    s.unknownHours = [{ startHour: h(16), endHour: h(24) }];
+    expect(fiveDays(s)![4].total).toEqual({ text: 'Incomplete', kind: 'incomplete' });
+  });
+  it('renders "Possible" and "<0.1"" in the existing quiet total style', () => {
+    const s = card(); s.days[3] = { ...s.days[3], rainIn: 0 } as never; s.days[4] = { ...s.days[4], rainIn: 0.03 } as never;
+    const h = five(html(s)).replace(/&quot;/g, '"');
+    expect(h).toContain('<strong>Thursday</strong><span class="total total-quiet">Possible</span>');
+    expect(h).toContain('<strong>Friday</strong><span class="total total-quiet">&lt;0.1"</span>');
+  });
+});
+
+describe('older cards without five-day states keep their strips; words never contradict the amount', () => {
+  const old = () => structuredClone(before301) as unknown as Scenario;
+  it('the published 3:01 AM card: dry gear-based strips, amounts unchanged, timing "not shown" rather than "no rain"', () => {
+    const rows = fiveDays(old())!;
+    expect(rows.map(r => [r.label, r.total.text, kinds(r).join(','), stripWords(r)])).toEqual([
+      ['Today', '<0.1"', 'past 0–3,dry 3–24', 'rain timing not shown'],
+      ['Tomorrow', 'Dry', 'dry 0–24', 'no rain'],
+      ['Wednesday', 'Dry', 'dry 0–24', 'no rain'],
+      ['Thursday', '~0.1"', 'dry 0–24', 'rain timing not shown'],
+      ['Friday', '~0.2"', 'dry 0–24', 'rain timing not shown'],
+    ]);
+    expect(rows.every(r => !r.timingUncertain && r.segs.every(g => g.kind !== 'possible'))).toBe(true);   // no timing invented
+    const h = five(html(old()));
+    expect(h).toContain('aria-label="Friday: rain timing not shown"');
+    expect(h).not.toContain('Friday: no rain');
+  });
+});

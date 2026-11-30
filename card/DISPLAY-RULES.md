@@ -125,7 +125,15 @@ Implementation: select the event and its consequence first (Upcoming event, belo
 
   Overlapping hours of Next rain and Looking ahead always match. Colours are the shared palette (Dry #E3E6E9, Possible #A9C7DA, Light #729FBE, Moderate #3D739F, Heavy #153D65). Older cards without five-day states keep the gear-based strips above.
 - Dry is one flat neutral. Cloud cover is left to the words.
-- Rain column: the day's amount (bold); "Dry" (quiet) only when every hour of the day is forecast and none has rain; "Incomplete" when any hour lacks data; a measurable total over a strip with no light-or-heavier hour shows it, quietly. The daily amount is the engine's (the median of the runs' own day totals) and is never changed by the strip.
+- Rain column: the day's amount, bold when the strip has light or heavier rain. The daily amount is the engine's (the median of the runs' own day totals) and the strip never changes it. Formatting is unchanged: "<0.1"" for 0.05–0.09", tenths above that.
+  - "Dry" (quiet) only for a fully covered day with no Possible-or-wetter hour and no measurable total.
+  - "Incomplete" when any hour lacks data.
+  - A measurable total over a strip with no light-or-heavier hour shows it, quietly.
+- **With five-day states, a day whose only rain-classified hours are Possible (review decision, Nov 30):**
+  - a positive median under 0.05" reads "<0.1"";
+  - a zero (or missing) median reads "Possible";
+  - such a day never reads "Dry".
+- **Older cards without five-day states** keep their gear-based strips; no timing is invented. Their accessible text never contradicts the amount: a day with an amount but no rain on its strip reads "rain timing not shown", never "no rain".
 - **Rain timing uncertain (Nov 30).** When a fully covered day has a measurable total but no hour classified Possible or wetter, the strip is replaced by "Rain timing uncertain". The amount stays, the accessible text says the same, and the day is never called dry. Daily totals are never spread across hours and rain timing is never invented. Incomplete coverage keeps the missing-data treatment.
 - Overnight: rain in the last hour of a day and the first of the next gets edge arrows on both rows and "continues overnight" on the earlier one. Each day keeps its own total.
 - No forecast: hatched, key entry "No data", and "Rain forecast only covers through …". Never dry, never continuing.
