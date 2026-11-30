@@ -87,6 +87,7 @@ const NR_CASES:Record<string,[string,()=>{s:Scenario;nowMs:number}]>={
  D:['D · Dry day (synthetic, from A)',()=>({s:NR.D(),nowMs:NR.A_NOW})],
  E:['E · Missing data 9 PM–1 AM (synthetic, from A)',()=>({s:NR.E(),nowMs:NR.A_NOW})],
  F:['F · A aged on the device clock',()=>NR.F(Number(new URLSearchParams(location.search).get('min'))||156)],
+ K:['K · Key check: B with one heavy hour (all five classes on the bar)',()=>{const s=NR.B();s.rainHours!.push({startHour:15,endHour:16,intensity:3});return {s,nowMs:NR.A_NOW}}],
  S:['S · Nov 18 storm card (12:51 AM) with the engine\'s 12:14 AM hourly states (near-term export)',()=>({s:NR.S(),nowMs:NaN})],
  U:['U · Archived Nov 19 7:57 AM card (no hourly rain states)',()=>({s:liveThu(),nowMs:NaN})],
 };
