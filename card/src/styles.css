@@ -33,7 +33,9 @@
 .location small.updated{letter-spacing:0;font-size:12px}
 
 /* Five-day rows (lab, v0.13). Intensity blues step in lightness (readable in greyscale) and are not the gear-rung colours. */
-.five-days,.today-rain{--dry:#e3e7ea;--i1:#a9cbe7;--i2:#5f9bcf;--i3:#245d96;--strip-pad:10px}
+/* Precipitation palette (design, Nov 30): one palette for Next rain, Looking ahead and their keys */
+:root{--rain-dry:#e3e6e9;--rain-possible:#a9c7da;--rain-light:#729fbe;--rain-moderate:#3d739f;--rain-heavy:#153d65}
+.five-days,.today-rain{--dry:var(--rain-dry);--i1:var(--rain-light);--i2:var(--rain-moderate);--i3:var(--rain-heavy);--strip-pad:10px}
 .five-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
 .five-head strong{font-size:13px}.five-head span{font-size:11px;color:#5c6b74}
 .strip-axis{position:relative;height:12px;margin:0 var(--strip-pad);font-size:10px;color:#5c6b74}
@@ -414,14 +416,16 @@ details.nws-advisory summary svg:first-child,details.nws-statement summary svg:f
 .hero-divider+.headline,.weather-card .hero-divider+.headline{margin-top:0}
 
 /* Next rain (final specification, Nov 29). One continuous 32px bar from now; light theme only (no dark tokens exist). */
-.nr{--nr-dry:#e3e6e9;--nr-possible:#dce8f2;--nr-light:#a7c5df;--nr-moderate:#5f9bcf;--nr-heavy:#245d96;--nr-burst:#ae773b}
+.nr{--nr-dry:var(--rain-dry);--nr-possible:var(--rain-possible);--nr-light:var(--rain-light);--nr-moderate:var(--rain-moderate);--nr-heavy:var(--rain-heavy);--nr-burst:#ae773b}
 .nr-headline{margin:4px 0 0;font-size:20px;font-weight:650;color:#1f2b33;line-height:1.25}
 .nr-summary{margin:2px 0 0;font-size:15px;color:#3f4d55}
 .nr-chart{position:relative;margin-top:26px}
 .nr-plot{position:relative;height:32px}
 .nr-bar{position:relative;height:32px;border-radius:4px;overflow:hidden;background:var(--nr-dry)}
 .nr-seg{position:absolute;top:0;bottom:0;margin:0;padding:0;border:0;border-radius:0;cursor:pointer;appearance:none}
-.nr-seg:focus-visible{outline:2px solid #1f2b33;outline-offset:-2px;z-index:1}
+/* two-tone focus ring: the dark ring shows on light segments, the white one on moderate and heavy (#1f2b33 alone is
+   1.3:1 on the new heavy) */
+.nr-seg:focus-visible{outline:2px solid #1f2b33;outline-offset:-2px;box-shadow:inset 0 0 0 4px #fff;z-index:1}
 .nr-dry{background:var(--nr-dry)}.nr-possible{background:var(--nr-possible)}.nr-light{background:var(--nr-light)}
 .nr-moderate{background:var(--nr-moderate)}.nr-heavy{background:var(--nr-heavy)}
 .nr-unknown,.nr-unknown-sw{background:#f4f5f6 repeating-linear-gradient(45deg,rgba(38,52,61,.28) 0 1.2px,transparent 1.2px 5px)}

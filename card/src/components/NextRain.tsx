@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Scenario } from '../types';
 import { amountsVsTotal, tenths } from '../lib/derive';
 import { INTENSITY_LEGEND } from '../lib/today';
 import {
-  axis, amountText, BURST_TEXT, burstHeading, CLASS_NAME, dryStatement, dryStretch, headline, nextRain, periodKey,
+  axis, amountText, shownAmount, BURST_TEXT, burstHeading, CLASS_NAME, dryStatement, dryStretch, headline, nextRain, periodKey,
   clockAtFrac, rangeText, resolvePeriod, fitTicks, type Burst, type NativeInterval, type Period,
 } from '../lib/nextrain';
 
@@ -17,7 +17,8 @@ const SRC_WORD: Record<NativeInterval['src'], string> = { radar: 'radar', model:
 const intervalLine = (s: Scenario, x: NativeInterval, ref: number) =>
   `${rangeText(s, x.start, x.end, ref)}: ${x.in === 0 ? 'no rain' : `${Number(x.in.toFixed(3))}″`} · ${x.res === 1 ? '1-hour' : `${x.res}-hour`} ${SRC_WORD[x.src]} interval`;
 /** "Dry stretch overnight · 10 PM–4 AM": each part after a " · " is kept on one line. */
-const nowrapRange = (x: string) => x.split(' · ').map((part, i) => <span key={i} className="nr-nw">{i ? ' · ' : ''}{part}</span>);
+// the separator stays outside the unbreakable span, so a long line can wrap before " · " instead of overflowing
+const nowrapRange = (x: string) => x.split(' · ').map((part, i) => <Fragment key={i}>{i ? ' · ' : ''}<span className="nr-nw">{part}</span></Fragment>);
 // Dry is the bar's base colour and is left out of the key (design decision, Nov 29: it is what lets the key fit 320px)
 const LEGEND_ORDER: Period['cls'][] = ['possible', 'light', 'moderate', 'heavy', 'unknown'];
 /** Compact key labels (Nov 29); the full class names stay as each entry's accessible name. */
@@ -28,7 +29,8 @@ const RANGE: Partial<Record<Period['cls'], string>> = {
 };
 
 function periodLabel(s: Scenario, p: Period, ref: number) {
-  const a = p.amountIn !== null ? `, ${amountText(p.amountIn).toLowerCase().replace('″', ' inches')}` : '';
+  const shown = shownAmount(p.amountIn);
+  const a = shown !== null ? `, ${amountText(shown).toLowerCase().replace('″', ' inches')}` : '';
   return `${rangeText(s, p.start, p.end, ref)}, ${CLASS_NAME[p.cls].toLowerCase()}${a}`;
 }
 
@@ -42,7 +44,8 @@ function Details({ s, p, from: ref, onClose }: { s: Scenario; p: Period; from: n
     <p className="nr-panel-state">{CLASS_NAME[p.cls]}{RANGE[p.cls] ? ` · ${RANGE[p.cls]}` : ''}</p>
     {p.cls === 'unknown' ? <p>No forecast data for these hours. They are not known to be dry.</p> : <>
       {wet || p.cls === 'possible'
-        ? <p>{p.amountIn !== null ? amountText(p.amountIn) : 'No amount for exactly these hours: the forecast intervals don’t line up with them.'}</p>
+        ? p.amountIn === null ? <p>No amount for exactly these hours: the forecast intervals don’t line up with them.</p>
+          : shownAmount(p.amountIn) !== null ? <p>{amountText(p.amountIn)}</p> : null
         : null}
       {p.hourly.some(h => h.p !== null) && <div className="nr-hourly">
         <span>Chance of measurable rain, each hour</span>

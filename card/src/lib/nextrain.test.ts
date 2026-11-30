@@ -11,11 +11,11 @@ import { stormWed, stormWedNight } from './cases';
 import { floodStorm } from './derive';
 import nov18 from '../../scenarios/near-term/nov18_storm_0014.json';
 import nov17 from '../../scenarios/near-term/nov17_dry_1100.json';
-import { A, A_BURST, A_NOW, B, C, C_NOW, D, E, F } from './nextrain-cases';
+import { S, A, A_BURST, A_NOW, B, C, C_NOW, D, E, F } from './nextrain-cases';
 import { scenarios } from '../data/scenarios';
 import { liveThu } from './cases';
 import { ageCard, elapsedHours } from './derive';
-import { axis, isStale, dryStatement, dryStretch, fitTicks, headline, hourClass, nextRain, periodAmount, periodKey, rangeText, resolvePeriod, type NextRain } from './nextrain';
+import { amountText, shownAmount, CLASS_NAME, axis, isStale, dryStatement, dryStretch, fitTicks, headline, hourClass, nextRain, periodAmount, periodKey, rangeText, resolvePeriod, type NextRain } from './nextrain';
 
 const html = (s: Scenario, extra: Record<string, unknown> = {}) =>
   renderToString(createElement(WeatherCard, { scenario: s, ...extra })).replace(/<!-- -->/g, '');
@@ -62,7 +62,7 @@ describe('A. Nov 29 11:44 AM', () => {
   it('renders: no selection, no trace stripes, no source seam, no amounts on the bar, all amounts in evidence', () => {
     const h = section(html(s, { nowMs: A_NOW }));
     expect(h).toContain('<p class="nr-headline">Light rain this afternoon</p>');
-    expect(h.replace(/<[^>]+>/g, '|')).toContain('|1–7 PM|| · About 0.2″|');
+    expect(h).toContain('<p class="nr-summary"><span class="nr-nw">1–7 PM</span> · <span class="nr-nw">About 0.2″</span></p>');
     expect(h).not.toContain('nr-panel');
     expect(h).not.toContain('aria-pressed="true"');
     expect(h).not.toMatch(/bar-trace|src-split|Radar · hourly|Models · 3-hour/);
@@ -428,5 +428,62 @@ describe('rain spanning the current time (wording correction, Nov 29)', () => {
   it('a later rain event is unchanged: "Light rain this afternoon · 1–7 PM · About 0.2″"', () => {
     const s = A(), n = nextRain(s, A_NOW)!;
     expect(headline(s, n)).toMatchObject({ text: 'Light rain this afternoon', summary: '1–7 PM · About 0.2″' });
+  });
+});
+
+describe('precipitation palette (Nov 30)', () => {
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  it('one palette, exact values, shared by Next rain and Looking ahead', () => {
+    expect(css).toContain(':root{--rain-dry:#e3e6e9;--rain-possible:#a9c7da;--rain-light:#729fbe;--rain-moderate:#3d739f;--rain-heavy:#153d65}');
+    expect(css).toContain('.nr{--nr-dry:var(--rain-dry);--nr-possible:var(--rain-possible);--nr-light:var(--rain-light);--nr-moderate:var(--rain-moderate);--nr-heavy:var(--rain-heavy);');
+    expect(css).toContain('.five-days,.today-rain{--dry:var(--rain-dry);--i1:var(--rain-light);--i2:var(--rain-moderate);--i3:var(--rain-heavy);');
+    // the previous rain colours are gone (#245d96 survives only as the evidence link's text colour)
+    expect(css.match(/#(?:dce8f2|a7c5df|5f9bcf|a9cbe7|e3e7ea)\b/gi)).toBeNull();
+    expect(css.match(/#245d96/gi)).toHaveLength(1);
+  });
+  it('missing-data hatching and the two-tone focus ring are kept', () => {
+    expect(css).toMatch(/\.nr-unknown,\.nr-unknown-sw\{background:#f4f5f6 repeating-linear-gradient\(45deg/);
+    expect(css).toContain('.nr-seg:focus-visible{outline:2px solid #1f2b33;outline-offset:-2px;box-shadow:inset 0 0 0 4px #fff;');
+  });
+});
+
+describe('review corrections before merging the palette (Nov 30)', () => {
+  it('a long dry-stretch line can wrap: the " · " separator sits outside the unbreakable spans', () => {
+    const s = D(); for (const h of s.rainSignals!.hours) if (h.hour < 2 || (h.hour >= 17 && h.hour < 23)) h.state = 'possible';
+    const h = section(html(s, { nowMs: A_NOW }));
+    const line = h.match(/<p class="nr-drystretch">.*?<\/p>/)![0];
+    expect(line).toBe('<p class="nr-drystretch"><span class="nr-nw">Dry stretch this evening</span> · <span class="nr-nw">1 PM–4 AM Mon</span></p>');
+    expect(line).not.toMatch(/class="nr-nw">\s*·/);              // never a separator inside an unbreakable span
+  });
+  it('an amount that would read "About 0.00″" is not shown anywhere; the period stays possible rain', () => {
+    const s = D(); for (const h of s.rainSignals!.hours) if (h.hour >= 17 && h.hour < 23) h.state = 'possible';
+    s.rainBlocks = s.rainBlocks!.map(b => b.startHour === 17 ? { ...b, in: 0.003 } : b);
+    const n = nextRain(s, A_NOW)!, p = n.periods.find(q => q.cls === 'possible')!;
+    expect(p.amountIn).toBeCloseTo(0.003);                     // the data is kept
+    expect(shownAmount(p.amountIn)).toBeNull();
+    expect(headline(s, n)).toMatchObject({ text: 'Possible rain tomorrow morning', summary: '4–10 AM Mon' });
+    const h = section(html(s, { nowMs: A_NOW, selected: 18 })).replace(/&quot;/g, '"');
+    expect(h).not.toMatch(/about 0\.00|about 0 inches/i);
+    expect(h).toContain('4–7 AM Mon: 0.003″ · 3-hour model interval');   // the original interval amount stays in evidence
+    expect(h).toContain('aria-label="4–10 AM Mon, possible rain"');
+    expect(h).toContain('<p class="nr-panel-state">Possible rain</p>');
+    expect(h).not.toContain('No amount for exactly these hours');     // the amount is supported; it is just zero
+    expect(shownAmount(0.005)).toBe(0.005);
+    expect(amountText(0.005)).toBe('About 0.01″');
+  });
+  it('class and time window are available as text for every segment, without colour', () => {
+    const cases: [Scenario, number | undefined][] = [[A(), A_NOW], [B(), A_NOW], [C(), C_NOW], [E(), A_NOW], [S(), undefined]];
+    for (const [s, ms] of cases) {
+      const n = nextRain(s, ms)!, h = section(html(s, { nowMs: ms }));
+      const names = [...h.matchAll(/<button type="button" class="nr-seg[^"]*"[^>]*aria-label="([^"]+)"/g)].map(m => m[1]);
+      expect(names, s.id).toEqual(n.periods.map(p => {
+        const shown = shownAmount(p.amountIn);
+        return `${rangeText(s, p.start, p.end, n.from)}, ${(p.cls === 'unknown' ? 'Unknown' : CLASS_NAME[p.cls]).toLowerCase()}${shown !== null ? `, ${amountText(shown).toLowerCase().replace('″', ' inches')}` : ''}`;
+      }));
+      // the same windows and classes are reachable as buttons in Forecast evidence, and the key names each class in text
+      expect([...h.matchAll(/<button type="button" class="nr-link"[^>]*>([^<]+)<\/button>/g)].map(m => m[1])).toEqual(names);
+      for (const c of new Set(n.periods.map(p => p.cls).filter(c => c !== 'dry')))
+        expect(h, `${s.id} ${c}`).toContain(`<span class="sr-only">${c === 'unknown' ? 'No forecast data' : CLASS_NAME[c]}</span>`);
+    }
   });
 });

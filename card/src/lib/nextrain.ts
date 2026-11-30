@@ -188,6 +188,9 @@ export function rangeText(s: Scenario, a: number, b: number, ref = nowAt(s)): st
   return out[0].toUpperCase() + out.slice(1);
 }
 /** "About 0.2″" (tenths from 0.05″), "About 0.02″" below that. */
+/** The amount as shown, or null: a supported amount that would read "About 0.00″" (under 0.005″) is not shown anywhere
+ *  (headline, accessible names, panel). The period's class is unaffected. */
+export const shownAmount = (x: number | null): number | null => x === null || x < 0.005 ? null : x;
 export function amountText(x: number): string {
   return x >= 0.05 ? `About ${(Math.round(x * 10 + 1e-9) / 10).toFixed(1)}″` : `About ${x.toFixed(2)}″`;
 }
@@ -234,7 +237,8 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   }
   const name = uniform ? CLASS_NAME[cls as PeriodClass] : 'Rain';
   const text = `${name} ${!now ? partPhrase(s, a, b, n.from) : observed ? 'continuing' : `until ${end}`}`;
-  return { text, summary: [range, amount === null ? '' : amountText(amount)].filter(Boolean).join(' · '),
+  const shown = shownAmount(amount);
+  return { text, summary: [range, shown === null ? '' : amountText(shown)].filter(Boolean).join(' · '),
            start: a, end: b, cls, heaviest };
 }
 
