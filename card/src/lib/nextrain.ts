@@ -182,8 +182,10 @@ export interface Headline {
   heaviest: string | null;
 }
 /**
- * The plain-language headline (spec section 7; review corrections Nov 29). The event is the first run of adjacent
- * measurable-rain periods (light, moderate, heavy); without one, the first possible-rain period.
+ * The plain-language headline (spec section 7; review corrections Nov 29). The event is the earliest one in the
+ * window (architecture check-in, Nov 30): a run of adjacent measurable-rain periods (light, moderate, heavy), or a run
+ * of adjacent possible-rain periods, whichever starts first. Later measurable rain never displaces earlier possible
+ * rain; the bar still shows it. Possible hours that run straight into measurable rain are its onset (one event).
  *   one class throughout   that class and the whole window       "Light rain this afternoon · 1–7 PM · About 0.2″"
  *   several classes        "Rain" and the whole window            "Rain this morning · 2 AM–4 PM"
  *   spanning now, observed "… continuing" and its end             "Rain continuing · Until 4 AM"
@@ -194,10 +196,17 @@ export interface Headline {
  */
 export function headline(s: Scenario, n: NextRain): Headline | null {
   const ps = n.periods;
-  let i = ps.findIndex(p => WET.includes(p.cls)), j = i;
-  if (i >= 0) { while (j + 1 < ps.length && WET.includes(ps[j + 1].cls) && ps[j + 1].start === ps[j].end) j++; }
-  else { i = j = ps.findIndex(p => p.cls === 'possible'); }
+  const i = ps.findIndex(p => WET.includes(p.cls) || p.cls === 'possible');
   if (i < 0) return null;
+  const next = (k: number, ok: (c: PeriodClass) => boolean) => k + 1 < ps.length && ok(ps[k + 1].cls) && ps[k + 1].start === ps[k].end;
+  let j = i;
+  while (next(j, c => c === ps[i].cls || (WET.includes(ps[i].cls) && WET.includes(c)))) j++;   // its own kind first
+  // possible hours running straight into measurable rain are that event's onset: one event from the first possible
+  // hour, named by the mixed-class rule ("Rain …"); a separate earlier possible event still leads on its own (Nov 30)
+  if (ps[i].cls === 'possible') {
+    while (next(j, c => c === 'possible')) j++;
+    if (next(j, c => WET.includes(c))) { j++; while (next(j, c => WET.includes(c))) j++; }
+  }
   const run = ps.slice(i, j + 1), a = run[0].start, b = run[run.length - 1].end;
   const uniform = run.every(p => p.cls === run[0].cls), cls = uniform ? run[0].cls : 'mixed' as const;
   const now = a <= n.from + 1e-9;

@@ -270,8 +270,9 @@ describe('flood storm (Nov 18 12:51 AM card with its engine states)', () => {
       'moderate 11 AM–1 PM', 'light 1–4 PM', 'possible 4–7 PM', 'light 7 PM–midnight']);
     expect(n.periods.map(p => p.gear)).toEqual([0, 0, 1, 3, 3, 3, 2, 1, 1, 1]);
   });
-  it('the event is never described by its maximum intensity: "Rain" over 2 AM–4 PM, heaviest rain 7–11 AM apart', () => {
-    expect(headline(s, n)).toMatchObject({ text: 'Rain this morning', summary: '2 AM–4 PM', heaviest: 'Heaviest rain: 7–11 AM' });
+  it('the event is never described by its maximum intensity: "Rain" over 1 AM–4 PM, heaviest rain 7–11 AM apart', () => {
+    // the possible hour at 1 AM runs straight into the measurable rain: the event's onset (Nov 30), so it starts at 1 AM
+    expect(headline(s, n)).toMatchObject({ text: 'Rain this morning', summary: '1 AM–4 PM', heaviest: 'Heaviest rain: 7–11 AM' });
   });
 });
 

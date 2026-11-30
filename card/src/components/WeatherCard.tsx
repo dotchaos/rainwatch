@@ -3,7 +3,7 @@ import type React from 'react';
 import { MapPin, ShieldAlert, Footprints, Sun, ChevronRight, ChevronDown, Umbrella, Shirt, Droplets, TriangleAlert, Info } from 'lucide-react';
 import type { Scenario } from '../types';
 import { isUnknown, showTimeline } from '../lib/rules';
-import { edgeNote, eventHero, fiveDays, hourLabel, nowNext, type EventHero, rainAmount, stripCoverageNote, stripWords, upcomingEvent, type FiveDayRow } from '../lib/derive';
+import { edgeNote, eventHero, fiveDays, heroNowNext, hourLabel, type EventHero, rainAmount, stripCoverageNote, stripWords, upcomingEvent, type FiveDayRow } from '../lib/derive';
 import { WeatherIcon } from './WeatherIcon';
 import { NextRain } from './NextRain';
 import { isStale, type Burst } from '../lib/nextrain';
@@ -75,10 +75,11 @@ function EventHeroView({ s, e }: { s: Scenario; e: EventHero }) {
 export function NowAndNext({ s }: { s: Scenario }) {
   const e = eventHero(s);
   if (e) return <EventHeroView s={s} e={e} />;
-  const n = nowNext(s), up = upcomingEvent(s);
+  // an ordinary rain day has no hero headline (Nov 30): Next rain below is the precipitation readout
+  const n = heroNowNext(s), up = upcomingEvent(s);
   return <section className="now-next" id="today-h" aria-label="Current conditions and forecast">
     <div className="now"><WeatherIcon name={s.current.icon} size={34} /><span className="now-temp">{deg(s.current.temperatureF)}</span><span className="now-cond">{s.current.condition} now</span></div>
-    <hr className="hero-divider" />
+    {(n || up) && <hr className="hero-divider" />}
     {n?.upcoming && <div className="event-label">Next rain</div>}
     {n && <><p className="headline">{n.headline}</p>{n.detail && <p className="headline-detail">{n.detail}</p>}</>}
     {up && <Upcoming up={up} target={fiveDays(s) ? `five-day-${up.dayIndex}` : null} />}

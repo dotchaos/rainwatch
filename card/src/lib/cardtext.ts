@@ -3,20 +3,21 @@
  * hour of the graph. The same derivations as the card (derive.ts); nothing here is rendered or decided anew.
  */
 import type { Scenario } from '../types';
-import { nowNext, upcomingEvent, storms } from './derive';
+import { heroNowNext, nowNext, upcomingEvent, storms } from './derive';
 
 export const GEAR_NAMES = ['none', 'Rain jacket', 'Rain boots', 'Sandbags'];
 
 export function cardText(s: Scenario) {
-  const n = nowNext(s), up = upcomingEvent(s);
+  // headline and detail as shown (none on an ordinary rain day, Nov 30); the gear line keeps nowNext's for the scorecard
+  const n = nowNext(s), hero = heroNowNext(s), up = upcomingEvent(s);
   const gear: number[] = Array(72).fill(0);
   for (const iv of s.timeline?.intervals ?? [])
     for (let h = Math.max(0, iv.startHour); h < Math.min(72, iv.endHour); h++) gear[h] = Math.max(gear[h], iv.severity);
   return {
     generated: s.provenance?.generated ?? null,
     hazard: s.hazard,
-    headline: n?.headline ?? null,
-    detail: n?.detail ?? null,
+    headline: hero?.headline ?? null,
+    detail: hero?.detail ?? null,
     action: n?.action?.text ?? null,          // the gear line with its window, e.g. "Rain boots · 6–9 PM"
     note: n?.note ?? null,
     upcoming: up ? `${up.heading}. ${up.sentence}` : null,

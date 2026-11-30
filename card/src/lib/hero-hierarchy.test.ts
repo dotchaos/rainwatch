@@ -38,21 +38,18 @@ describe('rain across midnight: one start-to-end range', () => {
 });
 
 describe('hero order: conditions row, divider, one label, headline', () => {
-  it('ordinary view, upcoming rain: "<condition> now", divider, NEXT RAIN, headline; no section heading', () => {
-    const s = spell(28, 37), h = hero(html(s));
-    expect(h).not.toContain('<h2');
-    expect(h).toContain(`<span class="now-cond">${s.current.condition} now</span>`);
-    const order = ['class="now"', 'class="hero-divider"', 'class="event-label">Next rain<', 'class="headline"'].map(x => h.indexOf(x));
-    expect(order.every(i => i >= 0)).toBe(true);
-    expect([...order].sort((a, b) => a - b)).toEqual(order);
-    expect(h.match(/class="event-label"/g)).toHaveLength(1);
-  });
-  it('rain now (or within the hour, which reads as now): no Next rain label', () => {
+  it('ordinary rain day (first gear rung): conditions row only, no divider, label or headline (Nov 30)', () => {
+    for (const sc of [spell(28, 37), spell(0, 6), spell(1, 6)]) {
+      const h = hero(html(sc));
+      expect(h).not.toContain('<h2');
+      expect(h).toContain(`<span class="now-cond">${sc.current.condition} now</span>`);
+      expect(h).not.toContain('class="hero-divider"');
+      expect(h).not.toContain('class="event-label"');
+      expect(h).not.toContain('class="headline"');
+    }
+    // the derivation itself is unchanged (Going outside and the archive's gear line still read it)
     for (const a of [0, 1]) expect(nowNext(spell(a, 6))!.upcoming, `start ${a}`).toBeUndefined();
     expect(nowNext(liveThu())!.upcoming).toBe(true);                      // 7 AM card, rain from about 9 AM
-    const h = hero(html(spell(0, 6)));
-    expect(h).toContain('class="hero-divider"');
-    expect(h).not.toContain('class="event-label"');
   });
   it('storm view: same order, its own label only (never stacked), high/low kept in the row', () => {
     const h = hero(html(stormWed()));

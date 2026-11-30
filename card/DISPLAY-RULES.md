@@ -19,7 +19,24 @@ The canonical scenario datasets are in `scenarios/*.json`; the typed contract is
 - The `Sandbags` level and driveway action require independent property-specific flood risk assessment. The upstream 17th & Folsom indicator has not been validated against driveway flooding at 18th & Shotwell.
 - Prototype fixtures include illustrative warnings solely for UI testing. Do not display these as actionable real-world advice.
 
+## Responsibilities (architecture check-in, Nov 30)
+Each part of the card answers one question from the same engine evidence; none reinterprets the weather on its own.
+- **Current conditions:** what is happening now (temperature and the producer's condition). Observation policy is
+  unchanged: radar and MRMS detection rules are a separate research workstream.
+- **Hero:** exceptional weather only: the flood storm hero, the heat hero (with an alert), and the calm or
+  ordinary-heat insight, all as before. **An ordinary rain day has no hero headline** (`ordinaryRainHero`,
+  `heroNowNext`): rain that reaches the first gear rung, or a flood-hazard card with no storm leading. The conditions
+  row stays. No significance threshold exists yet; a conditional significant-weather module would decide in
+  `ordinaryRainHero`. The upcoming-event module is unchanged and still shows under the conditions row when its
+  existing criteria are met.
+- **Going outside:** the gear ladder and its thresholds, unchanged.
+- **Next rain:** the single chronological readout of precipitation events (below).
+- **Hourly forecast, Looking ahead:** the shared hourly classes (`hourClass`).
+- **Official alerts, Street flood risk:** unchanged.
+
 ## Now & next (integrated design, v0.12)
+Since Nov 30 an ordinary rain day shows none of the headline, detail or label below (see Responsibilities); `nowNext`
+still derives them, and Going outside and the forecast archive's gear line read it.
 Derived by `nowNext` in `src/lib/derive.ts` from the same windows as the graph:
 - **Headline names the event and its window.** Rain: "Rain from about 1–10 PM", "Rain until 2 PM", "Two rounds of rain today". Flood: "Protect your driveway before 2 PM". Extreme heat: "Dangerous heat tomorrow, about 1–6 PM". On a calm day the headline is the insight ("Great weather for getting outside").
 - **The detail keeps the insight's notes** (amount, dry spells, later rain, timing may shift, coverage), minus the sentence that restates the gear window.
@@ -116,6 +133,10 @@ Implementation: select the event and its consequence first (Upcoming event, belo
 - Five local days, one row each, on one shared axis (local midnight to midnight). Today's hours before now are empty, not dry.
 - The strip shows how hard rain falls: light under 0.10"/h, moderate 0.10–0.20"/h, heavy 0.20"/h or more (the config's heavy hour). Live shading (trial, hybrid B): over each wet stretch, the runs' own hourly amounts ranked and placed on the hours the runs agree on (probability-matched), scaled to add up to the median run total the card shows, and never heavier than the typical run's heaviest hour; a wet hour is never drawn lighter than light. It is **not** the gear rung, and the card never converts between them. A Rain boots hour can be light rain: heavy is plausible, not typical.
 - Which hours are wet is the engine's decision. Inside the graph's 72 hours, a strip hour is wet exactly when the graph shows rain gear (rain and flood cards; validated). Calm cards have no rain inside 72 hours. Heat graphs are not compared.
+- **Description (Nov 30).** With five-day states, a day with Possible hours and no Light-or-wetter hour reads "Possible
+  rain" in place of the producer's sky words ("Cloudy"), so it never reads like a forecast-dry day. Amount, strip,
+  temperatures and layout are unchanged; days with measurable rain, dry days and older cards keep the producer's
+  description.
 - **Hourly classes (Nov 30).** When the card's `rainSignals` covers every Looking ahead hour (cards from Nov 30 on), each strip hour takes the same class as in Next rain (`hourClass`, one function for both):
   - Possible: any probabilistic signal is not dry.
   - Light: a measurable hour.
@@ -140,12 +161,21 @@ Implementation: select the event and its consequence first (Upcoming event, belo
 - **Key (Nov 30).** Next rain's compact key: Poss., Light, Mod., Heavy and No data, with only the classes on the shown strips, and Dry omitted. The full class names are the accessible names.
 - **Accessible text.** Each strip's accessible text names every class and window ("possible rain 10 AM–midnight"). It says "no rain" only beside "Dry", and never beside a displayed amount.
 
+## Next rain: the earliest event leads (Nov 30)
+- Next rain is the card's one chronological readout of precipitation. Its headline names the earliest event in its
+  window: a run of measurable periods (light, moderate, heavy) or a run of possible periods, whichever starts first.
+  Later measurable rain never displaces earlier possible rain; the bar still shows the later rain.
+- Possible hours that run straight into measurable rain are that event's onset: one event from the first possible
+  hour, named by the existing mixed-class rule ("Rain this morning · 1 AM–4 PM", heaviest window apart).
+- Dry wording here is unchanged: "Dry for the next 24 hours" only when every period is dry; missing data ends a dry
+  statement and a dry stretch.
+
 ## Missing data
 **Missing forecast data is unknown, never dry.** An hour with no rain forecast (past the end of the model data, or a gap in it) is listed in `unknownHours` and:
 - the graph hatches any 3-hour block with no forecast; no interval may be drawn over it;
 - it is never a dry break, a dry stretch, part of a rain event, or bridged into rain;
 - no statement may call it dry: "Dry after that", "Dry before and after", "Dry for the next 3 days" and the 3-day "easing" subtitle require the whole 72 hours to be forecast;
-- the insight says how far ahead the forecast reaches ("Forecast only covers through Tue 11 PM."); a calm card says "Dry through Tue 11 PM" with "No forecast after that yet.";
+- the insight says how far ahead the forecast reaches ("Forecast only covers through Tue 11 PM."); a calm card says "Dry through Tue 11 PM" with "No forecast after that yet." only when every hour up to there is `dry` in `rainSignals` (Nov 30); otherwise the engine's own headline stands ("Only a slight chance of showers through …");
 - a day row with missing rain hours and no forecast rain reads "Rain forecast incomplete".
 The producer must fill the full 72 hours whenever data exists; `unknownHours` is a safeguard, not a display mode.
 

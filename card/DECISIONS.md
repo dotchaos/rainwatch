@@ -246,3 +246,24 @@ Forecast calculations, thresholds and the default selection are unchanged.
 - (same day) The heavy-rain push also stops counting an NWS flood product as corroboration for a radar-only heavy
   hour: "Heavy rain possible in the next hour" stays the wording unless the ensemble, a model run or the Mint gauge
   shows it. Its message no longer says an NWS product would count.
+## Architecture check-in corrections (2026-11-30, PR under review)
+- **The hero is for exceptional weather.** An ordinary rain day (the first gear rung, or a flood-hazard card with no
+  storm leading) no longer gets a hero headline, detail or "Next rain" label; the conditions row stays. Heat, flood
+  storm and official-alert heroes, the calm and ordinary-heat insights, and the upcoming-event module are unchanged.
+  `ordinaryRainHero` is the seam for a later conditional significant-weather module. No significance threshold is
+  introduced. Reason: the 12:38 PM card featured Thursday's rain in a hero labelled "Next rain" while the Next rain
+  section showed possible rain tonight.
+- **Next rain is the single chronological readout:** the earliest event leads, possible or measurable. Possible hours
+  running straight into measurable rain are its onset (one event, mixed-class wording).
+- **Dry wording:**
+  - "Dry after that." and the after half of "Dry before and after." need hours after the rain. Rain that runs to the
+    end of the 72 hours gets neither. The 12:38 PM card said "Dry after that." about rain running to the 72-hour
+    edge, with possible rain forecast on Friday.
+  - "Dry through …" (partial coverage) and the no-gear "Dry for the next 3 days" need every hour dry in `rainSignals`.
+  - Every dry sentence uses the shared hourly states; missing data is never dry.
+- **Looking ahead:** a day with Possible hours and no measurable-rain hour reads "Possible rain". Amounts, strips,
+  temperatures and layout are unchanged.
+- Unchanged: forecast calculations, gear thresholds, observation policy, flood safeguards, styling, radar and MRMS
+  detection, and experimental sources. The forecast archive's `headline` and `detail` record what the hero shows (none
+  on an ordinary rain day). The gear line is unchanged.
+
