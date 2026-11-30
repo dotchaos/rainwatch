@@ -16,7 +16,7 @@
  },
  "last_card": "2026-11-30T16",
  "last_flood": "2026-11-30T00",
- "last_hrrr": "2026-11-30T14:00:00+00:00:4ada5e693ee60e78",
+ "last_hrrr": "2026-11-30T15:00:00+00:00:8c0b1a70d0d65f95",
  "last_shading": "2026-11-30T16",
  "last_signals": "2026-11-30T16",
  "last_snapshot": "2026-11-30T16",
@@ -128,7 +128,8 @@
   "urn:oid:2.49.0.1.840.0.feed9223f4e1f0aa6fa02bd51c5e84bfba59facf.001.2",
   "urn:oid:2.49.0.1.840.0.2d5abedbcefae01ea0a07652d007aaa3a4dce0f7.001.2",
   "urn:oid:2.49.0.1.840.0.2d5abedbcefae01ea0a07652d007aaa3a4dce0f7.001.1",
-  "urn:oid:2.49.0.1.840.0.1018485aba3010f86a8c6595bf351e1c0b934ed4.001.1"
+  "urn:oid:2.49.0.1.840.0.1018485aba3010f86a8c6595bf351e1c0b934ed4.001.1",
+  "urn:oid:2.49.0.1.840.0.e9e28e2653a0f27fa04391883214410f20e7e93f.001.1"
  ],
  "raw_backfill_SFOC1": "2026-11-17T17:38:06.552804+00:00",
  "runs_seen": [
