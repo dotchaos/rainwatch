@@ -2514,6 +2514,513 @@
      }
     },
     "unavailable": []
+   },
+   {
+    "hour": 72,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 73,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 74,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 75,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 76,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 77,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 78,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 79,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 80,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 81,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 82,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 83,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 84,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 85,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 86,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 87,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 88,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 89,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 90,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 91,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 92,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 93,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 94,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 95,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 96,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 97,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 98,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 99,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 100,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 101,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 102,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 103,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 104,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 105,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 106,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 107,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 108,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 109,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 110,
+    "state": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "pMeasurable": 0.0,
+      "medianIn": 0.0
+     }
+    },
+    "unavailable": []
    }
   ],
   "dryUntilHour": 1

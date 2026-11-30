@@ -518,6 +518,32 @@ export function halfDayLabels(s: Scenario) {
   return out;
 }
 
+export type PeriodClass = 'dry' | 'possible' | 'light' | 'moderate' | 'heavy' | 'unknown';
+export const CLASS_NAME: Record<PeriodClass, string> = {
+  dry: 'Dry', possible: 'Possible rain', light: 'Light rain', moderate: 'Moderate rain', heavy: 'Heavy rain', unknown: 'Unknown',
+};
+/** The engine's state for hour h (rainSignals), or undefined when the card has none for that hour. */
+const stateAt = (s: Scenario, h: number) => s.rainSignals?.hours.find(x => x.hour === h)?.state;
+
+/**
+ * The display class of one whole hour, shared by Next rain and Looking ahead (one rule for both, Nov 30):
+ *   unknown   no state for the hour, an engine 'unknown' state, or an unknownHours hour (never dry)
+ *   heavy / moderate   the engine's rainHours intensity 3 / 2 (takes precedence over a lower class)
+ *   light     a measurable hour (the primary source says measurable rain is likely: the first gear rung's test)
+ *   possible  any probabilistic signal is not dry (card.py signal_state; DRY_P, any_in)
+ *   dry       every available signal is dry
+ */
+export function hourClass(s: Scenario, h: number): PeriodClass {
+  const st = stateAt(s, h);
+  if (!st || st === 'unknown' || isUnknown(s, h)) return 'unknown';
+  // the strongest engine intensity covering the hour (rainHours entries may overlap in hand-built fixtures)
+  const i = (s.rainHours ?? []).filter(q => q.startHour <= h && h < q.endHour).reduce((m, q) => Math.max(m, q.intensity), 0);
+  if (i >= 3) return 'heavy';
+  if (i === 2) return 'moderate';
+  if (st === 'measurable') return 'light';
+  return st === 'possible' ? 'possible' : 'dry';
+}
+
 /* ---------- Five-day rows (lab, v0.13) ---------- */
 
 export const STRIP_DAYS = 5;
@@ -536,25 +562,42 @@ export function stripDays(s: Scenario) {
 /** Typical rain intensity at hour offset h: 0 none, 1 light, 2 moderate, 3 heavy. Never derived from the gear rung. */
 export const intensityAt = (s: Scenario, h: number): 0 | 1 | 2 | 3 => s.rainHours?.find(r => r.startHour <= h && h < r.endHour)?.intensity ?? 0;
 
-export type StripKind = 'past' | 'dry' | 'rain' | 'unknown';
+export type StripKind = 'past' | 'dry' | 'possible' | 'rain' | 'unknown';
 /** A piece of one day's strip in local clock hours (0–24). `intensity` only on rain. */
 export interface StripSeg { from: number; to: number; kind: StripKind; intensity?: 1 | 2 | 3 }
 export interface DayTotal { text: string; kind: 'amount' | 'quiet' | 'dry' | 'incomplete' }
 export interface FiveDayRow {
   label: string; description: string; highF: number | null; lowF: number | null;
   segs: StripSeg[]; now: number | null; continuesFromPrev: boolean; continuesIntoNext: boolean; total: DayTotal;
+  /** A fully covered day with a measurable total but no possible-or-wetter hour (Nov 30): the strip is replaced by
+   *  "Rain timing uncertain". The amount stays; the day is never called dry. */
+  timingUncertain: boolean;
 }
 const LOCAL = (L: number) => L % 24 === 0 ? 'midnight' : L === 12 ? 'noon' : `${L % 12 || 12} ${L < 12 ? 'AM' : 'PM'}`;
 export const INTENSITY_WORDS = ['', 'light', 'moderate', 'heavy'] as const;
 
+/** True when the card's hourly rain states cover every hour of the five-day rows (cards from Nov 30 on). The strips
+ *  are then drawn from those states with Next rain's own classification; older cards keep the gear-based strips. */
+export const statesCoverStrip = (s: Scenario) => {
+  const hs = s.rainSignals?.hours; if (!hs) return false;
+  const have = new Set(hs.map(x => x.hour));
+  for (let h = 0; h < stripEnd(s); h++) if (!have.has(h)) return false;
+  return true;
+};
+const CLASS_STRIP: Record<PeriodClass, [StripKind, 0 | 1 | 2 | 3]> = {
+  dry: ['dry', 0], possible: ['possible', 0], light: ['rain', 1], moderate: ['rain', 2], heavy: ['rain', 3], unknown: ['unknown', 0],
+};
+
 /** One day's strip: past hours (today before now) are empty, not dry; hours with no forecast are unknown, never dry. */
 function stripSegs(s: Scenario, d: ReturnType<typeof stripDays>[number]): StripSeg[] {
-  const out: StripSeg[] = [];
+  const out: StripSeg[] = [], byState = statesCoverStrip(s);
   for (let L = 0; L < 24; L++) {
     const h = d.start + L - d.localStart;
     const past = h < nowAt(s);                              // before now: the card's start, or later as it ages
-    const i = past ? 0 : intensityAt(s, h);
-    const kind: StripKind = past ? 'past' : isUnknown(s, h) ? 'unknown' : i ? 'rain' : 'dry';
+    let kind: StripKind, i: number;
+    if (past) { kind = 'past'; i = 0; }
+    else if (byState) [kind, i] = CLASS_STRIP[hourClass(s, h)];
+    else { i = intensityAt(s, h); kind = isUnknown(s, h) ? 'unknown' : i ? 'rain' : 'dry'; }
     const last = out[out.length - 1];
     if (last && last.kind === kind && (last.intensity ?? 0) === i) last.to = L + 1;
     else out.push(kind === 'rain' ? { from: L, to: L + 1, kind, intensity: i as 1 | 2 | 3 } : { from: L, to: L + 1, kind });
@@ -568,6 +611,9 @@ function dayTotal(segs: StripSeg[], rainIn: number | undefined): DayTotal {
   if (segs.some(g => g.kind === 'unknown')) return { text: 'Incomplete', kind: 'incomplete' };
   const wet = segs.some(g => g.kind === 'rain'), a = rainAmount(rainIn);
   if (wet) return { text: a ?? (rainIn === undefined ? 'Rain' : '<0.1"'), kind: 'amount' };
+  // Possible hours only (cards with five-day states, Nov 30 review): a positive median under 0.05" reads "<0.1"", a zero
+  // (or missing) median reads "Possible"; never "Dry" beside possible hours. Larger totals keep their formatting.
+  if (segs.some(g => g.kind === 'possible')) return { text: a ?? (rainIn !== undefined && rainIn > 0 ? '<0.1"' : 'Possible'), kind: 'quiet' };
   return a ? { text: a, kind: 'quiet' } : { text: 'Dry', kind: 'dry' };
 }
 
@@ -576,22 +622,26 @@ export function fiveDays(s: Scenario): FiveDayRow[] | null {
   if (!s.rainHours) return null;
   const days = stripDays(s);
   return days.map((d, k) => {
-    const segs = stripSegs(s, d), row = s.days[k];
+    const segs = stripSegs(s, d), row = s.days[k], total = dayTotal(segs, row?.rainIn);
     const into = k < days.length - 1 && intensityAt(s, d.end - 1) > 0 && intensityAt(s, d.end) > 0;
     const from = k > 0 && intensityAt(s, d.start - 1) > 0 && intensityAt(s, d.start) > 0;
     return {
       label: row?.label ?? d.name, description: (row?.description ?? '') + (into ? ' · continues overnight' : ''),
       highF: row?.highF ?? null, lowF: row?.lowF ?? null, segs, now: k === 0 ? s.startHourLocal + nowAt(s) : null,
-      continuesFromPrev: from, continuesIntoNext: into, total: dayTotal(segs, row?.rainIn),
+      continuesFromPrev: from, continuesIntoNext: into, total,
+      timingUncertain: statesCoverStrip(s) && rainAmount(row?.rainIn) !== null && segs.every(g => g.kind === 'dry' || g.kind === 'past'),
     };
   });
 }
 
-/** Spoken summary of one strip: "light rain 9 AM–2 PM, moderate rain 2–4 PM; no forecast after 9 AM". */
+/** Spoken summary of one strip: "possible rain 10 AM–2 PM, light rain 2–4 PM; no forecast after 9 AM". It never says
+ *  "no rain" beside a displayed amount: a day with an amount but no classified hours says its timing is uncertain. */
 export function stripWords(r: FiveDayRow): string {
-  const rain = r.segs.filter(g => g.kind === 'rain').map(g => `${INTENSITY_WORDS[g.intensity!]} rain ${LOCAL(g.from)}–${LOCAL(g.to)}`);
+  if (r.timingUncertain) return 'rain timing uncertain';
+  const rain = r.segs.filter(g => g.kind === 'rain' || g.kind === 'possible')
+    .map(g => `${g.kind === 'possible' ? 'possible' : INTENSITY_WORDS[g.intensity!]} rain ${LOCAL(g.from)}–${LOCAL(g.to)}`);
   const gap = r.segs.find(g => g.kind === 'unknown');
-  const parts = [rain.length ? rain.join(', ') : gap ? '' : 'no rain'];
+  const parts = [rain.length ? rain.join(', ') : gap ? '' : r.total.kind === 'quiet' ? 'rain timing not shown' : 'no rain'];
   if (gap) parts.push(gap.from === 0 ? 'no forecast this day' : `no forecast after ${LOCAL(gap.from)}`);
   return parts.filter(Boolean).join('; ');
 }

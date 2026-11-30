@@ -132,7 +132,9 @@ def signal_state(row: dict | None, echo_now: bool, cfg) -> tuple[str, list[str]]
 
 def rain_signals(rows_by_t: dict, hours: list, report: dict, cfg) -> dict:
     """The additive `rainSignals` block: each hour's state with its reasons and per-signal figures, the radar's
-    'raining over the point now' check (engine.observed_now: ECHO_DBZ, RADAR_FRESH_MIN) and dryUntilHour."""
+    'raining over the point now' check (engine.observed_now: ECHO_DBZ, RADAR_FRESH_MIN) and dryUntilHour.
+    `hours` runs through the Looking ahead horizon when the card has one (Nov 30): the same signal_state, thresholds
+    and per-signal figures for every hour. dryUntilHour is still found within the graph's HORIZON hours only."""
     now_obs = report.get("now_obs") or {}
     echo = bool(now_obs.get("raining_now"))
     out_h, states = [], []
@@ -151,9 +153,10 @@ def rain_signals(rows_by_t: dict, hours: list, report: dict, cfg) -> dict:
                       "unavailable": (row or {}).get("sig_missing", [])})
     # dry until the first hour that is not dry, claimed only when that hour holds possible or measurable rain
     dry_until = None
-    if states and states[0] == "dry":
-        k = next((i for i, s in enumerate(states) if s != "dry"), None)
-        if k is not None and states[k] in ("possible", "measurable"):
+    graph = states[:HORIZON]
+    if graph and graph[0] == "dry":
+        k = next((i for i, s in enumerate(graph) if s != "dry"), None)
+        if k is not None and graph[k] in ("possible", "measurable"):
             dry_until = k
     return {"measurableIn": cfg.any_in, "dryP": DRY_P, "wetP": RAIN_ANY_P,
             "radar": {"rainingNow": now_obs.get("raining_now"), "dbz": now_obs.get("dbz"), "frameTime": now_obs.get("radar_at"),
@@ -739,11 +742,12 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
         card["alert"] = {"actionTitle": "Avoid the hottest hours",
                          "action": "Plan outdoor activity for mornings, keep your home cool, and arrange access to "
                                    "air conditioning if needed."}
-    sigs = rain_signals(by_t, hours, report, cfg)
+    # hourly states through the Looking ahead horizon (Nov 30); the graph's hours are the first HORIZON of them
+    sigs = rain_signals(all_by_t, st["hours"] if st else hours, report, cfg)
     card["rainSignals"] = sigs
     if hazard == "none":
         his = [d["highF"] for d in day_rows if d["highF"] is not None]
-        states = [h["state"] for h in sigs["hours"]]
+        states = [h["state"] for h in sigs["hours"][:HORIZON]]
         head = none_headline(states, t0, tz)
         card["insight"] = {"headline": head, "detail": f"Highs {min(his)}–{max(his)}°." if his else ""}
         if " through " in head:   # never promise three dry days on partial data
