@@ -11,7 +11,7 @@
 export type IconName =
   | 'clear-day' | 'clear-night' | 'partly-day' | 'partly-night' | 'overcast'
   | 'fog' | 'haze' | 'wind'
-  | 'drizzle' | 'rain' | 'heavy-rain' | 'showers-day' | 'showers-night' | 'thunderstorm'
+  | 'possible-rain' | 'drizzle' | 'rain' | 'heavy-rain' | 'showers-day' | 'showers-night' | 'thunderstorm'
   | 'snow' | 'sleet' | 'hail' | 'freezing-rain'
   | 'heat' | 'sunset' | 'unknown';
 
@@ -60,6 +60,8 @@ export const GLYPHS: Record<IconName, Part[]> = {
   haze: [...['m5.2 6.2 1.4 1.4', 'M2 13h2', 'M20 13h2', 'm17.4 7.6 1.4-1.4', 'M16 13a4 4 0 0 0-8 0', 'M12 5V2.5'].map(d => p(d, 'sun')),
     p('M22 17H2', 'mist'), p('M22 21H2', 'mist')],
   wind: [p('M12.8 19.6A2 2 0 1 0 14 16H2', 'cloud'), p('M17.5 8a2.5 2.5 0 1 1 2 4H2', 'cloud'), p('M9.8 4.4A2 2 0 1 1 11 8H2', 'cloud')],
+  // possible rain (Nov 30): the cloud silhouette with one outlined raindrop; never faded (no transparency for uncertainty)
+  'possible-rain': [p(CLOUD_TOP, 'cloud'), p('M12 14.5c-1.3 1.9-2.2 3.2-2.2 4.4a2.2 2.2 0 0 0 4.4 0c0-1.2-.9-2.5-2.2-4.4Z', 'rain')],
   drizzle: [p(CLOUD_TOP, 'cloud'), ...['M8 19v1', 'M8 14v1', 'M16 19v1', 'M16 14v1', 'M12 21v1', 'M12 16v1'].map(d => p(d, 'drizzle'))],
   rain: [p(CLOUD_TOP, 'cloud'), p('M16 14v6', 'rain'), p('M8 14v6', 'rain'), p('M12 16v6', 'rain')],
   'heavy-rain': [p(CLOUD_TOP, 'cloud'), p('m9.2 22 3-7', 'rain'), p('m9 13-3 7', 'rain'), p('m17 13-3 7', 'rain')],
@@ -95,7 +97,7 @@ export function resolveIcon(name: string): IconName {
 /** Screen-reader words when an icon stands alone (hourly row). */
 export const ICON_WORDS: Record<IconName, string> = {
   'clear-day': 'Sunny', 'clear-night': 'Clear', 'partly-day': 'Partly cloudy', 'partly-night': 'Partly cloudy',
-  overcast: 'Cloudy', fog: 'Fog', haze: 'Haze', wind: 'Windy', drizzle: 'Drizzle', rain: 'Rain', 'heavy-rain': 'Heavy rain',
+  overcast: 'Cloudy', fog: 'Fog', haze: 'Haze', wind: 'Windy', 'possible-rain': 'Possible rain', drizzle: 'Drizzle', rain: 'Rain', 'heavy-rain': 'Heavy rain',
   'showers-day': 'Showers', 'showers-night': 'Showers', thunderstorm: 'Thunderstorms', snow: 'Snow', sleet: 'Sleet',
   hail: 'Hail', 'freezing-rain': 'Freezing rain', heat: 'Hot', sunset: 'Sunset', unknown: 'No rain forecast',
 };

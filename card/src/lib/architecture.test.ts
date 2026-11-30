@@ -9,7 +9,9 @@ import { WeatherCard } from '../components/WeatherCard';
 import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
 import { validateScenario } from './rules';
-import { ageCard, deriveInsight, eventHero, fiveDays, heroNowNext, hourClass, nowNext, ordinaryRainHero, stripDays } from './derive';
+import { ageCard, deriveInsight, eventHero, fiveDays, heroNowNext, hourClass, hourlyIcon, nowNext, ordinaryRainHero, sevAt, stripDays } from './derive';
+import { goingOutside, hourlyGrid, OUTSIDE_H } from './today';
+import { dryStatement, dryStretch } from './nextrain';
 import { headline, nextRain } from './nextrain';
 import { B, D } from './nextrain-cases';
 import { stormWed } from './cases';
@@ -60,11 +62,11 @@ describe('Nov 30 12:38 PM card (hero featured Thursday; Next rain showed tonight
 describe('Nov 30 7:49 AM and 8:04 AM cards (calm hazard, possible rain now)', () => {
   for (const f of ['live_20261130T1549Z', 'live_20261130T1604Z']) {
     const s = card(f);
-    it(`${f}: rules pass; calm insight unchanged; no dry claim beside possible hours`, () => {
+    it(`${f}: rules pass; no calm headline; Next rain leads with the possible rain; no dry claim beside possible hours`, () => {
       expect(validateScenario(s)).toEqual([]);
       expect(s.hazard).toBe('none');
-      expect(heroNowNext(s)).toEqual(nowNext(s));
-      expect(heroNowNext(s)!.headline).toBe('Only a slight chance of showers');
+      expect(heroNowNext(s)).toBeNull();
+      expect(hero(html(s))).not.toContain('class="headline"');
       expect(headline(s, nextRain(s)!)!.text).toMatch(/^Possible rain (continuing|until 10 AM)$/);
       const rows = fiveDays(s)!;
       for (const r of rows) if (r.segs.some(g => g.kind === 'possible') && !r.segs.some(g => g.kind === 'rain'))
@@ -97,9 +99,19 @@ describe('hero by hazard', () => {
       expect(hero(html(s)), s.id).toContain('class="headline"');
     }
   });
-  it('calm cards keep the engine insight', () => {
+  it('calm cards have no hero headline (Nov 30); the engine insight is kept as data', () => {
     const s = byId('october');
-    expect(heroNowNext(s)).toEqual(nowNext(s));
+    expect(heroNowNext(s)).toBeNull();
+    expect(nowNext(s)).not.toBeNull();
+    expect(hero(html(s))).not.toContain('class="headline"');
+  });
+  it('heat without an alert keeps "Best outdoor window" (heat-specific guidance)', () => {
+    const s = byId('heat'); delete s.alert;
+    const n = heroNowNext(s);
+    if (n) expect(n.headline).toMatch(/^Best outdoor window/);
+  });
+  it('the upcoming-event panel is never rendered', () => {
+    for (const s of scenarios) expect(html(s), s.id).not.toContain('class="upcoming');
   });
   it('official alerts are unchanged (rendered outside the hero, before it)', () => {
     for (const s of scenarios) {
@@ -119,11 +131,11 @@ describe('Next rain: earlier possible rain is never displaced by later measurabl
     expect(h.cls).toBe('possible');
     expect(h.start).toBeLessThan(3);
   });
-  it('possible hours running straight into measurable rain are its onset: one event, named by the mixed rule', () => {
+  it('possible hours running straight into measurable rain: one event, the onset in its own words (Nov 30)', () => {
     const s = setStates(B(), h => h >= 1 && h < 3 ? 'possible' : h >= 3 && h < 6 ? 'measurable' : 'dry');
     s.rainHours = [];
     const n = nextRain(s)!, h = headline(s, n)!;
-    expect(h.text.startsWith('Rain ')).toBe(true);
+    expect(h.text).toMatch(/^Possible rain from (\d+ (AM|PM)|noon|midnight) · Light rain /);
     expect(h.end).toBeGreaterThanOrEqual(6);
     expect(h.start).toBeLessThan(3);
   });
@@ -192,4 +204,129 @@ describe('fixtures: dry, intermittent, heavy rain, heat, flood, incomplete', () 
   });
   // the Next rain synthetic cases change hourly states only (not full fixtures): they must still render
   for (const s of [B(), D()]) it(`${s.id}: renders`, () => expect(() => html(s)).not.toThrow());
+});
+
+
+/* ---------- Validation for the module responsibilities and horizons (Nov 30) ---------- */
+
+describe('Going outside: the next six hours', () => {
+  const base = () => setStates(B(), () => 'dry');
+  const rungs = (s: Scenario, from: number, to: number, sev: 0 | 1 | 2) => {
+    s.timeline!.intervals = [{ startHour: from, endHour: to, severity: sev, confidence: 'unknown', pattern: 'steady' }];
+    return s;
+  };
+  it('gear needed now and ending in the window: "Now until …"', () => {
+    const g = goingOutside(rungs(base(), 0, 3, 1));
+    expect(g).toMatchObject({ level: 1, label: 'Umbrella or jacket' });
+    expect(g.detail).toMatch(/^Now until /);
+  });
+  it('gear needed later in the window: when it starts', () => {
+    const g = goingOutside(rungs(base(), 4, 12, 2));
+    expect(g).toMatchObject({ level: 2, label: 'Rain gear' });
+    expect(g.detail).toMatch(/^From .* today$/);
+  });
+  it('gear only beyond six hours: usual clothes, no timing', () => {
+    expect(goingOutside(rungs(base(), OUTSIDE_H + 1, 20, 2))).toEqual({ level: 0, label: 'Usual clothes', detail: null });
+  });
+  it('the thresholds are the gear rungs themselves (unchanged): the level is the window\'s highest rung', () => {
+    const s = rungs(base(), 2, 4, 1); s.timeline!.intervals.push({ startHour: 4, endHour: 5, severity: 2, confidence: 'unknown', pattern: 'steady' });
+    expect(goingOutside(s).level).toBe(Math.min(2, Math.max(...[0, 1, 2, 3, 4, 5].map(h => sevAt(s, h)))));
+  });
+});
+
+describe('possible precipitation agrees across hourly icons, Next rain and Looking ahead', () => {
+  for (const f of ['live_20261130T2038Z', 'live_20261130T1549Z']) it(f, () => {
+    const s = card(f), g = hourlyGrid(s);
+    expect(g.hours - g.from).toBeLessThanOrEqual(72);
+    for (const c of g.cells) {
+      const cls = hourClass(s, c.at);
+      if (cls === 'possible') expect(c.icon, `${f} hour ${c.at}`).toBe('possible-rain');
+      if (cls === 'dry') expect(['rain', 'heavy-rain', 'possible-rain', 'drizzle']).not.toContain(c.icon);
+      if (cls === 'light' || cls === 'moderate') expect(c.icon).toBe('rain');
+      if (cls === 'unknown') expect(c.icon).toBe('unknown');
+    }
+    const h = headline(s, nextRain(s)!)!;
+    if (h.cls === 'possible') for (let k = Math.ceil(h.start); k < h.end; k++) expect(hourClass(s, k)).toBe('possible');
+    expect(html(s)).toContain('aria-label="Possible rain"');           // the icon's accessible label
+  });
+  it('the icon follows the class, not the gear rung', () => {
+    const s = card('live_20261130T2038Z');
+    expect(hourlyIcon(s, 10, 'heavy-rain')).toBe('possible-rain');       // a Rain boots rung on a possible hour
+    expect(hourlyIcon(s, 10, 'overcast')).toBe('possible-rain');
+  });
+});
+
+describe('the hourly forecast covers 72 hours', () => {
+  it('Nov 30 12:38 PM card: 72 hourly cells from now (the card carries more)', () => {
+    const s = card('live_20261130T2038Z'), g = hourlyGrid(s);
+    expect(s.hourly.length).toBeGreaterThan(72);
+    expect(g.cells.length).toBeGreaterThanOrEqual(70);
+    expect(g.cells.length).toBeLessThanOrEqual(72);
+  });
+});
+
+describe('distant ordinary rain activates no exceptional presentation', () => {
+  it('Nov 30 12:38 PM card: Thursday rain shows only in Next rain (when first), the hourly forecast and Looking ahead', () => {
+    const s = card('live_20261130T2038Z'), h = html(s);
+    expect(hero(h)).not.toMatch(/class="headline"|class="upcoming"|event-label/);
+    expect(goingOutside(s).label).toBe('Usual clothes');
+  });
+});
+
+describe('no event within the available coverage', () => {
+  it('says how far the forecast is dry and where it stops', () => {
+    const s = setStates(B(), () => 'dry'); s.rainHours = [];
+    const n = nextRain(s)!;
+    expect(headline(s, n)).toBeNull();
+    const d = dryStatement(s, n);
+    expect(d.text).toMatch(/^Dry through \w{3} /);
+    expect(d.note).toBe('No forecast after that yet.');
+  });
+});
+
+describe('timing precision follows lead time (the upcoming-event rule)', () => {
+  it('an event two or more local days ahead: day parts only, no clock or end time', () => {
+    const s = setStates(B(), h => h >= 60 && h < 64 ? 'measurable' : 'dry'); s.rainHours = [];
+    const h = headline(s, nextRain(s)!)!;
+    expect(h.text).toMatch(/^Light rain from ((Tuesday|Wednesday) (morning|afternoon|evening|night)|early (Tuesday|Wednesday))$/);
+    expect(`${h.text} ${h.summary}`).not.toMatch(/\d+ ?(AM|PM)|noon|midnight|–/i);
+  });
+  it('possible onset two days out: both parts in day parts', () => {
+    const s = setStates(B(), h => h >= 58 && h < 60 ? 'possible' : h >= 60 && h < 64 ? 'measurable' : 'dry'); s.rainHours = [];
+    const h = headline(s, nextRain(s)!)!;
+    expect(h.text).toMatch(/^Possible rain .+ · Light rain .+$/);
+    expect(h.text).not.toMatch(/\d+ ?(AM|PM)|–/);
+  });
+  it('today or tomorrow: clock ranges, as before', () => {
+    const s = setStates(B(), h => h >= 30 && h < 33 ? 'measurable' : 'dry'); s.rainHours = [];
+    expect(headline(s, nextRain(s)!)!.summary).toMatch(/\d+ ?(AM|PM)?–\d+ (AM|PM)/);
+  });
+});
+
+describe('incomplete data: Next rain never claims dry past the data', () => {
+  it('incomplete fixture', () => {
+    const s = byId('incomplete'), n = nextRain(s)!, h = headline(s, n);
+    const words = h ? `${h.text} ${h.summary}` : `${dryStatement(s, n).text} ${dryStatement(s, n).note}`;
+    expect(words).not.toMatch(/Dry for the next|Dry after that/);
+    if (!h) expect(dryStatement(s, n).note).toMatch(/No forecast after that yet\.|Forecast data is missing after that\./);
+  });
+});
+
+describe('dry stretch stays within today and tomorrow', () => {
+  it('Nov 30 12:38 PM: the long dry spell after tonight\'s possible rain is not named as "tomorrow morning"', () => {
+    const s = card('live_20261130T2038Z');
+    expect(dryStretch(s, nextRain(s)!)).toBeNull();
+  });
+});
+
+describe('far events are named from their start (Nov 30)', () => {
+  it('incomplete fixture: rain starting Tuesday evening is not called "early Wednesday"', () => {
+    const s = byId('incomplete'), h = headline(s, nextRain(s)!)!;
+    expect(h.text).toBe('Rain from Tuesday evening');
+  });
+  it('older cards whose hourly states stop before their daily rows: only the hourly forecast is said to end', () => {
+    const s = byId('october'), n = nextRain(s)!;
+    expect(headline(s, n)).toBeNull();
+    expect(dryStatement(s, n).note).toBe('The hourly rain forecast ends there.');
+  });
 });

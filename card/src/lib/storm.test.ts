@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server';
 import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
 import { WeatherCard } from '../components/WeatherCard';
+import { Timeline } from '../components/Timeline';
 import { validateScenario } from './rules';
 import { chartBlocks, floodHero, floodPotentials, floodStorm, nowNext, peakWindows, sandbagsCallouts, stormVoice, storms } from './derive';
 
@@ -144,7 +145,8 @@ describe('one level of urgency across hero, graph and five-day row (v0.19 review
 });
 
 describe('flood potential: between Boots and Sandbags (v0.19 exploration, lab only)', () => {
-  const html = (s: Scenario, p?: 'outline' | 'range') => renderToString(createElement(WeatherCard, { scenario: s, potential: p }));
+  // the Going out chart left the card on Nov 30 (labs only): rendered directly
+  const html = (s: Scenario, p?: 'outline' | 'range') => renderToString(createElement(Timeline, { scenario: s, potential: p }));
   it('today\'s storm meets all three checks (real figures, Mon 9 AM)', () => {
     const [w] = floodPotentials(ahead());
     expect(w).toMatchObject({ label: 'Wed 4–8 AM', on: true, checks: { agreement: { systems: 3, of: 3, ok: true },
@@ -182,7 +184,8 @@ describe('flood potential: between Boots and Sandbags (v0.19 exploration, lab on
 });
 
 describe('Going out (v0.20)', () => {
-  const html = (s: Scenario, p?: 'outline' | 'range') => renderToString(createElement(WeatherCard, { scenario: s, potential: p }));
+  // the Going out chart left the card on Nov 30 (labs only): rendered directly
+  const html = (s: Scenario, p?: 'outline' | 'range') => renderToString(createElement(Timeline, { scenario: s, potential: p }));
   const axis = (h: string) => [...h.matchAll(/class="chart-label"[^>]*>(.*?)<\/text>/g)].map(m => m[1].replace(/<\/tspan><tspan[^>]*>/g, ' ').replace(/<[^>]+>/g, ''));
   it('the top rung is "Flood potential" unless Sandbags is recommended; the potential boxes sit on it', () => {
     const h = html(ahead(), 'outline');

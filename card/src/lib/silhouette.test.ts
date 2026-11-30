@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
-import { WeatherCard } from '../components/WeatherCard';
+import { Timeline } from '../components/Timeline';
 import { isUnknown } from './rules';
 import { floodPotentials, nowAt, sevAt, shownRungs } from './derive';
 import { segmentPath, segments, silhouetteRuns } from './silhouette';
@@ -49,7 +49,7 @@ describe('missing data', () => {
     const s = byId('incomplete'), runs = silhouetteRuns(s), segs = segments(runs);
     expect(runs.some(r => r.unknown)).toBe(true);
     for (const g of segs) for (let h = g[0].start; h < g[g.length - 1].end; h++) expect(isUnknown(s, h), `@${h}`).toBe(false);
-    const html = renderToString(createElement(WeatherCard, { scenario: s, graph: 'silhouette' }));
+    const html = renderToString(createElement(Timeline, { scenario: s, graph: 'silhouette' }));
     expect(html).toContain('url(#nodata)');
   });
   it('a gap in the middle of rain splits the shape in two', () => {
@@ -62,7 +62,7 @@ describe('missing data', () => {
 describe('flood overlay', () => {
   it('spans exactly the potential-flooding window and meets the Rain gear plateau, outlined on the sides and top only', () => {
     const s = byId('storm-ahead'), [w] = floodPotentials(s).filter(p => p.on);
-    const html = renderToString(createElement(WeatherCard, { scenario: s, potential: 'outline', graph: 'silhouette' }));
+    const html = renderToString(createElement(Timeline, { scenario: s, potential: 'outline', graph: 'silhouette' }));
     const g = html.match(/class="chart-potential" data-x="([\d.]+)" data-w="([\d.]+)" data-top="([\d.]+)" data-floor="([\d.]+)"/)!.slice(1).map(Number);
     const x = (h: number) => 106 + (h / 72) * 254;
     expect(g[0]).toBeCloseTo(x(w.startHour) + .6, 1);
@@ -82,7 +82,7 @@ describe('flood overlay', () => {
 });
 
 describe('the default graph (final pass)', () => {
-  const html = (s: Scenario, extra: object = {}) => renderToString(createElement(WeatherCard, { scenario: s, ...extra }));
+  const html = (s: Scenario, extra: object = {}) => renderToString(createElement(Timeline, { scenario: s, ...extra }));
   it('rain cards draw the silhouette; heat keeps its columns; columns only when the lab asks', () => {
     expect(html(byId('storm-ahead'))).toContain('chart-silhouette');
     expect(html(byId('heat'))).not.toContain('chart-silhouette');
@@ -120,7 +120,7 @@ describe('the default graph (final pass)', () => {
 
 describe('bands fill (Nov 16 review)', () => {
   it('a level fills its band to the top: plateaus sit on band edges, labels at band centres', () => {
-    const html = renderToString(createElement(WeatherCard, { scenario: byId('storm-ahead'), graph: 'silhouette' }));
+    const html = renderToString(createElement(Timeline, { scenario: byId('storm-ahead'), graph: 'silhouette' }));
     const tops = [...html.matchAll(/class="chart-sil-edge" x1="[\d.]+" x2="[\d.]+" y1="([\d.]+)"/g)].map(m => Number(m[1]));
     expect(new Set(tops)).toEqual(new Set([164 - 2 * 36, 164 - 3 * 36]));     // Umbrella or jacket and Rain gear band tops
     const labels = [...html.matchAll(/<text x="[\d.]+" y="[\d.]+" data-center="([\d.]+)" text-anchor="end" class="chart-label">/g)].map(m => Number(m[1]));
@@ -131,7 +131,7 @@ describe('bands fill (Nov 16 review)', () => {
 describe('one recommendation per hour (Nov 16 review)', () => {
   it('each run of hours is one colour, its own level\'s, from the baseline up: levels never stack', () => {
     const s = byId('storm-ahead');
-    const html = renderToString(createElement(WeatherCard, { scenario: s, graph: 'silhouette' }));
+    const html = renderToString(createElement(Timeline, { scenario: s, graph: 'silhouette' }));
     const rects = [...html.matchAll(/class="sil-hours" data-level="(\d)" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" fill="([^"]+)"/g)]
       .map(m => ({ level: Number(m[1]), x: Number(m[2]), y: Number(m[3]), w: Number(m[4]), h: Number(m[5]), fill: m[6] }));
     const colour = new Map<number, string>();

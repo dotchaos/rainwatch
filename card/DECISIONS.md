@@ -266,4 +266,34 @@ Forecast calculations, thresholds and the default selection are unchanged.
 - Unchanged: forecast calculations, gear thresholds, observation policy, flood safeguards, styling, radar and MRMS
   detection, and experimental sources. The forecast archive's `headline` and `detail` record what the hero shows (none
   on an ordinary rain day). The gear line is unchanged.
+## Module responsibilities and horizons (2026-11-30, PR #47 under review)
+- **Horizons:**
+
+  | Module | Horizon |
+  |---|---|
+  | Current conditions | now |
+  | Going outside | 6 hours |
+  | Hourly forecast | 72 hours |
+  | Next weather event | 7 days |
+  | Daily forecast | 7 days |
+
+  Next rain and Looking ahead use the available coverage (5 days) until the coverage extension (PR #48). Nothing is
+  extrapolated.
+- **Going outside:** the next six hours, the existing gear thresholds, windows clipped to the six hours, and when
+  protection starts if it is not needed now. The 72-hour chart is removed.
+- **Hourly forecast:** 72 hours. Icons follow the shared hourly class, not the gear rung; possible rain is the cloud
+  with one outlined raindrop, labelled "Possible rain", no transparency.
+- **Next rain (next weather event):**
+  - no bar;
+  - the whole coverage is searched; the earliest event leads;
+  - a possible onset is kept apart ("Possible rain from 1 AM · Rain 2–4 AM", approved wording);
+  - day parts only from two local days ahead (the upcoming-event lead-time rule);
+  - with no event: coverage stated ("Dry through …").
+  - The fixture-only burst annotation and the period selection went with the bar.
+- **Removed:** ordinary rain heroes at every gear rung, calm-day headlines and the "Keep an eye on …" panel (its
+  relative criteria do not establish significance).
+- **Kept:** exceptional heat (including "Best outdoor window"), official alerts, the flood storm hero and every flood
+  validation safeguard. No significance threshold.
+- **Unchanged:** forecast calculations, gear thresholds, observation policy, palette and styling, daily descriptions
+  (with the accepted possible-rain correction), amounts and strips.
 

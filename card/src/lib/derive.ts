@@ -4,7 +4,7 @@
  * they never type a time, a window, a "hottest period" or an "outdoor window" by hand.
  */
 import type { Scenario } from '../types';
-import { ICON_WORDS, resolveIcon } from './icons';
+import { ICON_WORDS, PRECIP, resolveIcon } from './icons';
 import { clockAt, clockText, daysAt, isUnknown, knownUntil, levelLabels, timeAt, windowLabel } from './rules';
 
 /** Hours of warning before the first top-rung window ("prepare before"). Provisional design constant. */
@@ -451,9 +451,12 @@ export function ordinaryRainHero(s: Scenario): boolean {
   if (deriveAlert(s) && s.alert) return false;                      // flood or heat alert: its own hero, unchanged
   return s.hazard === 'rain' || (s.hazard === 'flood' && !floodStorm(s));
 }
-/** What the hero shows: nowNext, except an ordinary rain day, which shows none (see ordinaryRainHero). */
+/** What the hero shows: nowNext, except on an ordinary rain day (see ordinaryRainHero) or a calm day, which show no
+ *  headline (Nov 30): the persistent modules already answer those questions. Heat keeps its headline (an alert, or the
+ *  "Best outdoor window" guidance), as does a flood alert. */
 export function heroNowNext(s: Scenario): NowNext | null {
-  return ordinaryRainHero(s) ? null : nowNext(s);
+  if (ordinaryRainHero(s) || s.hazard === 'none') return null;
+  return nowNext(s);
 }
 
 /**
@@ -564,6 +567,24 @@ export function hourClass(s: Scenario, h: number): PeriodClass {
   if (i === 2) return 'moderate';
   if (st === 'measurable') return 'light';
   return st === 'possible' ? 'possible' : 'dry';
+}
+
+/** The precipitation icon of one hour from the shared hourly class, not the gear rung (Nov 30), so the hourly row,
+ *  Next rain and Looking ahead agree. The producer's icon still supplies the sky on dry hours and the precipitation
+ *  type (snow, hail, freezing rain …) on wet ones. Cards without hourly states keep the producer's icon.
+ *   unknown          'unknown' (dashed cloud), never a dry sky
+ *   dry              the producer's sky; a precipitation icon there falls back to 'overcast'
+ *   possible         'possible-rain' (cloud with one outlined drop)
+ *   light, moderate  the producer's precipitation type, else 'rain' (a gear-rung 'heavy-rain' is not intensity)
+ *   heavy            the producer's precipitation type, else 'heavy-rain' */
+export function hourlyIcon(s: Scenario, h: number, producer: string): string {
+  if (!s.rainSignals) return producer;
+  const c = hourClass(s, h), icon = resolveIcon(producer), typed = PRECIP.has(icon) && icon !== 'rain' && icon !== 'heavy-rain';
+  if (c === 'unknown') return 'unknown';
+  if (c === 'dry') return PRECIP.has(icon) ? 'overcast' : producer;
+  if (c === 'possible') return 'possible-rain';
+  if (typed) return icon;
+  return c === 'heavy' ? 'heavy-rain' : 'rain';
 }
 
 /* ---------- Five-day rows (lab, v0.13) ---------- */

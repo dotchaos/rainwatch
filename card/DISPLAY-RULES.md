@@ -19,24 +19,46 @@ The canonical scenario datasets are in `scenarios/*.json`; the typed contract is
 - The `Sandbags` level and driveway action require independent property-specific flood risk assessment. The upstream 17th & Folsom indicator has not been validated against driveway flooding at 18th & Shotwell.
 - Prototype fixtures include illustrative warnings solely for UI testing. Do not display these as actionable real-world advice.
 
-## Responsibilities (architecture check-in, Nov 30)
-Each part of the card answers one question from the same engine evidence; none reinterprets the weather on its own.
-- **Current conditions:** what is happening now (temperature and the producer's condition). Observation policy is
-  unchanged: radar and MRMS detection rules are a separate research workstream.
-- **Hero:** exceptional weather only: the flood storm hero, the heat hero (with an alert), and the calm or
-  ordinary-heat insight, all as before. **An ordinary rain day has no hero headline** (`ordinaryRainHero`,
-  `heroNowNext`): rain that reaches the first gear rung, or a flood-hazard card with no storm leading. The conditions
-  row stays. No significance threshold exists yet; a conditional significant-weather module would decide in
-  `ordinaryRainHero`. The upcoming-event module is unchanged and still shows under the conditions row when its
-  existing criteria are met.
-- **Going outside:** the gear ladder and its thresholds, unchanged.
-- **Next rain:** the single chronological readout of precipitation events (below).
-- **Hourly forecast, Looking ahead:** the shared hourly classes (`hourClass`).
-- **Official alerts, Street flood risk:** unchanged.
+## Responsibilities and horizons (architecture check-in, Nov 30)
+Each module answers one question from the same engine evidence and the shared hourly classes (`hourClass`); none
+reinterprets the weather on its own. The horizons are product requirements. Where the card's data is shorter, the
+module says so; nothing is extrapolated.
+
+| Module | Question | Horizon | Now |
+|---|---|---|---|
+| Current conditions | What is happening outside? | now | unchanged; observation research is separate |
+| Going outside | What should I wear or bring? | next 6 hours | gear rungs (unchanged thresholds), clipped to the window |
+| Hourly forecast | How will weather evolve hour by hour? | next 72 hours | 72 hours; icons from the hourly class |
+| Next rain ("next weather event") | When is the next weather event? | 7 days | the whole available coverage (5 days until the coverage extension) |
+| Looking ahead (daily forecast) | What does a particular day look like? | 7 days | 5 days until the coverage extension |
+
+Conditional modules: official alerts (NWS products, as before), significant weather and property protection.
+- **Hero:** exceptional weather only. That means the flood storm hero, the heat hero with an alert, the heat-specific
+  "Best outdoor window", and a flood alert's own hero. Ordinary rain days at every gear rung (`ordinaryRainHero`) and
+  calm days (`heroNowNext`) show no headline; the conditions row stays.
+- **No upcoming-event panel:** "Keep an eye on …" was removed. Its relative event-selection criteria do not
+  establish significance.
+- **No significance threshold exists.** A conditional significant-weather module would decide in `ordinaryRainHero`.
+  It must never displace the chronological next event.
+- **Property protection** (Street flood risk) and all flood validation safeguards are unchanged.
+
+## Going outside (Nov 30)
+- One clothing call for the next six hours (`OUTSIDE_H`): the highest gear rung in that window, by the existing
+  thresholds. A recommendation, not a visualization: the expandable 72-hour chart is gone.
+- Timing, clipped to the window:
+  - needed now: "Now until 3 PM", or "From now" when it lasts past the window;
+  - needed later in the window: "From 3 PM today", or "3–5 PM today" when it also ends inside it;
+  - nothing is said past the window's end.
+- Heat is unchanged.
+
+## Hourly forecast (Nov 30)
+- The next 72 hours (`HOURLY_MAX_H`), ending on a source interval boundary. Missing hours stay No data.
+- Icons follow the shared hourly class, not the gear rung (WEATHER-ICONS.md rule 7). Possible rain is the cloud with
+  one outlined raindrop, labelled "Possible rain". The engine's icon is kept as data.
 
 ## Now & next (integrated design, v0.12)
-Since Nov 30 an ordinary rain day shows none of the headline, detail or label below (see Responsibilities); `nowNext`
-still derives them, and Going outside and the forecast archive's gear line read it.
+Since Nov 30 ordinary rain days and calm days show none of the headline, detail or label below (see Responsibilities
+and horizons); `nowNext` still derives them, and the forecast archive's gear line reads it.
 Derived by `nowNext` in `src/lib/derive.ts` from the same windows as the graph:
 - **Headline names the event and its window.** Rain: "Rain from about 1–10 PM", "Rain until 2 PM", "Two rounds of rain today". Flood: "Protect your driveway before 2 PM". Extreme heat: "Dangerous heat tomorrow, about 1–6 PM". On a calm day the headline is the insight ("Great weather for getting outside").
 - **The detail keeps the insight's notes** (amount, dry spells, later rain, timing may shift, coverage), minus the sentence that restates the gear window.
@@ -66,6 +88,8 @@ Derived by `nowNext` in `src/lib/derive.ts` from the same windows as the graph:
 - **The strip reconciles per day.** Each day's shading is matched within that day (not across a multi-day event) and adds up to the runs' rain in the hours it shades, less any trimming by the typical-run-peak cap. The rest of the day's total is rain the runs put in hours the forecast calls dry (timing spread); the card's check reports it. The intensity scale and the wet hours are unchanged.
 
 ## Upcoming event (two-horizon hero, v0.14, in review)
+**Superseded Nov 30: the panel is no longer shown** (see Responsibilities and horizons). `upcomingEvent` remains in
+`derive.ts` for reference; its lead-time wording rule (day parts two or more days out) is reused by Next rain.
 - Beneath the primary forecast in Now & next, after a subtle divider: day, a short heading, one sentence. No alert container.
 - Shown only for a later rain event that is distinct from the one the headline is about, not already named by the hero, with a start inside the forecast data, and materially more consequential:
   - **action first:** it reaches a higher gear rung (the engine's thresholds; inside the graph only).
@@ -161,14 +185,25 @@ Implementation: select the event and its consequence first (Upcoming event, belo
 - **Key (Nov 30).** Next rain's compact key: Poss., Light, Mod., Heavy and No data, with only the classes on the shown strips, and Dry omitted. The full class names are the accessible names.
 - **Accessible text.** Each strip's accessible text names every class and window ("possible rain 10 AM–midnight"). It says "no rain" only beside "Dry", and never beside a displayed amount.
 
-## Next rain: the earliest event leads (Nov 30)
-- Next rain is the card's one chronological readout of precipitation. Its headline names the earliest event in its
-  window: a run of measurable periods (light, moderate, heavy) or a run of possible periods, whichever starts first.
-  Later measurable rain never displaces earlier possible rain; the bar still shows the later rain.
-- Possible hours that run straight into measurable rain are that event's onset: one event from the first possible
-  hour, named by the existing mixed-class rule ("Rain this morning · 1 AM–4 PM", heaviest window apart).
-- Dry wording here is unchanged: "Dry for the next 24 hours" only when every period is dry; missing data ends a dry
-  statement and a dry stretch.
+## Next rain: the next weather event (Nov 30)
+- A concise, chronological answer: no bar, key or selection panel (the hourly forecast is the exploratory timeline).
+  It searches the whole available coverage (`coverageEnd`: every hour the card has a rain state).
+- The headline names the earliest event: a run of measurable periods (light, moderate, heavy) or a run of possible
+  periods, whichever starts first. Later measurable rain never displaces earlier possible rain.
+- Possible hours that run straight into measurable rain are the event's onset, kept in their own words: "Possible rain
+  from 1 AM · Rain 2–4 AM". The measurable part takes the existing name (one class: "Light rain"; several: "Rain").
+  The amount covers the whole event, and the heaviest window is its own line.
+- Lead time, the upcoming-event rule ("Upcoming weather: voice and urgency"):
+  - an event starting two or more local days ahead is named by the part of day it starts in: no clock time, no end
+    time ("Light rain from Thursday morning · About 0.3″", "Possible rain from Wednesday night · Rain from early
+    Thursday");
+  - today and tomorrow keep clock ranges;
+  - a dry stretch is named only when it starts and ends by the end of tomorrow.
+- No event: how far the forecast is dry and why it stops. "Dry through Fri 11 PM" with "No forecast after that yet."
+  (the coverage ends) or "Forecast data is missing after that." (a gap). On older cards whose hourly states stop before
+  their daily rows: "The hourly rain forecast ends there." Never an unlimited dry period.
+- Evidence lists the event's own forecast intervals at their native resolution; the per-period list is gone (it
+  fragmented storms).
 
 ## Missing data
 **Missing forecast data is unknown, never dry.** An hour with no rain forecast (past the end of the model data, or a gap in it) is listed in `unknownHours` and:

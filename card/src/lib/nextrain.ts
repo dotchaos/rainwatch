@@ -1,5 +1,6 @@
 import type { Scenario } from '../types';
-import { CLASS_NAME, clockOf, criticalWindows, floodStorm, fullDay, hourClass, localHour, nowAt, sevAt, type PeriodClass } from './derive';
+import { timeAt } from './rules';
+import { CLASS_NAME, clockOf, criticalWindows, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, sevAt, type PeriodClass } from './derive';
 // the hourly classification lives in derive.ts, shared with Looking ahead (Nov 30); re-exported for existing imports
 export { CLASS_NAME, hourClass, type PeriodClass };
 import { absHour } from './today';
@@ -92,9 +93,17 @@ export function periodAmount(xs: NativeInterval[], a: number, b: number): number
   return at === b ? inside.reduce((n, x) => n + x.in, 0) : null;
 }
 
+/** The end of the card's rain-state coverage: the first hour from the card's start with no state (Nov 30). */
+export function coverageEnd(s: Scenario): number {
+  const have = new Set((s.rainSignals?.hours ?? []).map(x => x.hour));
+  let k = 0; while (have.has(k)) k++;
+  return k;
+}
+
 export function nextRain(s: Scenario, nowMs?: number): NextRain | null {
   if (!s.rainSignals || s.hazard === 'heat') return null;
-  const from = nowFrac(s, nowMs), to = from + HORIZON_H, edges = hazardEdges(s), xs = nativeIntervals(s);
+  // the whole available coverage (Nov 30; was the next 24 hours): every hour the card has a rain state for
+  const from = nowFrac(s, nowMs), to = Math.max(from, coverageEnd(s)), edges = hazardEdges(s), xs = nativeIntervals(s);
   // native interval edges: moderate and heavy rain keep the engine's own intervals (adjacent heavy radar hours stay apart)
   const native = new Set(xs.flatMap(x => [x.start, x.end]));
   const hours: { a: number; b: number; cls: PeriodClass; gear: number }[] = [];
@@ -182,17 +191,20 @@ export interface Headline {
   heaviest: string | null;
 }
 /**
- * The plain-language headline (spec section 7; review corrections Nov 29). The event is the earliest one in the
- * window (architecture check-in, Nov 30): a run of adjacent measurable-rain periods (light, moderate, heavy), or a run
- * of adjacent possible-rain periods, whichever starts first. Later measurable rain never displaces earlier possible
- * rain; the bar still shows it. Possible hours that run straight into measurable rain are its onset (one event).
+ * The plain-language headline (spec section 7; review corrections Nov 29; module "Next weather event", Nov 30). The
+ * event is the earliest one in the whole coverage: a run of adjacent measurable-rain periods (light, moderate, heavy),
+ * or a run of adjacent possible-rain periods, whichever starts first. Later measurable rain never displaces earlier
+ * possible rain. Possible hours running straight into measurable rain are that event's onset and keep their own words.
  *   one class throughout   that class and the whole window       "Light rain this afternoon · 1–7 PM · About 0.2″"
  *   several classes        "Rain" and the whole window            "Rain this morning · 2 AM–4 PM"
+ *   possible onset         onset, then the measurable part        "Possible rain from 1 AM · Rain 2–4 AM"
  *   spanning now, observed "… continuing" and its end             "Rain continuing · Until 4 AM"
  *   spanning now, forecast only (no current observation of rain): the end in the headline, no second time line
  *                                                                  "Possible rain until 10 PM", "Light rain until 7 PM"
  *     with heavy rain      plus the first heavy window, apart     "Heaviest rain: 7–11 AM"
- * The event is never described by its maximum intensity. The amount, when supported, covers the whole window.
+ *   two or more local days ahead (the upcoming-event lead-time rule): the part of day it starts in, no clock or end
+ *                                                                  "Light rain from Thursday morning · About 0.3″"
+ * The event is never described by its maximum intensity. The amount, when supported, covers the whole event.
  */
 export function headline(s: Scenario, n: NextRain): Headline | null {
   const ps = n.periods;
@@ -201,53 +213,75 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   const next = (k: number, ok: (c: PeriodClass) => boolean) => k + 1 < ps.length && ok(ps[k + 1].cls) && ps[k + 1].start === ps[k].end;
   let j = i;
   while (next(j, c => c === ps[i].cls || (WET.includes(ps[i].cls) && WET.includes(c)))) j++;   // its own kind first
-  // possible hours running straight into measurable rain are that event's onset: one event from the first possible
-  // hour, named by the mixed-class rule ("Rain …"); a separate earlier possible event still leads on its own (Nov 30)
-  if (ps[i].cls === 'possible') {
-    while (next(j, c => c === 'possible')) j++;
-    if (next(j, c => WET.includes(c))) { j++; while (next(j, c => WET.includes(c))) j++; }
-  }
+  // possible hours running straight into measurable rain are that event's onset: one event, but the onset keeps its
+  // own words ("Possible rain from 1 AM · Rain 2–4 AM"), never folded into the measurable rain (Nov 30)
+  let m = -1;
+  if (ps[i].cls === 'possible' && next(j, c => WET.includes(c))) { m = j + 1; j = m; while (next(j, c => WET.includes(c))) j++; }
   const run = ps.slice(i, j + 1), a = run[0].start, b = run[run.length - 1].end;
-  const uniform = run.every(p => p.cls === run[0].cls), cls = uniform ? run[0].cls : 'mixed' as const;
+  const wet = m >= 0 ? ps.slice(m, j + 1) : run;                    // the measurable part, or the whole single-kind run
+  const uniform = wet.every(p => p.cls === wet[0].cls);
+  const cls = m < 0 && uniform ? wet[0].cls : 'mixed' as const;
+  const name = uniform ? CLASS_NAME[wet[0].cls] : 'Rain';
   const now = a <= n.from + 1e-9;
   const amount = run.length === 1 ? run[0].amountIn : periodAmount(nativeIntervals(s), a, b);
   // spanning now (review, Nov 29): "continuing" only when current observations show rain at the point (observedNow,
   // the fresh radar frame); a forecast classification alone reads "Possible rain until 10 PM", with no second line
   const observed = now && s.observedNow?.rainingNow === true;
+  // lead time (the upcoming-event rule, DISPLAY-RULES "Upcoming weather"): two or more local days ahead, day parts
+  // only: no clock time, no end time
+  const far = (h: number) => calDay(s, Math.floor(h)) - calDay(s, Math.floor(n.from)) >= 2;
   const end = `${clockAtFrac(s, b)}${calDay(s, Math.floor(b)) !== calDay(s, Math.floor(n.from)) && b - n.from >= 12 ? ` ${dayName(s, Math.floor(b))}` : ''}`;
-  const range = !now ? rangeText(s, a, b, n.from) : observed ? `Until ${end}` : '';
   let heaviest: string | null = null;
   if (!uniform) {
-    const k = run.findIndex(p => p.cls === 'heavy');
+    const k = wet.findIndex(p => p.cls === 'heavy');
     if (k >= 0) {
-      let m = k; while (m + 1 < run.length && run[m + 1].cls === 'heavy') m++;     // the whole first heavy window
-      const ha = run[k].start, hb = run[m].end;
-      heaviest = `Heaviest rain: ${ha <= n.from + 1e-9 ? `until ${clockAtFrac(s, hb)}` : rangeText(s, ha, hb, n.from)}`;
+      let q = k; while (q + 1 < wet.length && wet[q + 1].cls === 'heavy') q++;      // the whole first heavy window
+      const ha = wet[k].start, hb = wet[q].end;
+      heaviest = `Heaviest rain: ${ha <= n.from + 1e-9 ? `until ${clockAtFrac(s, hb)}` : far(ha) ? partPhrase(s, ha, hb, n.from) : rangeText(s, ha, hb, n.from)}`;
     }
   }
-  const name = uniform ? CLASS_NAME[cls as PeriodClass] : 'Rain';
-  const text = `${name} ${!now ? partPhrase(s, a, b, n.from) : observed ? 'continuing' : `until ${end}`}`;
+  // far ahead the start carries the timing: the part of day it begins in ("from Tuesday night"), as the upcoming-event
+  // rule's "beginning …" did; never a majority part that could name a later day than the rain starts
+  const fromPart = (h: number) => `from ${partPhrase(s, h, h + 1, n.from)}`;
+  let text: string, range: string;
+  if (m < 0) {
+    text = `${name} ${!now ? (far(a) ? fromPart(a) : partPhrase(s, a, b, n.from)) : observed ? 'continuing' : `until ${end}`}`;
+    range = !now ? (far(a) ? '' : rangeText(s, a, b, n.from)) : observed ? `Until ${end}` : '';
+  } else {
+    const ma = ps[m].start;
+    const onset = now ? (observed ? 'continuing' : 'now') : far(a) ? fromPart(a) : `from ${clockAtFrac(s, a)}`;
+    text = `Possible rain ${onset} · ${name} ${far(ma) ? fromPart(ma) : rangeText(s, ma, b, n.from)}`;
+    range = '';
+  }
   const shown = shownAmount(amount);
   return { text, summary: [range, shown === null ? '' : amountText(shown)].filter(Boolean).join(' · '),
            start: a, end: b, cls, heaviest };
 }
 
 /** A useful dry stretch (spec section 10): the first engine-dry period of at least DRY_STRETCH_MIN_H after rain
- *  (measurable or possible) has begun, ending before the horizon. Never a stretch that contains missing data. */
+ *  (measurable or possible) has begun, ending before the end of the coverage, and lying within today and tomorrow
+ *  (clock times are not claimed further ahead, Nov 30). Never a stretch that contains missing data. */
 export function dryStretch(s: Scenario, n: NextRain): string | null {
   const firstWet = n.periods.findIndex(p => p.cls !== 'dry' && p.cls !== 'unknown');
   if (firstWet < 0) return null;
   const p = n.periods.slice(firstWet + 1).find(q => q.cls === 'dry' && q.end - q.start >= DRY_STRETCH_MIN_H && q.end < n.to - 1e-9);
-  return p ? `Dry stretch ${partPhrase(s, p.start, p.end, n.from)} · ${rangeText(s, p.start, p.end, n.from)}` : null;
+  // named only when it starts and ends by the end of tomorrow: a clock range further out claims timing the lead
+  // time doesn't support, and one part of day can't name a multi-day stretch (Nov 30)
+  if (!p || calDay(s, Math.ceil(p.end) - 1) - calDay(s, Math.floor(n.from)) >= 2) return null;
+  return `Dry stretch ${partPhrase(s, p.start, p.end, n.from)} · ${rangeText(s, p.start, p.end, n.from)}`;
 }
 
-/** The dry-day statement (spec section 12), with its supported duration. Missing data ends it ("Dry until …") and is
- *  never called dry. */
-export function dryStatement(s: Scenario, n: NextRain): string {
-  const firstOther = n.periods.find(p => p.cls !== 'dry');
-  if (!firstOther) return `Dry for the next ${HORIZON_H} hours`;
-  const h = firstOther.start, sameDay = calDay(s, Math.floor(h)) === calDay(s, Math.floor(n.from));
-  return `Dry until ${clockAtFrac(s, h)}${sameDay ? '' : ` ${dayName(s, Math.floor(h))}`}`;
+/** No rain event in the coverage (Nov 30): how far the forecast is dry, and where it stops. Never an unlimited dry
+ *  period: the statement names the last hour known to be dry ("Dry through Fri 11 PM"), and the note says why it stops
+ *  (the forecast ends, or hours are missing). */
+export function dryStatement(s: Scenario, n: NextRain): { text: string; note: string } {
+  const gap = n.periods.find(p => p.cls !== 'dry');                  // only missing data can be left here
+  const k = gap ? gap.start : n.to;
+  if (k <= n.from + 1e-9) return { text: 'Rain forecast unavailable', note: 'No forecast data for the coming hours.' };
+  // a card whose hourly states stop before its daily rows (cards from before Nov 30): only the hourly forecast ends
+  return { text: `Dry through ${timeAt(s, Math.ceil(k) - 1)}`,
+           note: gap ? 'Forecast data is missing after that.' : k < stripEnd(s) && s.rainHours?.some(r => r.endHour > k)
+             ? 'The hourly rain forecast ends there.' : 'No forecast after that yet.' };
 }
 
 /* ---------- Axis (spec section 6) ---------- */

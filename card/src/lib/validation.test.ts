@@ -47,16 +47,17 @@ describe('P0-1: hourly day heading', () => {
   });
 });
 
-describe('P1-5: Going outside disclosure', () => {
-  it('the whole row is a native <summary> that discloses the existing Going out chart; chevron is decorative', async () => {
+describe('P1-5: Going outside (superseded Nov 30: a recommendation, no chart)', () => {
+  it('the row is plain text: no disclosure, no chevron, no chart', async () => {
     const { createElement } = await import('react');
     const { renderToString } = await import('react-dom/server');
     const { WeatherCard } = await import('../components/WeatherCard');
     const h = renderToString(createElement(WeatherCard, { scenario: stormWed() }));
     const sec = h.slice(h.indexOf('id="outside-h"'), h.indexOf('</section>', h.indexOf('id="outside-h"')));
-    expect(sec).toMatch(/<details class="todo-row"><summary>/);
-    expect(sec).toMatch(/class="lucide[^"]*todo-chev"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*class="lucide[^"]*todo-chev"/);
-    expect(sec).toContain('class="todo-body"');
+    expect(sec).not.toContain('<details');
+    expect(sec).not.toContain('todo-chev');
+    expect(sec).not.toContain('todo-body');
+    expect(h).not.toContain('timeline-section');
   });
 });
 
