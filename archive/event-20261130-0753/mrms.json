@@ -1,0 +1,410 @@
+[
+ {
+  "time": "2026-11-30T15:30:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-153000.grib2.gz",
+  "http": 200,
+  "point": 1.3,
+  "max_2km": 2.0,
+  "max_5km": 4.7
+ },
+ {
+  "time": "2026-11-30T15:30:00+00:00",
+  "product": "RadarOnly_QPE_01H",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/RadarOnly_QPE_01H/RadarOnly_QPE_01H_00.00_20261130-153000.grib2.gz",
+  "http": 200,
+  "point": 0.30000000000000004,
+  "max_2km": 0.30000000000000004,
+  "max_5km": 0.5
+ },
+ {
+  "time": "2026-11-30T15:30:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-153000.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:32:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-153200.grib2.gz",
+  "http": 200,
+  "point": 1.3,
+  "max_2km": 2.0,
+  "max_5km": 4.7
+ },
+ {
+  "time": "2026-11-30T15:32:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-153200.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:34:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-153400.grib2.gz",
+  "http": 200,
+  "point": 1.3,
+  "max_2km": 2.0,
+  "max_5km": 4.7
+ },
+ {
+  "time": "2026-11-30T15:34:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-153400.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:36:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-153600.grib2.gz",
+  "http": 200,
+  "point": 1.1,
+  "max_2km": 2.5,
+  "max_5km": 4.6000000000000005
+ },
+ {
+  "time": "2026-11-30T15:36:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-153600.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:38:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-153800.grib2.gz",
+  "http": 200,
+  "point": 1.1,
+  "max_2km": 2.5,
+  "max_5km": 4.6000000000000005
+ },
+ {
+  "time": "2026-11-30T15:38:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-153800.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:40:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-154000.grib2.gz",
+  "http": 200,
+  "point": 0.6000000000000001,
+  "max_2km": 1.8,
+  "max_5km": 3.8000000000000003
+ },
+ {
+  "time": "2026-11-30T15:40:00+00:00",
+  "product": "RadarOnly_QPE_01H",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/RadarOnly_QPE_01H/RadarOnly_QPE_01H_00.00_20261130-154000.grib2.gz",
+  "http": 200,
+  "point": 0.4,
+  "max_2km": 0.5,
+  "max_5km": 0.9
+ },
+ {
+  "time": "2026-11-30T15:40:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-154000.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:42:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-154200.grib2.gz",
+  "http": 200,
+  "point": 0.6000000000000001,
+  "max_2km": 1.8,
+  "max_5km": 3.9000000000000004
+ },
+ {
+  "time": "2026-11-30T15:42:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-154200.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:44:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-154400.grib2.gz",
+  "http": 200,
+  "point": 1.4000000000000001,
+  "max_2km": 2.3000000000000003,
+  "max_5km": 2.5
+ },
+ {
+  "time": "2026-11-30T15:44:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-154400.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:46:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-154600.grib2.gz",
+  "http": 200,
+  "point": 1.4000000000000001,
+  "max_2km": 2.3000000000000003,
+  "max_5km": 2.5
+ },
+ {
+  "time": "2026-11-30T15:46:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-154600.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:48:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-154800.grib2.gz",
+  "http": 200,
+  "point": 1.0,
+  "max_2km": 3.0,
+  "max_5km": 3.5
+ },
+ {
+  "time": "2026-11-30T15:48:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-154800.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:50:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-155000.grib2.gz",
+  "http": 200,
+  "point": 0.8,
+  "max_2km": 2.2,
+  "max_5km": 2.4000000000000004
+ },
+ {
+  "time": "2026-11-30T15:50:00+00:00",
+  "product": "RadarOnly_QPE_01H",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/RadarOnly_QPE_01H/RadarOnly_QPE_01H_00.00_20261130-155000.grib2.gz",
+  "http": 200,
+  "point": 0.5,
+  "max_2km": 0.8,
+  "max_5km": 1.2000000000000002
+ },
+ {
+  "time": "2026-11-30T15:50:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-155000.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:52:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-155200.grib2.gz",
+  "http": 200,
+  "point": 1.1,
+  "max_2km": 2.2,
+  "max_5km": 2.4000000000000004
+ },
+ {
+  "time": "2026-11-30T15:52:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-155200.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:54:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-155400.grib2.gz",
+  "http": 200,
+  "point": 0.7000000000000001,
+  "max_2km": 1.9000000000000001,
+  "max_5km": 2.7
+ },
+ {
+  "time": "2026-11-30T15:54:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-155400.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:56:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-155600.grib2.gz",
+  "http": 200,
+  "point": 0.7000000000000001,
+  "max_2km": 1.9000000000000001,
+  "max_5km": 2.7
+ },
+ {
+  "time": "2026-11-30T15:56:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-155600.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T15:58:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-155800.grib2.gz",
+  "http": 200,
+  "point": 0.5,
+  "max_2km": 1.5,
+  "max_5km": 2.7
+ },
+ {
+  "time": "2026-11-30T15:58:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-155800.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:00:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-160000.grib2.gz",
+  "http": 200,
+  "point": 0.5,
+  "max_2km": 1.5,
+  "max_5km": 2.7
+ },
+ {
+  "time": "2026-11-30T16:00:00+00:00",
+  "product": "RadarOnly_QPE_01H",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/RadarOnly_QPE_01H/RadarOnly_QPE_01H_00.00_20261130-160000.grib2.gz",
+  "http": 200,
+  "point": 0.6000000000000001,
+  "max_2km": 1.0,
+  "max_5km": 1.4000000000000001
+ },
+ {
+  "time": "2026-11-30T16:00:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-160000.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:02:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-160200.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:02:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-160200.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:04:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-160400.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:04:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-160400.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:06:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-160600.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:06:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-160600.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:08:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-160800.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:08:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-160800.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:10:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-161000.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:10:00+00:00",
+  "product": "RadarOnly_QPE_01H",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/RadarOnly_QPE_01H/RadarOnly_QPE_01H_00.00_20261130-161000.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:10:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-161000.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:12:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-161200.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:12:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-161200.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:14:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-161400.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:14:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-161400.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:16:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-161600.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:16:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-161600.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:18:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-161800.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:18:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-161800.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:20:00+00:00",
+  "product": "PrecipRate",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/PrecipRate/PrecipRate_00.00_20261130-162000.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:20:00+00:00",
+  "product": "RadarOnly_QPE_01H",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/RadarOnly_QPE_01H/RadarOnly_QPE_01H_00.00_20261130-162000.grib2.gz",
+  "http": 404
+ },
+ {
+  "time": "2026-11-30T16:20:00+00:00",
+  "product": "ReflectivityAtLowestAltitude",
+  "url": "https://mtarchive.geol.iastate.edu/2026/11/30/mrms/ncep/ReflectivityAtLowestAltitude/ReflectivityAtLowestAltitude_00.50_20261130-162000.grib2.gz",
+  "http": 404
+ }
+]
