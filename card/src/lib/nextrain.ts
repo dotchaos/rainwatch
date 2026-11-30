@@ -202,7 +202,9 @@ export interface Headline {
  * measurable-rain periods (light, moderate, heavy); without one, the first possible-rain period.
  *   one class throughout   that class and the whole window       "Light rain this afternoon · 1–7 PM · About 0.2″"
  *   several classes        "Rain" and the whole window            "Rain this morning · 2 AM–4 PM"
- *   already falling        "… continuing" and its end             "Rain continuing · Until 4 AM"
+ *   spanning now, observed "… continuing" and its end             "Rain continuing · Until 4 AM"
+ *   spanning now, forecast only (no current observation of rain): the end in the headline, no second time line
+ *                                                                  "Possible rain until 10 PM", "Light rain until 7 PM"
  *     with heavy rain      plus the first heavy window, apart     "Heaviest rain: 7–11 AM"
  * The event is never described by its maximum intensity. The amount, when supported, covers the whole window.
  */
@@ -216,8 +218,11 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   const uniform = run.every(p => p.cls === run[0].cls), cls = uniform ? run[0].cls : 'mixed' as const;
   const now = a <= n.from + 1e-9;
   const amount = run.length === 1 ? run[0].amountIn : periodAmount(nativeIntervals(s), a, b);
-  // rain already falling (review, Nov 29): "Light rain continuing · Until 7 PM", never "now · Now–7 PM"
-  const range = now ? `Until ${clockAtFrac(s, b)}${calDay(s, Math.floor(b)) !== calDay(s, Math.floor(n.from)) && b - n.from >= 12 ? ` ${dayName(s, Math.floor(b))}` : ''}` : rangeText(s, a, b, n.from);
+  // spanning now (review, Nov 29): "continuing" only when current observations show rain at the point (observedNow,
+  // the fresh radar frame); a forecast classification alone reads "Possible rain until 10 PM", with no second line
+  const observed = now && s.observedNow?.rainingNow === true;
+  const end = `${clockAtFrac(s, b)}${calDay(s, Math.floor(b)) !== calDay(s, Math.floor(n.from)) && b - n.from >= 12 ? ` ${dayName(s, Math.floor(b))}` : ''}`;
+  const range = !now ? rangeText(s, a, b, n.from) : observed ? `Until ${end}` : '';
   let heaviest: string | null = null;
   if (!uniform) {
     const k = run.findIndex(p => p.cls === 'heavy');
@@ -228,7 +233,8 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
     }
   }
   const name = uniform ? CLASS_NAME[cls as PeriodClass] : 'Rain';
-  return { text: `${name} ${now ? 'continuing' : partPhrase(s, a, b, n.from)}`, summary: amount === null ? range : `${range} · ${amountText(amount)}`,
+  const text = `${name} ${!now ? partPhrase(s, a, b, n.from) : observed ? 'continuing' : `until ${end}`}`;
+  return { text, summary: [range, amount === null ? '' : amountText(amount)].filter(Boolean).join(' · '),
            start: a, end: b, cls, heaviest };
 }
 

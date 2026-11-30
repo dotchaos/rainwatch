@@ -97,7 +97,7 @@ export function NextRain({ s, nowMs, burst, selected }: { s: Scenario; nowMs?: n
   return <section className="nr" aria-labelledby="nr-h">
     <h2 className="section-title" id="nr-h">Next rain</h2>
     {n.dryDay ? <p className="nr-headline">{dryStatement(s, n)}</p> : <>
-      {hl ? <><p className="nr-headline">{hl.text}</p><p className="nr-summary">{nowrapRange(hl.summary)}</p>
+      {hl ? <><p className="nr-headline">{hl.text}</p>{hl.summary && <p className="nr-summary">{nowrapRange(hl.summary)}</p>}
         {hl.heaviest && <p className="nr-heaviest">{hl.heaviest}</p>}</>
         : <p className="nr-headline">{dryStatement(s, n)}</p>}
       <div className="nr-chart">
