@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 
 REPO = "dotchaos/rainwatch"
-RUNS = sys.argv[1:] or ["46440335676", "46443159183", "46445990136", "46448953825", "46451883537", "46454783489"]   # Nov 30 6:33–7:50 AM cards (7:53 AM shower verification event)
+RUNS = sys.argv[1:] or ["46508236480", "46457680154", "46454783489"]   # Nov 30 12:38 PM (hero vs Next rain), 8:04 AM, 7:49 AM cards (PR hero-next-rain validation)
 H = {"Authorization": f"Bearer {os.environ['GH_TOKEN']}", "Accept": "application/vnd.github+json"}
 
 Path("snapshots").mkdir(exist_ok=True)
