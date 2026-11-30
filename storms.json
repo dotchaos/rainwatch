@@ -401,10 +401,10 @@
   },
   {
    "start": "2026-11-29T16:00:00+00:00",
-   "end": "2026-11-29T22:00:00+00:00",
-   "total": 0.11,
-   "peak_t": "2026-11-29T22:00:00+00:00",
-   "peak": 0.09,
+   "end": "2026-11-29T23:00:00+00:00",
+   "total": 0.23,
+   "peak_t": "2026-11-29T23:00:00+00:00",
+   "peak": 0.12,
    "heavy": false,
    "missing_hours": 0,
    "done": false,
@@ -416,7 +416,7 @@
      "valid_until": "2026-12-01T16:00:00+00:00",
      "onset_err_h": 5.0,
      "onset_called": true,
-     "peak_err_h": -1.0,
+     "peak_err_h": -2.0,
      "peak_pred": 0.05,
      "total_pred": 0.254,
      "p_heavy": 0.0,
@@ -429,7 +429,7 @@
      "inside": {
       "onset": true,
       "peak_t": true,
-      "peak": true,
+      "peak": false,
       "total": true
      }
     },
@@ -440,7 +440,7 @@
      "valid_until": "2026-12-02T04:00:00+00:00",
      "onset_err_h": 5.0,
      "onset_called": true,
-     "peak_err_h": 2.0,
+     "peak_err_h": 1.0,
      "peak_pred": 0.05,
      "total_pred": 0.248,
      "p_heavy": 0.008,
@@ -453,7 +453,7 @@
      "inside": {
       "onset": false,
       "peak_t": true,
-      "peak": true,
+      "peak": false,
       "total": true
      }
     },
@@ -464,7 +464,7 @@
      "valid_until": "2026-12-02T10:00:00+00:00",
      "onset_err_h": 5.0,
      "onset_called": true,
-     "peak_err_h": 2.0,
+     "peak_err_h": 1.0,
      "peak_pred": 0.056,
      "total_pred": 0.257,
      "p_heavy": 0.016,
@@ -488,7 +488,7 @@
      "valid_until": "2026-12-02T13:00:00+00:00",
      "onset_err_h": 5.0,
      "onset_called": true,
-     "peak_err_h": 2.0,
+     "peak_err_h": 1.0,
      "peak_pred": 0.059,
      "total_pred": 0.267,
      "p_heavy": 0.016,
@@ -500,9 +500,9 @@
      "p_heavy_hour_max": 0.02,
      "inside": {
       "onset": false,
-      "peak_t": false,
+      "peak_t": true,
       "peak": true,
-      "total": false
+      "total": true
      }
     },
     {
@@ -512,7 +512,7 @@
      "valid_until": "2026-12-02T15:00:00+00:00",
      "onset_err_h": 5.0,
      "onset_called": true,
-     "peak_err_h": 2.0,
+     "peak_err_h": 1.0,
      "peak_pred": 0.059,
      "total_pred": 0.267,
      "p_heavy": 0.016,
@@ -524,9 +524,9 @@
      "p_heavy_hour_max": 0.02,
      "inside": {
       "onset": false,
-      "peak_t": false,
+      "peak_t": true,
       "peak": true,
-      "total": false
+      "total": true
      }
     }
    ],
@@ -544,15 +544,15 @@
    17
   ],
   "peak_t": [
-   11,
+   13,
    18
   ],
   "peak": [
-   5,
+   3,
    18
   ],
   "total": [
-   10,
+   12,
    18
   ]
  },
