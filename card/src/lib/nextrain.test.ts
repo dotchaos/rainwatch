@@ -55,8 +55,8 @@ describe('A. Nov 29 11:44 AM', () => {
   it('dry stretch: overnight, 10 PM–4 AM', () => {
     expect(dryStretch(s, n)).toBe('Dry stretch overnight · 10 PM–4 AM');
   });
-  it('Going outside: the next six hours (Nov 30): Umbrella or jacket from 1 PM, lasting past the window', () => {
-    expect(goingOutside(s)).toEqual({ level: 1, label: 'Umbrella or jacket', detail: 'From 1 PM today' });
+  it('Going outside: the next six hours (Nov 30): Rain jacket from 1 PM, lasting past the window', () => {
+    expect(goingOutside(s)).toEqual({ level: 1, label: 'Rain jacket', detail: 'From 1 PM today' });
   });
   it('renders the readout only: no bar, no key, no segments; the event\'s own amounts in evidence', () => {
     const h = section(html(s, { nowMs: A_NOW }));
@@ -189,7 +189,7 @@ describe('F. aging and refresh', () => {
   });
   it('2:20 PM: Going outside and Next rain read the same time; no partial amount is manufactured', () => {
     const { s, nowMs } = F(156), n = nextRain(s, nowMs)!;
-    expect(goingOutside(s)).toMatchObject({ label: 'Umbrella or jacket', detail: 'Now until 7 PM' });
+    expect(goingOutside(s)).toMatchObject({ label: 'Rain jacket', detail: 'Now until 7 PM' });
     expect(headline(s, n)).toMatchObject({ text: 'Light rain until 7 PM', summary: '' });     // no observation of rain now
     expect(n.periods[0].amountIn).toBeNull();
     expect(isStale(s, nowMs)).toBe(false);

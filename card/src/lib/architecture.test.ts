@@ -217,12 +217,12 @@ describe('Going outside: the next six hours', () => {
   };
   it('gear needed now and ending in the window: "Now until …"', () => {
     const g = goingOutside(rungs(base(), 0, 3, 1));
-    expect(g).toMatchObject({ level: 1, label: 'Umbrella or jacket' });
+    expect(g).toMatchObject({ level: 1, label: 'Rain jacket' });
     expect(g.detail).toMatch(/^Now until /);
   });
   it('gear needed later in the window: when it starts', () => {
     const g = goingOutside(rungs(base(), 4, 12, 2));
-    expect(g).toMatchObject({ level: 2, label: 'Rain gear' });
+    expect(g).toMatchObject({ level: 2, label: 'Rain boots' });
     expect(g.detail).toMatch(/^From .* today$/);
   });
   it('gear only beyond six hours: usual clothes, no timing', () => {
@@ -312,10 +312,16 @@ describe('incomplete data: Next rain never claims dry past the data', () => {
   });
 });
 
-describe('dry stretch stays within today and tomorrow', () => {
-  it('Nov 30 12:38 PM: the long dry spell after tonight\'s possible rain is not named as "tomorrow morning"', () => {
+describe('dry stretch: any supported length, lead-time wording (Nov 30)', () => {
+  it('Nov 30 12:38 PM: the dry spell after tonight\'s possible rain, clock time only where near', () => {
     const s = card('live_20261130T2038Z');
-    expect(dryStretch(s, nextRain(s)!)).toBeNull();
+    expect(dryStretch(s, nextRain(s)!)).toBe('Dry from 1 AM tomorrow until Thursday morning');
+  });
+  it('never across possible rain or missing data, never into a gap or the end of the coverage', () => {
+    const s = setStates(B(), h => h < 2 ? 'measurable' : h < 30 ? 'dry' : h < 32 ? 'unknown' : 'dry'); s.rainHours = [];
+    expect(dryStretch(s, nextRain(s)!)).toBeNull();                       // ends in a gap; then runs to the end
+    const p = setStates(B(), h => h < 2 ? 'measurable' : h === 10 ? 'possible' : h < 40 ? 'dry' : h < 42 ? 'measurable' : 'dry'); p.rainHours = [];
+    expect(dryStretch(p, nextRain(p)!)).toMatch(/^Dry stretch .* · /);   // 2 AM–… ends at the possible hour
   });
 });
 
@@ -328,5 +334,35 @@ describe('far events are named from their start (Nov 30)', () => {
     const s = byId('october'), n = nextRain(s)!;
     expect(headline(s, n)).toBeNull();
     expect(dryStatement(s, n).note).toBe('The hourly rain forecast ends there.');
+  });
+});
+
+describe('normal forecast coverage versus incomplete coverage (Nov 30)', () => {
+  it('reaching the normal horizon: "Dry through Friday", no coverage warning', () => {
+    const s = setStates(card('live_20261130T2038Z'), () => 'dry'); s.rainHours = [];
+    const n = nextRain(s)!;
+    expect(headline(s, n)).toBeNull();
+    expect(dryStatement(s, n)).toEqual({ text: 'Dry through Friday', note: null });
+    expect(html(s)).not.toMatch(/No forecast after that yet|forecast ends/);
+  });
+  it('a shortened forecast or a gap keeps its warning', () => {
+    const s = setStates(card('live_20261130T2038Z'), h => h < 50 ? 'dry' : 'unknown'); s.rainHours = [];
+    expect(dryStatement(s, nextRain(s)!).note).toBe('Forecast data is missing after that.');
+  });
+});
+
+describe('Going outside uses the protection ladder\'s own names', () => {
+  it('Rain jacket and Rain boots, never a generic "Rain gear"', () => {
+    for (const s of [...scenarios, card('live_20261130T2038Z'), card('live_20261130T1549Z')]) {
+      const g = goingOutside(s);
+      expect(['Usual clothes', 'Rain jacket', 'Rain boots', 'Limit time outside in the heat'], s.id).toContain(g.label);
+    }
+  });
+});
+
+describe('long Next rain lines can wrap at 320 px', () => {
+  it('a dry-stretch sentence without " · " is not one unbreakable span', () => {
+    const h = html(card('live_20261130T2038Z'));
+    expect(h).toContain('<p class="nr-drystretch">Dry from 1 AM tomorrow until Thursday morning</p>');
   });
 });

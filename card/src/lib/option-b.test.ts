@@ -42,7 +42,7 @@ describe('PR #12 final refinement', () => {
   });
   it('Going outside: the next six hours, its window clipped there (Nov 30; the gear thresholds are unchanged)', () => {
     // Wed 12 AM card: Rain gear from 5 AM, lasting past the six-hour window, so no end time is claimed
-    expect(html(stormWedNight())).toContain('<strong>Rain gear</strong><span>From 5 AM today</span>');
+    expect(html(stormWedNight())).toContain('<strong>Rain boots</strong><span>From 5 AM today</span>');
     // Tue 11 AM card: the storm starts Wednesday, beyond the six hours
     expect(html(stormWed())).toContain('<strong>Usual clothes</strong></span>');
   });

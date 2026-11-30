@@ -296,4 +296,11 @@ Forecast calculations, thresholds and the default selection are unchanged.
   validation safeguard. No significance threshold.
 - **Unchanged:** forecast calculations, gear thresholds, observation policy, palette and styling, daily descriptions
   (with the accepted possible-rain correction), amounts and strips.
+- (review, same day)
+  - **Going outside names the protection ladder's rungs:** Usual clothes, Rain jacket, Rain boots. This replaces the
+    v0.20 card vocabulary "Umbrella or jacket" and "Rain gear" in Going outside; the lab chart keeps it.
+  - **Dry stretches:** any supported length, ending where rain is possible or forecast again, with lead-time wording.
+    The end-of-tomorrow limit is removed.
+  - **Coverage:** a forecast that reaches its normal horizon reads "Dry through <day>" with no warning; coverage
+    warnings only for gaps and shortened forecasts.
 

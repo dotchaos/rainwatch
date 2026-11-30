@@ -27,7 +27,7 @@ module says so; nothing is extrapolated.
 | Module | Question | Horizon | Now |
 |---|---|---|---|
 | Current conditions | What is happening outside? | now | unchanged; observation research is separate |
-| Going outside | What should I wear or bring? | next 6 hours | gear rungs (unchanged thresholds), clipped to the window |
+| Going outside | What should I wear or bring? | next 6 hours | Rain jacket / Rain boots (unchanged thresholds), clipped to the window |
 | Hourly forecast | How will weather evolve hour by hour? | next 72 hours | 72 hours; icons from the hourly class |
 | Next rain ("next weather event") | When is the next weather event? | 7 days | the whole available coverage (5 days until the coverage extension) |
 | Looking ahead (daily forecast) | What does a particular day look like? | 7 days | 5 days until the coverage extension |
@@ -44,7 +44,9 @@ Conditional modules: official alerts (NWS products, as before), significant weat
 
 ## Going outside (Nov 30)
 - One clothing call for the next six hours (`OUTSIDE_H`): the highest gear rung in that window, by the existing
-  thresholds. A recommendation, not a visualization: the expandable 72-hour chart is gone.
+  thresholds, named by the protection ladder itself: Usual clothes, Rain jacket, Rain boots (never a generic "Rain
+  gear"; a Sandbags hour reads Rain boots here, Sandbags being property protection). A recommendation, not a
+  visualization: the expandable 72-hour chart is gone. The lab chart keeps the v0.20 "Going out" labels.
 - Timing, clipped to the window:
   - needed now: "Now until 3 PM", or "From now" when it lasts past the window;
   - needed later in the window: "From 3 PM today", or "3–5 PM today" when it also ends inside it;
@@ -198,10 +200,14 @@ Implementation: select the event and its consequence first (Upcoming event, belo
     time ("Light rain from Thursday morning · About 0.3″", "Possible rain from Wednesday night · Rain from early
     Thursday");
   - today and tomorrow keep clock ranges;
-  - a dry stretch is named only when it starts and ends by the end of tomorrow.
-- No event: how far the forecast is dry and why it stops. "Dry through Fri 11 PM" with "No forecast after that yet."
-  (the coverage ends) or "Forecast data is missing after that." (a gap). On older cards whose hourly states stop before
-  their daily rows: "The hourly rain forecast ends there." Never an unlimited dry period.
+  - a dry stretch of any length is named when rain is possible or forecast again after it ("Dry stretch overnight ·
+    10 PM–4 AM"; further out, clock times only where near: "Dry from 1 AM tomorrow until Thursday morning"). It never
+    crosses possible rain or missing data, and is not named when it runs into a data gap or to the end of the
+    coverage.
+- No event, forecast at its normal horizon (the end of the daily rows): "Dry through Friday", with no coverage
+  warning. Coverage warnings are only for an actual gap ("Dry through Wed 10 AM · Forecast data is missing after
+  that.") or a shortened forecast ("No forecast after that yet."). On older cards whose hourly states stop before their
+  daily rows: "The hourly rain forecast ends there." Never an unlimited dry period.
 - Evidence lists the event's own forecast intervals at their native resolution; the per-period list is gone (it
   fragmented storms).
 

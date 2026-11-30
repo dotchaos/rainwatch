@@ -258,29 +258,46 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
            start: a, end: b, cls, heaviest };
 }
 
-/** A useful dry stretch (spec section 10): the first engine-dry period of at least DRY_STRETCH_MIN_H after rain
- *  (measurable or possible) has begun, ending before the end of the coverage, and lying within today and tomorrow
- *  (clock times are not claimed further ahead, Nov 30). Never a stretch that contains missing data. */
+/** A useful dry stretch (spec section 10; Nov 30): the first run of engine-dry periods of at least DRY_STRETCH_MIN_H
+ *  after rain (measurable or possible) has begun, that ends where rain is again possible or forecast. It never crosses
+ *  possible rain or missing data, and is not named when it only runs to the end of the coverage or into a data gap.
+ *  Wording follows lead time (the upcoming-event rule):
+ *    today and tomorrow      "Dry stretch overnight · 10 PM–4 AM" (as before)
+ *    a far start or end      clock times only where near: "Dry from 1 AM tomorrow until Thursday morning" */
 export function dryStretch(s: Scenario, n: NextRain): string | null {
-  const firstWet = n.periods.findIndex(p => p.cls !== 'dry' && p.cls !== 'unknown');
+  const ps = n.periods, firstWet = ps.findIndex(p => p.cls !== 'dry' && p.cls !== 'unknown');
   if (firstWet < 0) return null;
-  const p = n.periods.slice(firstWet + 1).find(q => q.cls === 'dry' && q.end - q.start >= DRY_STRETCH_MIN_H && q.end < n.to - 1e-9);
-  // named only when it starts and ends by the end of tomorrow: a clock range further out claims timing the lead
-  // time doesn't support, and one part of day can't name a multi-day stretch (Nov 30)
-  if (!p || calDay(s, Math.ceil(p.end) - 1) - calDay(s, Math.floor(n.from)) >= 2) return null;
-  return `Dry stretch ${partPhrase(s, p.start, p.end, n.from)} · ${rangeText(s, p.start, p.end, n.from)}`;
+  for (let i = firstWet + 1; i < ps.length; i++) {
+    if (ps[i].cls !== 'dry') continue;
+    let j = i; while (j + 1 < ps.length && ps[j + 1].cls === 'dry') j++;          // adjacent dry periods are one stretch
+    const a = ps[i].start, b = ps[j].end, after = ps[j + 1];
+    if (b - a >= DRY_STRETCH_MIN_H && after && after.cls !== 'unknown') {
+      const far = (h: number) => calDay(s, Math.floor(h)) - calDay(s, Math.floor(n.from)) >= 2;
+      if (!far(a) && !far(b - 1e-9)) return `Dry stretch ${partPhrase(s, a, b, n.from)} · ${rangeText(s, a, b, n.from)}`;
+      const at = (h: number) => far(h) ? partPhrase(s, h, h + 1, n.from)
+        : `${clockAtFrac(s, h)}${calDay(s, Math.floor(h)) === calDay(s, Math.floor(n.from)) ? '' : ' tomorrow'}`;
+      return `Dry from ${at(a)} until ${at(b)}`;
+    }
+    i = j;
+  }
+  return null;
 }
 
-/** No rain event in the coverage (Nov 30): how far the forecast is dry, and where it stops. Never an unlimited dry
- *  period: the statement names the last hour known to be dry ("Dry through Fri 11 PM"), and the note says why it stops
- *  (the forecast ends, or hours are missing). */
-export function dryStatement(s: Scenario, n: NextRain): { text: string; note: string } {
+/** No rain event in the coverage (Nov 30): how far the forecast is dry. A forecast that reaches its normal horizon
+ *  (the end of the daily rows) is simply dry through its last day ("Dry through Friday"); only an actual gap or a
+ *  shortened forecast is called out, with the last hour known to be dry. */
+export function dryStatement(s: Scenario, n: NextRain): { text: string; note: string | null } {
   const gap = n.periods.find(p => p.cls !== 'dry');                  // only missing data can be left here
   const k = gap ? gap.start : n.to;
   if (k <= n.from + 1e-9) return { text: 'Rain forecast unavailable', note: 'No forecast data for the coming hours.' };
+  const last = Math.ceil(k) - 1;
+  if (!gap && k >= stripEnd(s)) {
+    const d = calDay(s, last) - calDay(s, Math.floor(n.from));
+    return { text: `Dry through ${d === 0 ? 'tonight' : d === 1 ? 'tomorrow' : fullDay[dayName(s, last)]}`, note: null };
+  }
   // a card whose hourly states stop before its daily rows (cards from before Nov 30): only the hourly forecast ends
-  return { text: `Dry through ${timeAt(s, Math.ceil(k) - 1)}`,
-           note: gap ? 'Forecast data is missing after that.' : k < stripEnd(s) && s.rainHours?.some(r => r.endHour > k)
+  return { text: `Dry through ${timeAt(s, last)}`,
+           note: gap ? 'Forecast data is missing after that.' : s.rainHours?.some(r => r.endHour > k)
              ? 'The hourly rain forecast ends there.' : 'No forecast after that yet.' };
 }
 

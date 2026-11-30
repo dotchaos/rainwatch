@@ -19,7 +19,9 @@ const intervalLine = (s: Scenario, x: NativeInterval, ref: number) =>
   `${rangeText(s, x.start, x.end, ref)}: ${x.in === 0 ? 'no rain' : `${Number(x.in.toFixed(3))}″`} · ${x.res === 1 ? '1-hour' : `${x.res}-hour`} ${SRC_WORD[x.src]} interval`;
 /** "Dry stretch overnight · 10 PM–4 AM": each part after a " · " is kept on one line. */
 // the separator stays outside the unbreakable span, so a long line can wrap before " · " instead of overflowing
-const nowrapRange = (x: string) => x.split(' · ').map((part, i) => <Fragment key={i}>{i ? ' · ' : ''}<span className="nr-nw">{part}</span></Fragment>);
+// a sentence without a separator ("Dry from 1 AM tomorrow until Thursday morning") wraps freely
+const nowrapRange = (x: string) => !x.includes(' · ') ? x
+  : x.split(' · ').map((part, i) => <Fragment key={i}>{i ? ' · ' : ''}<span className="nr-nw">{part}</span></Fragment>);
 
 export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
   /** Labs and older call sites: the bar (with its selection and fixture-only burst annotation) left this section on
@@ -41,7 +43,7 @@ export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
     {hl ? <><p className="nr-headline">{hl.text}</p>{hl.summary && <p className="nr-summary">{nowrapRange(hl.summary)}</p>}
         {hl.heaviest && <p className="nr-heaviest">{hl.heaviest}</p>}
         {dry && <p className="nr-drystretch">{nowrapRange(dry)}</p>}</>
-      : <><p className="nr-headline">{none!.text}</p><p className="nr-summary">{none!.note}</p></>}
+      : <><p className="nr-headline">{none!.text}</p>{none!.note && <p className="nr-summary">{none!.note}</p>}</>}
     {hl && <details className="nr-evidence"><summary>Forecast evidence</summary>
       {intervals.length > 0 && <><p>Forecast amounts, at the resolution each source reports. Each amount is for its own interval:</p>
         <ul className="nr-intervals">{intervals.map(v => <li key={`${v.src}-${v.start}`}>{intervalLine(s, v, n.from)}</li>)}</ul></>}

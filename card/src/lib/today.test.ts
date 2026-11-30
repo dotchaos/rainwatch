@@ -31,9 +31,9 @@ describe('Today First (PR B): one forecast state', () => {
       expect(f.label).toBe('Potential localized flooding');
     }
     // Going outside looks six hours ahead (Nov 30): Tue 11 AM card, storm from Wed 3 AM: not yet; Wed 12 AM card: Rain
-    // gear from 5 AM (the Sandbags hours count as Rain gear, as before)
+    // boots from 5 AM (the Sandbags hours read Rain boots: Sandbags is property protection)
     expect(goingOutside(stormWed())).toEqual({ level: 0, label: 'Usual clothes', detail: null });
-    expect(goingOutside(stormWedNight())).toEqual({ level: 2, label: 'Rain gear', detail: 'From 5 AM today' });
+    expect(goingOutside(stormWedNight())).toEqual({ level: 2, label: 'Rain boots', detail: 'From 5 AM today' });
   });
   it('bars keep their source resolution: a 3-hour total is one bar, never three hourly bars', () => {
     const s = stormWed(), t = todayTimeline(s)!;

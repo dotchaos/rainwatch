@@ -16,9 +16,11 @@ export const todayRange = (s: Scenario) => {
   return { from: a, to: Math.max(a, Math.min(a + TODAY_H, knownUntil(s) >= 72 ? a + TODAY_H : knownUntil(s))) };
 };
 
-/* ---------- Going outside: Usual clothes / Umbrella or jacket / Rain gear ---------- */
+/* ---------- Going outside: Usual clothes / Rain jacket / Rain boots ---------- */
 export interface GoingOutside { level: 0 | 1 | 2 | 'heat'; label: string; detail: string | null }
-const OUTSIDE = ['Usual clothes', 'Umbrella or jacket', 'Rain gear'] as const;
+// the established protection ladder's own names (DECISIONS: Rain jacket, Rain boots), never a generic "Rain gear"
+// (Nov 30); Sandbags is property protection (Street flood risk), so a Sandbags hour reads Rain boots here
+const OUTSIDE = ['Usual clothes', 'Rain jacket', 'Rain boots'] as const;
 /** The decision horizon for what to wear or bring (Nov 30): the next six hours, cut where the forecast ends. */
 export const OUTSIDE_H = 6;
 export const outsideRange = (s: Scenario) => {
