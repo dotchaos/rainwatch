@@ -60,6 +60,19 @@ Production layout, 320 and 390 px:
 - `sim-*.png`: normal, grayscale, protanopia, deuteranopia and tritanopia side by side;
 - `focus-*.png`: focus on a Heavy and a Possible segment.
 
-## Found, not changed (outside this change)
-1. **320 px overflow:** at 320 px, a long dry-stretch line such as "Dry stretch this afternoon · 1 PM–4 AM Mon" scrolls the page sideways by 10px. The time range is kept on one line together with its leading " · ", so the line has nowhere to break. This is a one-line fix (move the separator outside the unbreakable span). Real dry stretches are usually short; it shows up here in a synthetic test fixture.
-2. **Zero amounts:** a possible-rain period whose whole forecast intervals add to 0 is labelled "about 0.00 inches" in its accessible name and panel.
+## Compliance statement
+This palette does **not** meet a 3:1 contrast between every pair of adjacent segments, so this change does **not** claim full WCAG 2.2 conformance for the Next rain bar or the Looking ahead strips. The measured limits are:
+- **Adjacent ratios:** every adjacent ratio is below 3:1 (1.41 to 2.20, about the same under all four simulations).
+- **Missing-data hatch:** it averages about 1.08:1 against Dry and is told apart by its stripes, not by colour.
+
+What does not depend on telling colours apart (verified by tests, and by a keyboard check in a browser):
+- **Segments:** every segment is a button whose accessible name gives its time window and class in words (for example "1–7 PM, light rain, about 0.2 inches").
+- **Evidence:** the same windows and classes are listed as buttons in Forecast evidence.
+- **Key:** it names each class in text, with the full name as the accessible name.
+- **Panel:** it states the class and its intensity range in words.
+- **Keyboard:** Tab, Enter or Space, Escape and Close all work.
+- **Focus:** the two-tone ring gives at least 3:1 on every segment.
+
+## Corrections made before merging
+- **Dry-stretch overflow at 320 px:** fixed. The " · " separator now sits outside the unbreakable time-range span, so a long line wraps before it. Page overflow at 320 px is now 0 px for the possible-only, mixed and live cards.
+- **"About 0.00 inches":** a supported amount below 0.005″ is no longer shown in the headline, accessible names or panel. The period keeps its class, and the original interval amounts stay in Forecast evidence.
