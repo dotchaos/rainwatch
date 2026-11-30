@@ -116,10 +116,21 @@ Implementation: select the event and its consequence first (Upcoming event, belo
 - Five local days, one row each, on one shared axis (local midnight to midnight). Today's hours before now are empty, not dry.
 - The strip shows how hard rain falls: light under 0.10"/h, moderate 0.10–0.20"/h, heavy 0.20"/h or more (the config's heavy hour). Live shading (trial, hybrid B): over each wet stretch, the runs' own hourly amounts ranked and placed on the hours the runs agree on (probability-matched), scaled to add up to the median run total the card shows, and never heavier than the typical run's heaviest hour; a wet hour is never drawn lighter than light. It is **not** the gear rung, and the card never converts between them. A Rain boots hour can be light rain: heavy is plausible, not typical.
 - Which hours are wet is the engine's decision. Inside the graph's 72 hours, a strip hour is wet exactly when the graph shows rain gear (rain and flood cards; validated). Calm cards have no rain inside 72 hours. Heat graphs are not compared.
+- **Hourly classes (Nov 30).** When the card's `rainSignals` covers every Looking ahead hour (cards from Nov 30 on), each strip hour takes the same class as in Next rain (`hourClass`, one function for both):
+  - Possible: any probabilistic signal is not dry.
+  - Light: a measurable hour.
+  - Moderate and Heavy: the engine's intensity.
+  - Dry: every signal is dry.
+  - Missing data: hatched and Unknown.
+
+  Overlapping hours of Next rain and Looking ahead always match. Colours are the shared palette (Dry #E3E6E9, Possible #A9C7DA, Light #729FBE, Moderate #3D739F, Heavy #153D65). Older cards without five-day states keep the gear-based strips above.
 - Dry is one flat neutral. Cloud cover is left to the words.
-- Rain column: the day's amount (bold); "Dry" (quiet) only when every hour of the day is forecast and none has rain; "Incomplete" when any hour lacks data; a dry-strip day with a measurable total shows it, quietly.
+- Rain column: the day's amount (bold); "Dry" (quiet) only when every hour of the day is forecast and none has rain; "Incomplete" when any hour lacks data; a measurable total over a strip with no light-or-heavier hour shows it, quietly. The daily amount is the engine's (the median of the runs' own day totals) and is never changed by the strip.
+- **Rain timing uncertain (Nov 30).** When a fully covered day has a measurable total but no hour classified Possible or wetter, the strip is replaced by "Rain timing uncertain". The amount stays, the accessible text says the same, and the day is never called dry. Daily totals are never spread across hours and rain timing is never invented. Incomplete coverage keeps the missing-data treatment.
 - Overnight: rain in the last hour of a day and the first of the next gets edge arrows on both rows and "continues overnight" on the earlier one. Each day keeps its own total.
-- No forecast: hatched, legend entry "No forecast", and "Rain forecast only covers through …". Never dry, never continuing.
+- No forecast: hatched, key entry "No data", and "Rain forecast only covers through …". Never dry, never continuing.
+- **Key (Nov 30).** Next rain's compact key: Poss., Light, Mod., Heavy and No data, with only the classes on the shown strips, and Dry omitted. The full class names are the accessible names.
+- **Accessible text.** Each strip's accessible text names every class and window ("possible rain 10 AM–midnight"). It says "no rain" only beside "Dry", and never beside a displayed amount.
 
 ## Missing data
 **Missing forecast data is unknown, never dry.** An hour with no rain forecast (past the end of the model data, or a gap in it) is listed in `unknownHours` and:

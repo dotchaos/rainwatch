@@ -168,3 +168,37 @@ def test_incomplete_coverage_uses_the_partial_forecast_wording():
     assert states(sig)[40:] == ["unknown"] * 32
     last = hours[39].astimezone(TZ)
     assert headline(sig, hours) == f"Dry through {last:%a} {card.clock_word(last)}"
+
+
+# ---- Nov 30: the hourly states run through the Looking ahead horizon; graph-only uses stay at 72 hours
+def _dry_rows_n(n):
+    rows, hours = _dry_rows()
+    t0 = hours[0]
+    from datetime import timedelta
+    extra = [t0 + timedelta(hours=k) for k in range(72, n)]
+    rows = rows + [{**rows[-1], "t": t.isoformat(), "sig": {"ensemble": {"p": 0.0, "mid": 0.0}}, "primary": "ens"} for t in extra]
+    return rows, hours + extra
+
+
+def test_states_cover_the_looking_ahead_horizon_with_the_same_rule():
+    rows, hours = _dry_rows_n(118)
+    rows[100]["sig"]["ensemble"] = {"p": 0.3, "mid": 0.0}                 # day 5: possible by the existing DRY_P rule
+    rows[101]["sig"]["ensemble"] = {"p": 0.0, "mid": 0.01}                # possible by the median rule
+    rows[102] = {**rows[102], "primary": "ens", "p_any": 0.6, "sig": {"ensemble": {"p": 0.6, "mid": 0.02}}}   # measurable
+    rows[103]["missing"] = True                                           # no row: unknown, never dry
+    sig = _run(rows, hours)
+    st = states(sig)
+    assert len(st) == 118 and [h["hour"] for h in sig["hours"]] == list(range(118))
+    assert st[100:104] == ["possible", "possible", "measurable", "unknown"]
+    for k in (100, 101, 102, 103):
+        assert (st[k], sig["hours"][k]["reasons"]) == card.signal_state(rows[k], False, CFG)
+    # graph-only uses are unchanged: no dry-until claim and the three-day headline read the first 72 hours only
+    assert sig["dryUntilHour"] is None
+    assert card.none_headline(st[:72], hours[0], TZ) == "Dry for the next 3 days"
+
+
+def test_dry_until_is_never_found_beyond_the_graph():
+    rows, hours = _dry_rows_n(118)
+    rows[90]["sig"]["ensemble"] = {"p": 0.4, "mid": 0.0}
+    sig = _run(rows, hours)
+    assert states(sig)[90] == "possible" and sig["dryUntilHour"] is None

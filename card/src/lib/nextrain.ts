@@ -1,6 +1,7 @@
 import type { Scenario } from '../types';
-import { isUnknown } from './rules';
-import { clockOf, criticalWindows, floodStorm, fullDay, localHour, nowAt, sevAt } from './derive';
+import { CLASS_NAME, clockOf, criticalWindows, floodStorm, fullDay, hourClass, localHour, nowAt, sevAt, type PeriodClass } from './derive';
+// the hourly classification lives in derive.ts, shared with Looking ahead (Nov 30); re-exported for existing imports
+export { CLASS_NAME, hourClass, type PeriodClass };
 import { absHour } from './today';
 
 /**
@@ -14,10 +15,6 @@ import { absHour } from './today';
  *   amounts       rainBlocks, the engine's native intervals, summed only when they tile the period exactly
  */
 
-export type PeriodClass = 'dry' | 'possible' | 'light' | 'moderate' | 'heavy' | 'unknown';
-export const CLASS_NAME: Record<PeriodClass, string> = {
-  dry: 'Dry', possible: 'Possible rain', light: 'Light rain', moderate: 'Moderate rain', heavy: 'Heavy rain', unknown: 'Unknown',
-};
 export const WET: PeriodClass[] = ['light', 'moderate', 'heavy'];
 /** Hours the bar covers from now: the existing Next rain horizon (TODAY_H in today.ts). */
 export const HORIZON_H = 24;
@@ -41,22 +38,6 @@ export interface NextRain {
   periods: Period[];
   /** No measurable or possible rain over the horizon and no missing data: the card says so instead of drawing a bar. */
   dryDay: boolean;
-}
-
-const stateAt = (s: Scenario, h: number) => s.rainSignals?.hours.find(x => x.hour === h)?.state;
-const intensityAt = (s: Scenario, h: number) =>
-  (s.rainHours ?? []).filter(q => q.startHour <= h && h < q.endHour).reduce((m, q) => Math.max(m, q.intensity), 0);
-
-/** The display class of one whole hour (spec section 4). Missing data is never dry. */
-export function hourClass(s: Scenario, h: number): PeriodClass {
-  const st = stateAt(s, h);
-  if (!st || st === 'unknown' || isUnknown(s, h)) return 'unknown';
-  const i = intensityAt(s, h);
-  // an engine-identified moderate or heavy hour takes precedence over a lower class
-  if (i >= 3) return 'heavy';
-  if (i === 2) return 'moderate';
-  if (st === 'measurable') return 'light';      // measurable hours without a stronger intensity are light (as before)
-  return st === 'possible' ? 'possible' : 'dry';
 }
 
 /** Hours that always start a new period: the edges of the flood storm's heavy period and of top-rung windows. */

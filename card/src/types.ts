@@ -89,8 +89,11 @@ export interface Scenario {
    * runs' own totals over the interval; intervals are independent and NOT scaled to add up to a stretch's total.
    * `partial`: the forecast's block runs past now or the radar. Hours with no interval have no forecast amount.
    */
-  /** Engine near-term rain states (v0.27, additive). Each hour classified from radar and the ensemble on their own;
-   *  the card reads `state` and `dryUntilHour` only and never compares probabilities itself. */
+  /** Engine rain states (v0.27, additive). Each hour is classified from radar and the ensemble on their own; the card
+   *  reads `state` and `dryUntilHour` only and never compares probabilities itself.
+   *  Coverage (Nov 30): `hours` runs from hour 0 through the end of the fifth local day (the Looking ahead horizon), with
+   *  the same signal_state and thresholds for every hour, so `hours[h].hour === h`. Earlier cards stop at 72 hours.
+   *  Missing data stays `unknown`, never dry. `dryUntilHour` and the calm headline still look only at the first 72 hours. */
   rainSignals?: {
     measurableIn: number; dryP: number; wetP: number;
     radar: { rainingNow: boolean | null; dbz: number | null; frameTime: string | null; minDbz: number | null; horizonHours: number };

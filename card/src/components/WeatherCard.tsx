@@ -226,7 +226,14 @@ const pct = (L: number) => `${(L / 24) * 100}%`;
 
 /** One day's strip: local midnight to midnight on the shared axis (a continuous track; the axis above is the reference). Rain shows how hard it typically falls
  *  (light, moderate, heavy), not the gear rung; dry is one flat neutral; no forecast is hatched; today before now is empty. */
+const STRIP_KEY: Record<'possible' | 'light' | 'moderate' | 'heavy' | 'unknown', [string, string]> = {
+  possible: ['Poss.', 'Possible rain'], light: ['Light', 'Light rain'], moderate: ['Mod.', 'Moderate rain'], heavy: ['Heavy', 'Heavy rain'],
+  unknown: ['No data', 'No forecast data'],
+};
+
 function Strip({ r }: { r: FiveDayRow }) {
+  // a measurable day total with no classified hour: no strip at all, never a dry one (Nov 30)
+  if (r.timingUncertain) return <p className="strip-uncertain" aria-label={`${r.label}: rain timing uncertain`}>Rain timing uncertain</p>;
   return <div className="strip-wrap">
     <div className="strip" role="img" aria-label={`${r.label}: ${stripWords(r)}`}>
       {r.segs.map(g => <span key={g.from} className={`seg seg-${g.kind}${g.intensity ? ` i${g.intensity}` : ''}`}
@@ -240,7 +247,11 @@ function Strip({ r }: { r: FiveDayRow }) {
 
 /** Five compact day rows on one shared axis (lab, v0.13): rain amount leads, Dry stays quiet. */
 function FiveDays({ s, rows }: { s: Scenario; rows: FiveDayRow[] }) {
-  const gap = rows.some(r => r.segs.some(g => g.kind === 'unknown')), wet = rows.some(r => r.segs.some(g => g.kind === 'rain')), note = stripCoverageNote(s);
+  const shown = rows.filter((r, k) => !(k === 0 && r.label === 'Today')), note = stripCoverageNote(s);
+  // the compact key (as Next rain's): only the classes on the shown strips, Dry omitted; full names for screen readers
+  const has = (kind: string, i?: number) => shown.some(r => !r.timingUncertain && r.segs.some(g => g.kind === kind && (i === undefined || g.intensity === i)));
+  const key = ([['possible', has('possible')], ['light', has('rain', 1)], ['moderate', has('rain', 2)], ['heavy', has('rain', 3)], ['unknown', has('unknown')]] as const)
+    .filter(([, on]) => on).map(([c]) => c);
   return <div className="five-days">
     <ol className="five-rows">{rows.map((r, k) => k === 0 && r.label === 'Today' ? null : <li className={`five-row${k === 1 ? ' five-row-next' : ''}`} key={r.label} id={`five-day-${k}`} tabIndex={-1}>
       <div className="five-top"><strong>{r.label}</strong><span className={`total total-${r.total.kind}`}>{r.total.text}</span></div>
@@ -249,8 +260,9 @@ function FiveDays({ s, rows }: { s: Scenario; rows: FiveDayRow[] }) {
       <div className="five-sub"><span className="five-desc">{r.description}</span><span className="five-temps">{deg(r.highF)} / {deg(r.lowF)}</span></div>
       <Strip r={r} />
     </li>)}</ol>
-    {(wet || gap) && <div className="strip-legend" aria-hidden>{wet && <><span><i className="sw i1" />Light</span><span><i className="sw i2" />Moderate</span><span><i className="sw i3" />Heavy rain</span></>}
-      {gap && <span><i className="sw seg-unknown" />No forecast</span>}</div>}
+    {key.length > 0 && <ul className="nr-legend strip-key" aria-label="Key">{key.map(c =>
+      <li key={c}><i className={`nr-sw ${c === 'unknown' ? 'nr-unknown-sw' : `nr-${c}`}`} aria-hidden />
+        <span aria-hidden="true">{STRIP_KEY[c][0]}</span><span className="sr-only">{STRIP_KEY[c][1]}</span></li>)}</ul>}
     {note && <p className="edge-note">{note}</p>}
   </div>;
 }

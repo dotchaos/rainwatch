@@ -168,10 +168,11 @@ describe('unknown-data hatching', () => {
     expect(rs[4].segs).toEqual([{ from: 0, to: 24, kind: 'unknown' }]);
     expect(stripCoverageNote(s)).toBe('Rain forecast only covers through Wed 8 AM.');
     const h = fiveHtml(s);
-    expect(h).toContain('No forecast</span>');                         // legend entry only when there is a gap
+    // the compact key (Nov 30): "No data" only when there is a gap, with its full name for screen readers
+    expect(h).toContain('<span aria-hidden="true">No data</span><span class="sr-only">No forecast data</span>');
     expect(h).toContain('Rain forecast only covers through Wed 8 AM.');
-    expect(fiveHtml(byId('storm'))).not.toContain('No forecast');
-    expect(fiveHtml(byId('heat'))).not.toContain('strip-legend');   // no rain, no gap: no legend
+    expect(fiveHtml(byId('storm'))).not.toContain('No data</span>');
+    expect(fiveHtml(byId('heat'))).not.toContain('strip-key');      // no rain, no gap: no key
   });
 
   it('the graph hatches the same hours inside 72', () => {
