@@ -29,8 +29,11 @@ describe('Today First (PR B): one forecast state', () => {
       expect(f.action).not.toMatch(/^(Prepare|Check|Protect|Keep)/);
       expect(f.source).toMatch(/not an official warning/);
       expect(f.label).toBe('Potential localized flooding');
-      expect(goingOutside(s).label).toBe('Rain gear');
     }
+    // Going outside looks six hours ahead (Nov 30): Tue 11 AM card, storm from Wed 3 AM: not yet; Wed 12 AM card: Rain
+    // boots from 5 AM (the Sandbags hours read Rain boots: Sandbags is property protection)
+    expect(goingOutside(stormWed())).toEqual({ level: 0, label: 'Usual clothes', detail: null });
+    expect(goingOutside(stormWedNight())).toEqual({ level: 2, label: 'Rain boots', detail: 'From 5 AM today' });
   });
   it('bars keep their source resolution: a 3-hour total is one bar, never three hourly bars', () => {
     const s = stormWed(), t = todayTimeline(s)!;
@@ -89,7 +92,8 @@ describe('action timing in words (PR B review): same windows, plainer phrases', 
     expect(windowPhrase(s, 0, 2)).toBe('Now until 1 PM');
     expect(windowPhrase(s, 16, 23)).toBe('Wednesday 3–10 AM');
     expect(windowPhrase(s, 3, 22)).toBe('2 PM today until 9 AM Wednesday');
-    expect(goingOutside(s).detail).toBe('Wednesday 3–10 AM');
+    // Going outside's window is the next six hours (Nov 30): the Wednesday storm is outside it
+    expect(goingOutside(s).detail).toBeNull();
   });
 });
 

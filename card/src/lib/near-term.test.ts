@@ -52,8 +52,9 @@ describe('R3 Nov 18 meaningful storm', () => {
     expect((nov18.rainSignals.hours as { state: string }[]).slice(0, 3).map(h => h.state)).toEqual(['dry', 'possible', 'measurable']);
     expect(leadOf(before)).toBeNull();
     expect(leadOf(s)).toBeNull();
-    // everything outside Next rain is identical: the engine states feed only that section
-    const strip = (x: string) => x.replace(/<section class="nr"[\s\S]*?<\/section>/, '');
+    // everything outside Next rain and the hourly icons is identical: since Nov 30 the engine states also choose the
+    // hourly precipitation icons (the shared hourly class), so the hourly section is compared apart, below
+    const strip = (x: string) => x.replace(/<section class="nr"[\s\S]*?<\/section>/, '').replace(/<section class="next-hours"[\s\S]*?<\/section>/, '');
     expect(strip(html(s))).toBe(strip(html(before)));
   });
 });

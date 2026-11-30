@@ -24,9 +24,8 @@ describe('show/hide across the seven scenarios', () => {
     const n = nowNext(s)!;
     expect(n.headline).toBe('Rain at times until about 11 PM');       // light rain: 'at times' (v0.17)
     expect(n.detail).not.toContain('More rain');                       // not said twice
-    const h = html(s);
-    expect(h.indexOf('class="upcoming')).toBeGreaterThan(h.indexOf('class="headline"'));
-    expect(h.indexOf('class="upcoming')).toBeLessThan(h.indexOf('timeline-section'));   // inside Now & next
+    // the panel itself left the card on Nov 30: its relative criteria do not establish significance
+    expect(html(s)).not.toContain('class="upcoming');
   });
 
   it.each(['october', 'rain', 'rain-soon', 'storm', 'heat', 'incomplete'])('%s: hidden', id => {
@@ -168,15 +167,8 @@ describe('voice and urgency (awareness mode only, v0.14)', () => {
 });
 
 describe('headings and navigation (v0.15)', () => {
-  it('the graph is "Going out · Next 3 days" (v0.20); heat cards say "Next 3 days"; no "outlook" headings', () => {
-    for (const s of scenarios) {
-      const h = html(s);
-      if (!h.includes('timeline-section')) { expect(s.hazard).toBe('none'); continue; }
-      const head = h.slice(h.indexOf('timeline-section'), h.indexOf('</div>', h.indexOf('timeline-section')));
-      if (s.hazard === 'heat') { expect(head).toContain('<strong>Next 3 days</strong>'); expect(head).not.toContain('<span>'); }
-      else expect(head, s.id).toContain('<strong>Going out</strong><span>Next 3 days</span>');
-      expect(head).not.toMatch(/Action outlook|Heat outlook|gear forecast/);
-    }
+  it('the Going out chart is no longer on the card (Nov 30): Going outside is a recommendation', () => {
+    for (const s of scenarios) expect(html(s), s.id).not.toContain('timeline-section');
   });
 
   it('the daily forecast is "Looking ahead" (PR B)', () => {
@@ -188,15 +180,10 @@ describe('headings and navigation (v0.15)', () => {
     }
   });
 
-  it('the module links to its own day\'s row, generated from the selected event', () => {
-    const h = html(byId('upcoming')), u = upcomingEvent(byId('upcoming'))!;
-    expect(u.dayIndex).toBe(3);
-    expect(h).toMatch(/<a class="upcoming upcoming-link" href="#five-day-3" aria-label="Keep an eye on Wednesday\. .*Show Wednesday in the five-day forecast\."/);
+  it('the upcoming-event panel is never rendered (removed Nov 30); the five-day rows keep their anchors', () => {
+    const h = html(byId('upcoming'));
+    expect(h).not.toMatch(/class="upcoming/);
     expect(h).toMatch(/<li class="five-row" id="five-day-3" tabindex="-1"><div class="five-top"><strong>Wednesday<\/strong>/);
-    const s = byId('october');
-    s.rainHours = [{ startHour: 93, endHour: 97, intensity: 2 }];
-    s.days[4] = { ...s.days[4], rainIn: 0.3 };
-    expect(html(s)).toMatch(/href="#five-day-4" aria-label="Keep an eye on Monday\./);
   });
 
   it('without five-day rows there is nowhere to go: the module is not a link', () => {

@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { isUnknown, knownUntil } from './rules';
-import { hourLabel, tenths, actionWindow, asRainDay, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, sevAt, type EventHero } from './derive';
+import { hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, sevAt, type EventHero } from './derive';
 
 /**
  * Today First (PR B). The homepage is composed from one forecast state: every piece here reads the same derivations
@@ -16,24 +16,38 @@ export const todayRange = (s: Scenario) => {
   return { from: a, to: Math.max(a, Math.min(a + TODAY_H, knownUntil(s) >= 72 ? a + TODAY_H : knownUntil(s))) };
 };
 
-/* ---------- Going outside: Usual clothes / Umbrella or jacket / Rain gear ---------- */
+/* ---------- Going outside: Usual clothes / Rain jacket / Rain boots ---------- */
 export interface GoingOutside { level: 0 | 1 | 2 | 'heat'; label: string; detail: string | null }
-const OUTSIDE = ['Usual clothes', 'Umbrella or jacket', 'Rain gear'] as const;
+// the established protection ladder's own names (DECISIONS: Rain jacket, Rain boots), never a generic "Rain gear"
+// (Nov 30); Sandbags is property protection (Street flood risk), so a Sandbags hour reads Rain boots here
+const OUTSIDE = ['Usual clothes', 'Rain jacket', 'Rain boots'] as const;
+/** The decision horizon for what to wear or bring (Nov 30): the next six hours, cut where the forecast ends. */
+export const OUTSIDE_H = 6;
+export const outsideRange = (s: Scenario) => {
+  const a = nowAt(s);
+  return { from: a, to: Math.max(a, Math.min(a + OUTSIDE_H, knownUntil(s))) };
+};
 
+/** One clothing call for the next six hours: the highest gear rung in that window (existing thresholds), and when it
+ *  applies, clipped to the window. Needed now: "Now until 3 PM", or "From now" when it lasts past the window. Needed
+ *  later: "From 3 PM today", or "3–5 PM today" when it also ends inside the window. Heat is unchanged. */
 export function goingOutside(s: Scenario): GoingOutside {
   if (s.hazard === 'heat') {
     const n = nowNext(s);
     if (s.alert) return { level: 'heat', label: 'Limit time outside in the heat', detail: n?.action?.text ?? s.alert.actionTitle };
     return { level: 0, label: OUTSIDE[0], detail: null };
   }
-  const { from, to } = todayRange(s);
+  const { from, to } = outsideRange(s);
   let top = 0;
   for (let h = from; h < to; h++) top = Math.max(top, sevAt(s, h));
   const level = Math.min(top, 2) as 0 | 1 | 2;
-  // the window is the existing action window (the gear line's, on the ordinary-rain-day reading of a flood card);
-  // only its wording is new: one phrase per shape, no "2 PM–Fri 9 PM"
-  const aw = level > 0 ? actionWindow(s.hazard === 'flood' ? asRainDay(s) : s) : null;
-  const detail = aw ? windowPhrase(s, aw.startHour, aw.endHour) : null;
+  if (!level) return { level, label: OUTSIDE[0], detail: null };
+  let a = from; while (a < to && Math.min(sevAt(s, a), 2) < level) a++;
+  let b = a; while (b < to && Math.min(sevAt(s, b), 2) >= level) b++;
+  // past the window's end we say nothing about when it stops: the window, not the forecast, is the claim
+  const open = b >= to;
+  const detail = isNowAt(s, a) ? (open ? 'From now' : `Now until ${clockOf(s, b)}`)
+    : open ? `From ${atDay(s, a)}` : windowPhrase(s, a, b);
   return { level, label: OUTSIDE[level], detail };
 }
 
@@ -397,7 +411,7 @@ export function coastalFloodActive(s: Scenario): boolean {
 }
 
 /* ---------- Hourly forecast: continuous hourly scale (presentation refinement, Nov 19) ---------- */
-export const HOURLY_MAX_H = 48;
+export const HOURLY_MAX_H = 72;   // the hourly forecast's horizon: the next 72 hours (Nov 30; was 48)
 export interface HourCell { at: number; text: string; day: string | null; icon: string; temp: number | null; unknown: boolean }
 export interface RainBand { start: number; end: number; wholeStart: number; wholeEnd: number; res: number; src: Src;
   amount: string; kind: 'rain' | 'trace' | 'dry'; shortened: boolean }
@@ -420,7 +434,7 @@ export function hourlyGrid(s: Scenario): { from: number; hours: number; cells: H
   for (let at = from; at < hours; at++) {
     const h = byHour.get(at), unknown = isUnknown(s, at) || !h, l = hourLabel(s, at);
     cells.push({ at, text: l.text, day: l.day,
-                 icon: unknown ? 'unknown' : h!.icon, temp: unknown ? null : h!.temperatureF, unknown });
+                 icon: unknown ? 'unknown' : hourlyIcon(s, at, h!.icon), temp: unknown ? null : h!.temperatureF, unknown });
   }
   const bands: RainBand[] = blocks.filter(b => b.startHour < hours && !isUnknown(s, b.startHour)).map(b => {
     const ws = b.blockStartHour ?? b.startHour, we = b.blockEndHour ?? b.endHour;

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { MapPin, ShieldAlert, Footprints, Sun, ChevronRight, ChevronDown, Umbrella, Shirt, Droplets, TriangleAlert, Info } from 'lucide-react';
+import { MapPin, ShieldAlert, Footprints, Sun, ChevronDown, Umbrella, Shirt, Droplets, TriangleAlert, Info } from 'lucide-react';
 import type { Scenario } from '../types';
 import { isUnknown, showTimeline } from '../lib/rules';
-import { edgeNote, eventHero, fiveDays, hourLabel, nowNext, type EventHero, rainAmount, stripCoverageNote, stripWords, upcomingEvent, type FiveDayRow } from '../lib/derive';
+import { edgeNote, eventHero, fiveDays, heroNowNext, hourLabel, hourlyIcon, type EventHero, rainAmount, stripCoverageNote, stripWords, type FiveDayRow } from '../lib/derive';
 import { WeatherIcon } from './WeatherIcon';
 import { NextRain } from './NextRain';
 import { isStale, type Burst } from '../lib/nextrain';
-import { Timeline, type GraphStyle, type PotentialStyle } from './Timeline';
+import type { GraphStyle, PotentialStyle } from './Timeline';
 import { hourlyGrid, alertSummary, coastalFloodActive, firstVisibleTile, hourlyDayHeading, clockRange, dayClock, dayCoverage, dayInStormTotal, stormTotalWindow, nearDisagreement, officialAlerts, goingOutside, propertyFlood } from '../lib/today';
 
 /**
@@ -26,38 +26,11 @@ function Header({ s }: { s: Scenario }) {
   </header>;
 }
 
-/** Scroll to a five-day row and briefly highlight it; instant and without animation for reduced motion.
- *  Focus moves to the row so keyboard and screen-reader users land there too. */
-function goToRow(id: string) {
-  const row = document.getElementById(id);
-  if (!row) return;
-  const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  row.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-  row.focus({ preventScroll: true });
-  row.classList.remove('five-row-flash'); void row.offsetWidth; row.classList.add('five-row-flash');
-  window.setTimeout(() => row.classList.remove('five-row-flash'), 2200);
-}
-
-/** The upcoming-event module: the whole module links to its day's row in the five-day forecast (when there is one). */
-function Upcoming({ up, target }: { up: NonNullable<ReturnType<typeof upcomingEvent>>; target: string | null }) {
-  const label = up.mode === 'awareness' ? `${up.heading}. ${up.sentence}` : `Coming up: ${up.day}, ${up.heading}. ${up.sentence}`;
-  const body = <>
-    <div className="upcoming-head"><WeatherIcon name={up.icon} size={20} />{up.mode === 'awareness'
-      ? <strong>{up.heading}</strong> : <><strong>{up.day}</strong><span>· {up.heading}</span></>}
-      {target && <ChevronRight className="upcoming-go" size={16} aria-hidden />}</div>
-    <p>{up.sentence}</p>
-  </>;
-  return target
-    ? <a className="upcoming upcoming-link" href={`#${target}`} aria-label={`${label} Show ${up.day} in the five-day forecast.`}
-        onClick={e => { e.preventDefault(); goToRow(target); }}>{body}</a>
-    : <div className="upcoming" aria-label={label}>{body}</div>;
-}
-
 /** 1. Now & next: current conditions, then the headline, its detail and one actionable line. */
 /** 1a. Event-first hero (v0.26): "Next up" / "Now", the event, its amount and timing in one sentence, its duration,
  *  then one shield line of preparation with the caveat and an evidence link under it. */
 function EventHeroView({ s, e }: { s: Scenario; e: EventHero }) {
-  const up = upcomingEvent(s), c = s.current, tw = e.kind === 'storm' ? stormTotalWindow(s) : null;
+  const c = s.current, tw = e.kind === 'storm' ? stormTotalWindow(s) : null;
   const rest = e.amount && e.sentence.startsWith(e.amount) ? e.sentence.slice(e.amount.length) : null;
   return <section className="now-next event-hero" id="today-h" aria-label="Current conditions and forecast">
     <div className="now"><WeatherIcon name={c.icon} size={34} /><span className="now-temp">{deg(c.temperatureF)}</span><span className="now-cond">{c.condition} now</span>
@@ -68,20 +41,18 @@ function EventHeroView({ s, e }: { s: Scenario; e: EventHero }) {
     <p className="headline-detail event-sentence">{rest !== null ? <><strong>{e.amount}</strong>{rest}</> : e.sentence}</p>
     <p className="event-duration"><span>Duration:</span> {e.duration}</p>
     {tw && <p className="event-duration total-window"><span>Storm total:</span> {dayClock(s, tw.from)} – {dayClock(s, tw.to)}</p>}
-    {up && <Upcoming up={up} target={fiveDays(s) ? `five-day-${up.dayIndex}` : null} />}
   </section>;
 }
 
 export function NowAndNext({ s }: { s: Scenario }) {
   const e = eventHero(s);
   if (e) return <EventHeroView s={s} e={e} />;
-  const n = nowNext(s), up = upcomingEvent(s);
+  // ordinary rain and calm days have no hero headline, and the upcoming-event panel is gone (Nov 30): the persistent
+  // modules answer those questions; exceptional heat and flood keep their hero
+  const n = heroNowNext(s);
   return <section className="now-next" id="today-h" aria-label="Current conditions and forecast">
     <div className="now"><WeatherIcon name={s.current.icon} size={34} /><span className="now-temp">{deg(s.current.temperatureF)}</span><span className="now-cond">{s.current.condition} now</span></div>
-    <hr className="hero-divider" />
-    {n?.upcoming && <div className="event-label">Next rain</div>}
-    {n && <><p className="headline">{n.headline}</p>{n.detail && <p className="headline-detail">{n.detail}</p>}</>}
-    {up && <Upcoming up={up} target={fiveDays(s) ? `five-day-${up.dayIndex}` : null} />}
+    {n && <><hr className="hero-divider" /><p className="headline">{n.headline}</p>{n.detail && <p className="headline-detail">{n.detail}</p>}</>}
   </section>;
 }
 
@@ -112,15 +83,13 @@ function NearDisagreement({ s }: { s: Scenario }) {
 }
 
 const OUTSIDE_ICON = { 0: Shirt, 1: Umbrella, 2: Footprints, heat: Sun } as const;
-/** Going outside: one clothing call for the hours ahead, with the existing Going out chart a tap away. */
-function GoingOutside({ s, potential, graph }: { s: Scenario; potential?: PotentialStyle; graph?: GraphStyle }) {
-  const g = goingOutside(s), Icon = OUTSIDE_ICON[g.level], chart = showTimeline(s);
-  const head = <><Icon size={20} aria-hidden /><span className="todo-text"><strong>{g.label}</strong>{g.detail && <span>{g.detail}</span>}</span></>;
+/** Going outside: one clothing call for the next six hours, with when it starts if it is not needed now (Nov 30). A
+ *  recommendation, not a visualization: the hourly forecast is where the hours are explored. */
+function GoingOutside({ s }: { s: Scenario }) {
+  const g = goingOutside(s), Icon = OUTSIDE_ICON[g.level];
   return <section className="todo todo-outside" aria-labelledby="outside-h">
     <h2 className="section-title" id="outside-h">Going outside</h2>
-    {chart ? <details className="todo-row"><summary>{head}<ChevronRight className="todo-chev" size={16} aria-hidden /></summary>
-      <div className="todo-body"><Timeline scenario={s} potential={potential} graph={graph} /></div></details>
-      : <div className="todo-row">{head}</div>}
+    <div className="todo-row"><Icon size={20} aria-hidden /><span className="todo-text"><strong>{g.label}</strong>{g.detail && <span>{g.detail}</span>}</span></div>
   </section>;
 }
 
@@ -183,7 +152,7 @@ function Hourly({ s }: { s: Scenario }) {
   if (s.rainBlocks) return <HourlyGrid s={s} />;
   const items: React.ReactNode[] = [];
   s.hourly.forEach((h, i) => {
-    const at = h.hour ?? i, l = hourLabel(s, at), icon = isUnknown(s, at) ? 'unknown' : h.icon;
+    const at = h.hour ?? i, l = hourLabel(s, at), icon = isUnknown(s, at) ? 'unknown' : hourlyIcon(s, at, h.icon);
     if (i === 0 || l.day) items.push(<em className="hour-pin" aria-hidden key={`pin-${at}`}>{i === 0 ? 'Today' : l.day}</em>);
     items.push(<div className={`hour${l.day && i > 0 ? ' hour-midnight' : ''}`} role="listitem" key={at} aria-label={`${l.day ? `${l.day} ` : ''}${l.text}`}>
       <span>{l.text}</span><WeatherIcon name={icon} size={24} label /><strong>{deg(h.temperatureF)}</strong></div>);
@@ -284,7 +253,9 @@ function MoreInformation({ s, detailsHref, linksOnly = false }: { s: Scenario; d
   </section>;
 }
 
-export function WeatherCard({ scenario: s, detailsHref, potential, graph, selected, nowMs, burst }: { scenario: Scenario; detailsHref?: string; potential?: PotentialStyle; graph?: GraphStyle; selected?: number;
+export function WeatherCard({ scenario: s, detailsHref, selected, nowMs, burst }: { scenario: Scenario; detailsHref?: string;
+  /** Going out chart styles (labs only): the chart left Going outside on Nov 30, so these no longer change the card. */
+  potential?: PotentialStyle; graph?: GraphStyle; selected?: number;
   /** The device clock (live card); fixtures and tests default to the card's generation time. */
   nowMs?: number;
   /** Fixture-only uncertain-burst annotation (spec section 9); never derived from live data. */
@@ -307,7 +278,7 @@ export function WeatherCard({ scenario: s, detailsHref, potential, graph, select
     <NowAndNext s={s} />
     <NearDisagreement s={s} />
     {urgent && <FloodRisk s={s} />}
-    <GoingOutside s={s} potential={potential} graph={graph} />
+    <GoingOutside s={s} />
     <NextRain s={s} nowMs={nowMs} burst={burst} selected={selected} />
     {!urgent && <FloodRisk s={s} />}
     <Hourly s={s} />

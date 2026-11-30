@@ -246,3 +246,61 @@ Forecast calculations, thresholds and the default selection are unchanged.
 - (same day) The heavy-rain push also stops counting an NWS flood product as corroboration for a radar-only heavy
   hour: "Heavy rain possible in the next hour" stays the wording unless the ensemble, a model run or the Mint gauge
   shows it. Its message no longer says an NWS product would count.
+## Architecture check-in corrections (2026-11-30, PR under review)
+- **The hero is for exceptional weather.** An ordinary rain day (the first gear rung, or a flood-hazard card with no
+  storm leading) no longer gets a hero headline, detail or "Next rain" label; the conditions row stays. Heat, flood
+  storm and official-alert heroes, the calm and ordinary-heat insights, and the upcoming-event module are unchanged.
+  `ordinaryRainHero` is the seam for a later conditional significant-weather module. No significance threshold is
+  introduced. Reason: the 12:38 PM card featured Thursday's rain in a hero labelled "Next rain" while the Next rain
+  section showed possible rain tonight.
+- **Next rain is the single chronological readout:** the earliest event leads, possible or measurable. Possible hours
+  running straight into measurable rain are its onset (one event, mixed-class wording).
+- **Dry wording:**
+  - "Dry after that." and the after half of "Dry before and after." need hours after the rain. Rain that runs to the
+    end of the 72 hours gets neither. The 12:38 PM card said "Dry after that." about rain running to the 72-hour
+    edge, with possible rain forecast on Friday.
+  - "Dry through …" (partial coverage) and the no-gear "Dry for the next 3 days" need every hour dry in `rainSignals`.
+  - Every dry sentence uses the shared hourly states; missing data is never dry.
+- **Looking ahead:** a day with Possible hours and no measurable-rain hour reads "Possible rain". Amounts, strips,
+  temperatures and layout are unchanged.
+- Unchanged: forecast calculations, gear thresholds, observation policy, flood safeguards, styling, radar and MRMS
+  detection, and experimental sources. The forecast archive's `headline` and `detail` record what the hero shows (none
+  on an ordinary rain day). The gear line is unchanged.
+## Module responsibilities and horizons (2026-11-30, PR #47 under review)
+- **Horizons:**
+
+  | Module | Horizon |
+  |---|---|
+  | Current conditions | now |
+  | Going outside | 6 hours |
+  | Hourly forecast | 72 hours |
+  | Next weather event | 7 days |
+  | Daily forecast | 7 days |
+
+  Next rain and Looking ahead use the available coverage (5 days) until the coverage extension (PR #48). Nothing is
+  extrapolated.
+- **Going outside:** the next six hours, the existing gear thresholds, windows clipped to the six hours, and when
+  protection starts if it is not needed now. The 72-hour chart is removed.
+- **Hourly forecast:** 72 hours. Icons follow the shared hourly class, not the gear rung; possible rain is the cloud
+  with one outlined raindrop, labelled "Possible rain", no transparency.
+- **Next rain (next weather event):**
+  - no bar;
+  - the whole coverage is searched; the earliest event leads;
+  - a possible onset is kept apart ("Possible rain from 1 AM · Rain 2–4 AM", approved wording);
+  - day parts only from two local days ahead (the upcoming-event lead-time rule);
+  - with no event: coverage stated ("Dry through …").
+  - The fixture-only burst annotation and the period selection went with the bar.
+- **Removed:** ordinary rain heroes at every gear rung, calm-day headlines and the "Keep an eye on …" panel (its
+  relative criteria do not establish significance).
+- **Kept:** exceptional heat (including "Best outdoor window"), official alerts, the flood storm hero and every flood
+  validation safeguard. No significance threshold.
+- **Unchanged:** forecast calculations, gear thresholds, observation policy, palette and styling, daily descriptions
+  (with the accepted possible-rain correction), amounts and strips.
+- (review, same day)
+  - **Going outside names the protection ladder's rungs:** Usual clothes, Rain jacket, Rain boots. This replaces the
+    v0.20 card vocabulary "Umbrella or jacket" and "Rain gear" in Going outside; the lab chart keeps it.
+  - **Dry stretches:** any supported length, ending where rain is possible or forecast again, with lead-time wording.
+    The end-of-tomorrow limit is removed.
+  - **Coverage:** a forecast that reaches its normal horizon reads "Dry through <day>" with no warning; coverage
+    warnings only for gaps and shortened forecasts.
+

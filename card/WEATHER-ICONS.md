@@ -33,6 +33,7 @@ Each glyph is built from lucide shapes (24 × 24, 1.7 stroke, round caps). Each 
 | `fog` | cloud over two bands | – | WMO 45, 48 |
 | `haze` | low sun over two bands | – | not emitted yet (no WMO code) |
 | `wind` | three wind lines | – | not emitted yet (needs a wind threshold) |
+| `possible-rain` | cloud with one outlined blue raindrop, full strength | – | card only (Nov 30): an hour the shared hourly class calls Possible |
 | `drizzle` | cloud, short blue dashes | – | WMO 51–55 |
 | `rain` | cloud, three blue lines | – | rain pipeline, Rain jacket hours |
 | `heavy-rain` | cloud, slanted blue lines | – | rain pipeline, Rain boots and Sandbags hours |
@@ -53,4 +54,15 @@ Each glyph is built from lucide shapes (24 × 24, 1.7 stroke, round caps). Each 
 3. **Day or night** follows the sky model's `is_day` for live data. Fixtures use 7 AM–7 PM.
 4. **Older names** (`sun`, `moon`, `cloud-sun`, `cloud`, `cloud-drizzle`, `cloud-rain`, `cloud-rain-wind`, `cloud-lightning`) are mapped forward, so an older `live.json` still renders.
 5. **Unrecognised names** fall back to `overcast`: neutral, and never sunny.
-6. Icons in the Next hours row carry an accessible name ("Rain", "No rain forecast"). Icons beside text are hidden from screen readers.
+6. Icons in the Next hours row carry an accessible name ("Rain", "Possible rain", "No rain forecast"). Icons beside text are hidden from screen readers.
+7. **Hourly forecast icons follow the shared hourly class (Nov 30), not the gear rung** (`hourlyIcon` in `derive.ts`), so they agree with Next rain and Looking ahead. The producer's icon stays in the data, and rule 1 still checks it against the graph.
+
+   | Class | Icon |
+   |---|---|
+   | Unknown | `unknown` |
+   | Dry | The producer's sky; a precipitation icon there falls back to `overcast` |
+   | Possible | `possible-rain` |
+   | Light or Moderate | `rain` |
+   | Heavy | `heavy-rain` |
+
+   A typed producer icon (snow, hail, freezing rain …) keeps its type on wet hours. Cards without hourly states keep the producer's icon. Uncertainty is never shown with transparency.

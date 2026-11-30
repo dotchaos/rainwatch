@@ -4,7 +4,7 @@
  * they never type a time, a window, a "hottest period" or an "outdoor window" by hand.
  */
 import type { Scenario } from '../types';
-import { ICON_WORDS, resolveIcon } from './icons';
+import { ICON_WORDS, PRECIP, resolveIcon } from './icons';
 import { clockAt, clockText, daysAt, isUnknown, knownUntil, levelLabels, timeAt, windowLabel } from './rules';
 
 /** Hours of warning before the first top-rung window ("prepare before"). Provisional design constant. */
@@ -210,7 +210,8 @@ export function deriveInsight(s: Scenario): { headline: string; detail: string }
   if (s.hazard === 'rain' || s.hazard === 'flood') {
     if (s.hazard === 'flood') return floodStorm(s) ? null : deriveInsight(asRainDay(s));   // the alert leads when a storm does
     const aw = actionWindow(s);
-    if (!aw) return knownUntil(s) < 72 ? partialDry(s) : { headline: 'Dry for the next 3 days', detail: 'No rain worth a jacket in the forecast.' };
+    if (!aw) return knownUntil(s) < 72 ? partialDry(s)
+      : dryRange(s, nowAt(s), 72) ? { headline: 'Dry for the next 3 days', detail: 'No rain worth a jacket in the forecast.' } : s.insight ?? null;
     const plan = jacketPlan(s);
     if (plan && plan.kind === 'intermittent') {
       const jacket = levelLabels(s)[1], first = plan.events[0], last = plan.events[plan.events.length - 1];
@@ -225,15 +226,16 @@ export function deriveInsight(s: Scenario): { headline: string; detail: string }
       const jacket = levelLabels(s)[1], first = plan.events[0], last = plan.events[plan.events.length - 1];
       const notes: string[] = [];
       if (plan.events.length === 1) { const amt = amountNote(s, first.start, first.end); if (amt) notes.push(amt); }
-      const more = dryUntil(s, last.end);
+      // "after" needs hours after the rain: an event that runs to the end of the 72 hours has none (Nov 30)
+      const more = dryUntil(s, last.end), after = last.end < 72 && more >= 72;
       const times = plan.events.length === 1
         ? when(s, first.start, first.end, plan.sure)
         : (plan.sure ? '' : 'about ') + joinAnd(plan.events.map(e => openEnd(s, e.end) ? (isNowAt(s, e.start) ? 'now' : `from ${clock(s, e.start)}`)
           : isNowAt(s, e.start) ? `until ${clock(s, e.end)}` : span(s, e.start, e.end)));
       const head = `${isNowAt(s, first.start) ? 'Now' : cap(relDay(s, first.start))}: ${jacket}, ${times}`;
       if (plan.kind === 'separate' && plan.events.slice(1).every((e, i) => dryRange(s, plan.events[i].end, e.start))) notes.push('Dry in between.');
-      if (!isNowAt(s, first.start) && knownBefore(s, first.start) && dryRange(s, nowAt(s), first.start)) notes.push(more >= 72 ? 'Dry before and after.' : 'Dry until then.');
-      else if (more >= 72) notes.push('Dry after that.');
+      if (!isNowAt(s, first.start) && knownBefore(s, first.start) && dryRange(s, nowAt(s), first.start)) notes.push(after ? 'Dry before and after.' : 'Dry until then.');
+      else if (after) notes.push('Dry after that.');
       const later = laterRain(s, last.end);
       if (later) notes.push(later);                      // the next rain matters more than the next dry spell
       else if (more < 72 && !dryCut(s, last.end)) { const dry = nextDry(s, last.end); if (dry) notes.push(`Then dry ${dry}.`); }
@@ -245,15 +247,15 @@ export function deriveInsight(s: Scenario): { headline: string; detail: string }
     const headline = `${isNowAt(s, aw.startHour) ? 'Now' : day}: ${aw.action}, ${when(s, aw.startHour, aw.endHour, aw.sure)}`;
     const notes: string[] = [];
     { const amt = amountNote(s, aw.eventStart, aw.eventEnd); if (amt) notes.push(amt); }
-    const more = dryUntil(s, aw.eventEnd);
+    const more = dryUntil(s, aw.eventEnd), after = aw.eventEnd < 72 && more >= 72;   // see the plan branch (Nov 30)
     const dryBefore = !isNowAt(s, aw.eventStart) && knownBefore(s, aw.eventStart) && dryRange(s, nowAt(s), aw.eventStart);
-    if (dryBefore) notes.push(more >= 72 ? 'Dry before and after.' : 'Dry until then.');
+    if (dryBefore) notes.push(after ? 'Dry before and after.' : 'Dry until then.');
     if (aw.rung > 1 && (aw.eventStart < aw.startHour || aw.eventEnd > aw.endHour))
       notes.push(`${levelLabels(s)[1]} ${when(s, aw.eventStart, aw.eventEnd, aw.sure)}.`);
     const later = laterRain(s, aw.eventEnd);
     const dry = more >= 72 || later || dryCut(s, aw.eventEnd) ? null : nextDry(s, aw.eventEnd);
     // after-only sentence: when the rain is now, or (v0.28) when the hours before it are not all dry
-    if (more >= 72 && !dryBefore && (isNowAt(s, aw.eventStart) || knownBefore(s, aw.eventStart))) notes.push('Dry after that.');
+    if (after && !dryBefore && (isNowAt(s, aw.eventStart) || knownBefore(s, aw.eventStart))) notes.push('Dry after that.');
     else if (later) notes.push(later);
     else if (dry) notes.push(`Then dry ${dry}.`);
     if (!aw.sure) notes.push(MAY_SHIFT);
@@ -309,8 +311,10 @@ export function coverageNote(s: Scenario): string | null {
 /** Calm or rain-free start with a gap: dry only as far as the data goes, never "the next 3 days". */
 function partialDry(s: Scenario) {
   const k = knownUntil(s);
-  return k === 0 ? { headline: 'Rain forecast unavailable', detail: 'Check back shortly.' }
-    : { headline: `Dry through ${timeAt(s, k - 1)}`, detail: 'No forecast after that yet.' };
+  if (k === 0) return { headline: 'Rain forecast unavailable', detail: 'Check back shortly.' };
+  // possible hours before the gap: never "Dry through …"; the engine's own state-aware headline stands (Nov 30)
+  if (!dryRange(s, nowAt(s), k)) return s.insight ?? null;
+  return { headline: `Dry through ${timeAt(s, k - 1)}`, detail: 'No forecast after that yet.' };
 }
 
 /** The next daylight dry stretch of DRY_MIN_H+ hours at or after hour `from`, as "2–7 PM" / "tomorrow 7 AM–12 PM". */
@@ -435,6 +439,27 @@ export function nowNext(s: Scenario): NowNext | null {
 }
 
 /**
+ * The hero is for exceptional weather only (architecture check-in, Nov 30). Rain that merely reaches the first gear
+ * rung (or a flood-hazard card with no storm leading, read as an ordinary rain day) no longer gets a hero headline:
+ * Next rain is the single chronological readout of precipitation events. Heat, flood and official-alert heroes are
+ * unchanged, as are calm and ordinary-heat insights.
+ *
+ * This is the one place that decides whether rain earns the hero. A conditional significant-weather module (not built;
+ * no significance threshold exists yet) would plug in here and return true for the events it escalates.
+ */
+export function ordinaryRainHero(s: Scenario): boolean {
+  if (deriveAlert(s) && s.alert) return false;                      // flood or heat alert: its own hero, unchanged
+  return s.hazard === 'rain' || (s.hazard === 'flood' && !floodStorm(s));
+}
+/** What the hero shows: nowNext, except on an ordinary rain day (see ordinaryRainHero) or a calm day, which show no
+ *  headline (Nov 30): the persistent modules already answer those questions. Heat keeps its headline (an alert, or the
+ *  "Best outdoor window" guidance), as does a flood alert. */
+export function heroNowNext(s: Scenario): NowNext | null {
+  if (ordinaryRainHero(s) || s.hazard === 'none') return null;
+  return nowNext(s);
+}
+
+/**
  * How to name rain by what the evidence supports (v0.17):
  *   "Rain on and off"  breaks are supported: the runs show their own dry breaks (pattern intermittent), or the radar
  *                      sees no rain now right after the gauge measured some (it stopped and may start again);
@@ -544,6 +569,24 @@ export function hourClass(s: Scenario, h: number): PeriodClass {
   return st === 'possible' ? 'possible' : 'dry';
 }
 
+/** The precipitation icon of one hour from the shared hourly class, not the gear rung (Nov 30), so the hourly row,
+ *  Next rain and Looking ahead agree. The producer's icon still supplies the sky on dry hours and the precipitation
+ *  type (snow, hail, freezing rain …) on wet ones. Cards without hourly states keep the producer's icon.
+ *   unknown          'unknown' (dashed cloud), never a dry sky
+ *   dry              the producer's sky; a precipitation icon there falls back to 'overcast'
+ *   possible         'possible-rain' (cloud with one outlined drop)
+ *   light, moderate  the producer's precipitation type, else 'rain' (a gear-rung 'heavy-rain' is not intensity)
+ *   heavy            the producer's precipitation type, else 'heavy-rain' */
+export function hourlyIcon(s: Scenario, h: number, producer: string): string {
+  if (!s.rainSignals) return producer;
+  const c = hourClass(s, h), icon = resolveIcon(producer), typed = PRECIP.has(icon) && icon !== 'rain' && icon !== 'heavy-rain';
+  if (c === 'unknown') return 'unknown';
+  if (c === 'dry') return PRECIP.has(icon) ? 'overcast' : producer;
+  if (c === 'possible') return 'possible-rain';
+  if (typed) return icon;
+  return c === 'heavy' ? 'heavy-rain' : 'rain';
+}
+
 /* ---------- Five-day rows (lab, v0.13) ---------- */
 
 export const STRIP_DAYS = 5;
@@ -625,8 +668,12 @@ export function fiveDays(s: Scenario): FiveDayRow[] | null {
     const segs = stripSegs(s, d), row = s.days[k], total = dayTotal(segs, row?.rainIn);
     const into = k < days.length - 1 && intensityAt(s, d.end - 1) > 0 && intensityAt(s, d.end) > 0;
     const from = k > 0 && intensityAt(s, d.start - 1) > 0 && intensityAt(s, d.start) > 0;
+    // possible hours but no measurable-rain hour (the shared hourly classes): the description says so, never a bare
+    // "Cloudy" that reads the same as a dry day (Nov 30). Amount, strip and temperatures are unchanged.
+    const possibleOnly = statesCoverStrip(s) && segs.some(g => g.kind === 'possible') && !segs.some(g => g.kind === 'rain');
     return {
-      label: row?.label ?? d.name, description: (row?.description ?? '') + (into ? ' · continues overnight' : ''),
+      label: row?.label ?? d.name,
+      description: possibleOnly ? CLASS_NAME.possible : (row?.description ?? '') + (into ? ' · continues overnight' : ''),
       highF: row?.highF ?? null, lowF: row?.lowF ?? null, segs, now: k === 0 ? s.startHourLocal + nowAt(s) : null,
       continuesFromPrev: from, continuesIntoNext: into, total,
       timingUncertain: statesCoverStrip(s) && rainAmount(row?.rainIn) !== null && segs.every(g => g.kind === 'dry' || g.kind === 'past'),

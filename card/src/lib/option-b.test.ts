@@ -40,9 +40,11 @@ describe('PR #12 final refinement', () => {
   it('flood guidance stays above Going outside when elevated', () => {
     for (const s of [stormWed(), stormWedNight()]) { const h = html(s); expect(h.indexOf('id="flood-h"')).toBeLessThan(h.indexOf('id="outside-h"')); }
   });
-  it('Going outside keeps the existing supported windows', () => {
-    expect(html(stormWedNight())).toContain('<strong>Rain gear</strong><span>5 AM–1 PM today</span>');
-    expect(html(stormWed())).toContain('<strong>Rain gear</strong><span>Wednesday 3–10 AM</span>');
+  it('Going outside: the next six hours, its window clipped there (Nov 30; the gear thresholds are unchanged)', () => {
+    // Wed 12 AM card: Rain gear from 5 AM, lasting past the six-hour window, so no end time is claimed
+    expect(html(stormWedNight())).toContain('<strong>Rain boots</strong><span>From 5 AM today</span>');
+    // Tue 11 AM card: the storm starts Wednesday, beyond the six hours
+    expect(html(stormWed())).toContain('<strong>Usual clothes</strong></span>');
   });
   it('Looking ahead: relative day labels from the forecast timestamp; storm-total inclusion', () => {
     const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

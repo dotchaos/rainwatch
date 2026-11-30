@@ -37,18 +37,20 @@ describe('dry intervals: no visible rectangle', () => {
 describe('missing precipitation data', () => {
   const s = stormCut(40), g = hourlyGrid(s), h = html(s);
   it('hours with no precipitation value are No data (hatched, labelled), never dry', () => {
-    expect(g.noData).toEqual([{ start: 38, end: 48 }]);
-    expect(h).toContain('class="hband hband-nodata" data-from="38" data-to="48"');
-    expect(h).toContain('aria-label="1–11 AM: no data"');
+    // the hourly forecast runs 72 hours (Nov 30; was 48): the missing hours run to its end
+    expect(g.noData).toEqual([{ start: 38, end: HOURLY_MAX_H }]);
+    expect(HOURLY_MAX_H).toBe(72);
+    expect(h).toContain(`class="hband hband-nodata" data-from="38" data-to="${HOURLY_MAX_H}"`);
+    expect(h).toMatch(/aria-label="[^"]*1 AM[^"]*: no data"/);
     expect(bandsOf(h)).toMatch(/hband-nodata"[^>]*><small>No data<\/small>/);
     expect(g.bands.some(b => b.start >= 38)).toBe(false);                               // no zero inferred
     expect(css).toMatch(/\.hband-nodata\{[^}]*repeating-linear-gradient/);
   });
-  it('the scale runs through the missing hours, still at most 48 hours; missing hours show no temperature', () => {
+  it('the scale runs through the missing hours, still at most 72 hours; missing hours show no temperature', () => {
     expect(g.hours).toBe(HOURLY_MAX_H);
     expect(g.cells.filter(c => c.at >= 40).every(c => c.unknown && c.temp === null)).toBe(true);
   });
-  it('fully covered forecasts have no No-data spans and keep their 48-hour ending', () => {
+  it('fully covered forecasts have no No-data spans and end on a source interval boundary (at most 72 hours)', () => {
     for (const x of [liveThu(), liveThuLight(), stormWed(), stormWedNight()]) {
       const gx = hourlyGrid(x);
       expect(gx.noData).toEqual([]);

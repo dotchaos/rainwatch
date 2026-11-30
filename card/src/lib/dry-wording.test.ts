@@ -30,11 +30,11 @@ describe('meaningful rain followed by possible showers (live card, Thu 1:35 PM)'
     expect(after.headline).toBe(before.headline);
     expect(after.detail).toBe(before.detail.replace(/ ?Dry after that\./, '').trim());   // nothing else changes
   });
-  it('the rendered Today section: same headline, detail without the dry sentence', () => {
+  it('the rendered Today section: an ordinary rain day has no hero headline or detail (Nov 30)', () => {
     const pick = (s: Scenario) => [...renderToString(createElement(WeatherCard, { scenario: s })).replace(/<!-- -->/g, '')
       .matchAll(/<p class="(headline|headline-detail)">([^<]*)<\/p>/g)].map(m => m[2]);
-    expect(pick(without(liveThuRain()))).toEqual(['Rain at times until about 3 PM', 'Dry after that. Timing is approximate.']);
-    expect(pick(liveThuRain())).toEqual(['Rain at times until about 3 PM', 'Timing is approximate.']);
+    expect(pick(without(liveThuRain()))).toEqual([]);
+    expect(pick(liveThuRain())).toEqual([]);
   });
 });
 
