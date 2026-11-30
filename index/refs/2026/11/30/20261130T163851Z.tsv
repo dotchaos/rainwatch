@@ -1,0 +1,39 @@
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261130/12/ensprod/refs.t12z.avrg.f60.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261130/12/ensprod/refs.t12z.eas.f54.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261130/12/ensprod/refs.t12z.pmmn.f60.conus.grib2	listed	listed
+refs|eas|2026113012|APCP:surface:53-54 hour acc fcst:prob >0.254:prob fcst 0/12:process=197	32cc5bb937b08f4c79e7dddebd3617f10ab1f8db1e9027fe9d471c0a2500a278	forecast
+refs|eas|2026113012|APCP:surface:53-54 hour acc fcst:prob >6.35:prob fcst 0/12:process=197	90f205b978abc951b5f4f16d505b47f305a1fd14823892b20af4bb1399054415	forecast
+refs|eas|2026113012|APCP:surface:53-54 hour acc fcst:prob >12.7:prob fcst 0/12:process=197	8e01f25c4be7d90041d77e3a6cc633df447e3ba5f67699a2cb1f08c4845a8906	forecast
+refs|eas|2026113012|APCP:surface:53-54 hour acc fcst:prob >25.4:prob fcst 0/12:process=197	be35dd1b6008390e11c650bfd6ac3b48ff4697a67e8ca3cc4445d561925e7ff2	forecast
+refs|eas|2026113012|APCP:surface:51-54 hour acc fcst:prob >0.254:prob fcst 0/12:process=197	9fcce5011c389d38d3365597e7c85b6b0c1b3566b094494b5a93ceaa21d46cca	forecast
+refs|eas|2026113012|APCP:surface:51-54 hour acc fcst:prob >6.35:prob fcst 0/12:process=197	576bbaf0d6442eccdc1ed612898d0df5f6de31f539bb37a563991de4744f68a4	forecast
+refs|eas|2026113012|APCP:surface:51-54 hour acc fcst:prob >12.7:prob fcst 0/12:process=197	ffc1d3c9c839eb28446c36a9988c94d06b3de9e903b0f76596475968b5a749cc	forecast
+refs|eas|2026113012|APCP:surface:51-54 hour acc fcst:prob >25.4:prob fcst 0/12:process=197	a8a2c5fcf4f71cfefea265049e7d4cdaffeb6e9ee9704c5c29db0435391b67bf	forecast
+refs|eas|2026113012|APCP:surface:51-54 hour acc fcst:prob >50.8:prob fcst 0/12:process=197	24a5e6637242ab396c1668b7bc1ae368934a723c4b35721a1e08f6cf1d19e1dd	forecast
+refs|eas|2026113012|APCP:surface:48-54 hour acc fcst:prob >0.254:prob fcst 0/12:process=197	5fff1a799dcd615ab540bb40a302037dc77df31f3b1a7f66dbfefad3ef6165b8	forecast
+refs|eas|2026113012|APCP:surface:48-54 hour acc fcst:prob >6.35:prob fcst 0/12:process=197	15550e8bf1f18c9c7a2c98e6f82d5c23eaf20bea0fb7987c7ebd0ed9860f0bdf	forecast
+refs|eas|2026113012|APCP:surface:48-54 hour acc fcst:prob >12.7:prob fcst 0/12:process=197	78126559c1722d9bdeb0f3124ba03d065dd33d9a7841fa9be6d867ee1d9662da	forecast
+refs|eas|2026113012|APCP:surface:48-54 hour acc fcst:prob >25.4:prob fcst 0/12:process=197	b834d321b838ffc2599edd23cad4ba04e0a16e2236be891deec386e07cd29128	forecast
+refs|eas|2026113012|APCP:surface:48-54 hour acc fcst:prob >50.8:prob fcst 0/12:process=197	e2147e9716759d96bd6d5af123483acd716014594fc09515b279a0a3400138f4	forecast
+refs|eas|2026113012|APCP:surface:48-54 hour acc fcst:prob >76.2:prob fcst 0/12:process=197	31c2a3b5680f46f6499029a27cfbf6c9e6e847c29537a9ea9b006c71f6a678ef	forecast
+refs|eas|2026113012|APCP:surface:42-54 hour acc fcst:prob >2.54:prob fcst 0/12:process=197	2b0450d6a2bd3ba40ab4db23172abb00888c84e8c0ba8d1313c879bad125a3c3	forecast
+refs|eas|2026113012|APCP:surface:42-54 hour acc fcst:prob >6.35:prob fcst 0/12:process=197	0881ff1c8312e2eede6cb026cc4874f6ee31450b0ca3b1f3d42e6e5049f13bb0	forecast
+refs|eas|2026113012|APCP:surface:42-54 hour acc fcst:prob >12.7:prob fcst 0/12:process=197	bbd44cbfc93d295cf244d8ddac5b6f5c5cbf20d31ad3e2b0b2666efec22d580d	forecast
+refs|eas|2026113012|APCP:surface:42-54 hour acc fcst:prob >25.4:prob fcst 0/12:process=197	9ac3c1337a9d8eb4a7975222ab8e98f8f9466ef6e94678b89116226f7dee4d80	forecast
+refs|eas|2026113012|APCP:surface:42-54 hour acc fcst:prob >50.8:prob fcst 0/12:process=197	4e9889bce2c5e7be90053ae92cec232288f9f1cb28b01914d875086d33c10479	forecast
+refs|eas|2026113012|APCP:surface:42-54 hour acc fcst:prob >76.2:prob fcst 0/12:process=197	b629c2df5a28f3122376a37bd4891f93e69f778980b6702a8f9394a098513329	forecast
+refs|eas|2026113012|APCP:surface:42-54 hour acc fcst:prob >127:prob fcst 0/12:process=197	df09ef4b95c669aaab23d6e5b316e5b32cb01097b53d985e672915fb20a821d6	forecast
+refs|eas|2026113012|APCP:surface:30-54 hour acc fcst:prob >2.54:prob fcst 0/12:process=197	8502ea6cbbef7c12e361a0841b95fe672d6a77ef2fd0ae09990e4f57276d10c5	forecast
+refs|eas|2026113012|APCP:surface:30-54 hour acc fcst:prob >6.35:prob fcst 0/12:process=197	f05b33a9345247b4836c381437efb3d9d2d77d1ec3cdf46c7a9261aaf6e918e3	forecast
+refs|eas|2026113012|APCP:surface:30-54 hour acc fcst:prob >12.7:prob fcst 0/12:process=197	d435a1b26508aca4f92a75a8945803a6f3cbc345ddcb78bdbee4d35c342240d7	forecast
+refs|eas|2026113012|APCP:surface:30-54 hour acc fcst:prob >25.4:prob fcst 0/12:process=197	5b3c8e3cf74aa667635604535b947f69f4458de17514298e30892977027c0f6a	forecast
+refs|eas|2026113012|APCP:surface:30-54 hour acc fcst:prob >50.8:prob fcst 0/12:process=197	15954a33a538190d75c879a8f678405838ee825b7a79f9f23c4f804f72d1b8de	forecast
+refs|eas|2026113012|APCP:surface:30-54 hour acc fcst:prob >76.2:prob fcst 0/12:process=197	0e4104a5076fe0d1f1511e57cab1d344bb19a055c011c0c999ec5627b718e370	forecast
+refs|eas|2026113012|APCP:surface:30-54 hour acc fcst:prob >127:prob fcst 0/12:process=197	0fd9e12c445c709d041e43df818b8554bdb829e5650c7a3f332b8587baf0f133	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261130/12/ensprod/refs.t12z.eas.f54.conus.grib2	30-Nov-2026 15:40|5.0M|idx=979cda89f2b6581dbb784a704031454543d984d219043ad7fd333de576179b4e	file
+refs|avrg|2026113012|APCP:surface:59-60 hour acc fcst:wt ens mean:process=193	6984dc95496efc97df7d2b986f8628f7e86f19faac09452c875aeca77ff377e6	forecast
+refs|avrg|2026113012|APCP:surface:57-60 hour acc fcst:wt ens mean:process=193	430838390a4e9e15412c76eb67af62ddd75845b90653241ff55e6cea60d0af5b	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261130/12/ensprod/refs.t12z.avrg.f60.conus.grib2	30-Nov-2026 15:40|2.6M|idx=8be6e5e2385eca437d607612337c407ece1a6e0e2f4c29402405aca29399fa15	file
+refs|pmmn|2026113012|APCP:surface:59-60 hour acc fcst:wt ens mean:process=193	f900b939a910502f2ca0583ecc6bd0ddf4bd6431692e8d3095414fbccee83081	forecast
+refs|pmmn|2026113012|APCP:surface:57-60 hour acc fcst:wt ens mean:process=193	b2f6ead040a5426602ec80201f293176ecabde4c4edd10df852b2e9d9d56de14	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261130/12/ensprod/refs.t12z.pmmn.f60.conus.grib2	30-Nov-2026 15:40|4.1M|idx=ed3e391dc93fa4019286c5b98b1269edc9cc5a922b560c970e0694d97cb76bd1	file
