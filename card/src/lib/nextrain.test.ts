@@ -308,11 +308,16 @@ describe('legend and unavailable state', () => {
     expect(e).toContain('<span aria-hidden="true">No data</span>');
     expect(e).toContain('<span class="sr-only">No forecast data</span>');
   });
-  it('every keyed class gives Poss., Light, Mod., Heavy, No data in order', () => {
+  it('every keyed class gives Poss., Light, Mod., Heavy, No data in order; No data is never dropped', () => {
     const s = B(); s.rainHours!.push({ startHour: 15, endHour: 16, intensity: 3 });
+    for (const h of s.rainSignals!.hours) if (h.hour >= 18 && h.hour < 20) h.state = 'unknown';
+    s.unknownHours = [{ startHour: 18, endHour: 20 }];
     const h = section(html(s, { nowMs: A_NOW }));
     const key = h.slice(h.indexOf('<ul class="nr-legend"'), h.indexOf('</ul>', h.indexOf('<ul class="nr-legend"')));
-    expect([...key.matchAll(/<span aria-hidden="true">([^<]*)<\/span>/g)].map(m => m[1])).toEqual(['Poss.', 'Light', 'Mod.', 'Heavy']);
+    expect([...key.matchAll(/<span aria-hidden="true">([^<]*)<\/span>/g)].map(m => m[1])).toEqual(['Poss.', 'Light', 'Mod.', 'Heavy', 'No data']);
+    expect([...key.matchAll(/<span class="sr-only">([^<]*)<\/span>/g)].map(m => m[1]))
+      .toEqual(['Possible rain', 'Light rain', 'Moderate rain', 'Heavy rain', 'No forecast data']);
+    expect([...key.matchAll(/<i class="nr-sw nr-([a-z]+)"/g)].map(m => m[1])).toEqual(['possible', 'light', 'moderate', 'heavy', 'unknown']);
   });
   it('a card without hourly rain states says the rain forecast is unavailable (never silently omitted)', () => {
     const h = html(liveThu());
