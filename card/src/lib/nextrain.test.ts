@@ -430,3 +430,19 @@ describe('rain spanning the current time (wording correction, Nov 29)', () => {
     expect(headline(s, n)).toMatchObject({ text: 'Light rain this afternoon', summary: '1–7 PM · About 0.2″' });
   });
 });
+
+describe('precipitation palette (Nov 30)', () => {
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  it('one palette, exact values, shared by Next rain and Looking ahead', () => {
+    expect(css).toContain(':root{--rain-dry:#e3e6e9;--rain-possible:#a9c7da;--rain-light:#729fbe;--rain-moderate:#3d739f;--rain-heavy:#153d65}');
+    expect(css).toContain('.nr{--nr-dry:var(--rain-dry);--nr-possible:var(--rain-possible);--nr-light:var(--rain-light);--nr-moderate:var(--rain-moderate);--nr-heavy:var(--rain-heavy);');
+    expect(css).toContain('.five-days,.today-rain{--dry:var(--rain-dry);--i1:var(--rain-light);--i2:var(--rain-moderate);--i3:var(--rain-heavy);');
+    // the previous rain colours are gone (#245d96 survives only as the evidence link's text colour)
+    expect(css.match(/#(?:dce8f2|a7c5df|5f9bcf|a9cbe7|e3e7ea)\b/gi)).toBeNull();
+    expect(css.match(/#245d96/gi)).toHaveLength(1);
+  });
+  it('missing-data hatching and the two-tone focus ring are kept', () => {
+    expect(css).toMatch(/\.nr-unknown,\.nr-unknown-sw\{background:#f4f5f6 repeating-linear-gradient\(45deg/);
+    expect(css).toContain('.nr-seg:focus-visible{outline:2px solid #1f2b33;outline-offset:-2px;box-shadow:inset 0 0 0 4px #fff;');
+  });
+});

@@ -1,0 +1,395 @@
+{
+ "normal": {
+  "colors": {
+   "Dry": "#E3E6E9",
+   "Possible": "#A9C7DA",
+   "Light": "#729FBE",
+   "Moderate": "#3D739F",
+   "Heavy": "#153D65"
+  },
+  "pairs": [
+   [
+    "Dry",
+    "Possible",
+    1.41,
+    17.5
+   ],
+   [
+    "Dry",
+    "Light",
+    2.26,
+    34.3
+   ],
+   [
+    "Dry",
+    "Moderate",
+    4.04,
+    52.3
+   ],
+   [
+    "Dry",
+    "Heavy",
+    8.88,
+    70.9
+   ],
+   [
+    "Possible",
+    "Light",
+    1.6,
+    17.3
+   ],
+   [
+    "Possible",
+    "Moderate",
+    2.86,
+    36.0
+   ],
+   [
+    "Possible",
+    "Heavy",
+    6.29,
+    56.1
+   ],
+   [
+    "Light",
+    "Moderate",
+    1.79,
+    19.0
+   ],
+   [
+    "Light",
+    "Heavy",
+    3.93,
+    39.9
+   ],
+   [
+    "Moderate",
+    "Heavy",
+    2.2,
+    22.4
+   ]
+  ]
+ },
+ "grayscale": {
+  "colors": {
+   "Dry": "#E6E6E6",
+   "Possible": "#C3C3C3",
+   "Light": "#9A9A9A",
+   "Moderate": "#6F6F6F",
+   "Heavy": "#3B3B3B"
+  },
+  "pairs": [
+   [
+    "Dry",
+    "Possible",
+    1.41,
+    12.5
+   ],
+   [
+    "Dry",
+    "Light",
+    2.26,
+    27.7
+   ],
+   [
+    "Dry",
+    "Moderate",
+    4.04,
+    44.5
+   ],
+   [
+    "Dry",
+    "Heavy",
+    8.88,
+    66.1
+   ],
+   [
+    "Possible",
+    "Light",
+    1.6,
+    15.2
+   ],
+   [
+    "Possible",
+    "Moderate",
+    2.86,
+    32.0
+   ],
+   [
+    "Possible",
+    "Heavy",
+    6.29,
+    53.6
+   ],
+   [
+    "Light",
+    "Moderate",
+    1.79,
+    16.8
+   ],
+   [
+    "Light",
+    "Heavy",
+    3.93,
+    38.4
+   ],
+   [
+    "Moderate",
+    "Heavy",
+    2.2,
+    21.6
+   ]
+  ]
+ },
+ "protanopia": {
+  "colors": {
+   "Dry": "#E5E6E9",
+   "Possible": "#BEC6DB",
+   "Light": "#919EC0",
+   "Moderate": "#6074A1",
+   "Heavy": "#2A3F67"
+  },
+  "pairs": [
+   [
+    "Dry",
+    "Possible",
+    1.37,
+    15.0
+   ],
+   [
+    "Dry",
+    "Light",
+    2.14,
+    31.2
+   ],
+   [
+    "Dry",
+    "Moderate",
+    3.73,
+    49.3
+   ],
+   [
+    "Dry",
+    "Heavy",
+    8.34,
+    68.7
+   ],
+   [
+    "Possible",
+    "Light",
+    1.56,
+    16.4
+   ],
+   [
+    "Possible",
+    "Moderate",
+    2.73,
+    34.6
+   ],
+   [
+    "Possible",
+    "Heavy",
+    6.1,
+    54.8
+   ],
+   [
+    "Light",
+    "Moderate",
+    1.75,
+    18.2
+   ],
+   [
+    "Light",
+    "Heavy",
+    3.91,
+    38.9
+   ],
+   [
+    "Moderate",
+    "Heavy",
+    2.23,
+    22.0
+   ]
+  ]
+ },
+ "deuteranopia": {
+  "colors": {
+   "Dry": "#E4E5E9",
+   "Possible": "#B8C0DA",
+   "Light": "#8796BD",
+   "Moderate": "#536A9E",
+   "Heavy": "#1E3864"
+  },
+  "pairs": [
+   [
+    "Dry",
+    "Possible",
+    1.44,
+    17.8
+   ],
+   [
+    "Dry",
+    "Light",
+    2.35,
+    35.5
+   ],
+   [
+    "Dry",
+    "Moderate",
+    4.25,
+    54.6
+   ],
+   [
+    "Dry",
+    "Heavy",
+    9.25,
+    72.7
+   ],
+   [
+    "Possible",
+    "Light",
+    1.63,
+    17.9
+   ],
+   [
+    "Possible",
+    "Moderate",
+    2.95,
+    37.1
+   ],
+   [
+    "Possible",
+    "Heavy",
+    6.41,
+    56.3
+   ],
+   [
+    "Light",
+    "Moderate",
+    1.81,
+    19.2
+   ],
+   [
+    "Light",
+    "Heavy",
+    3.94,
+    39.1
+   ],
+   [
+    "Moderate",
+    "Heavy",
+    2.17,
+    21.4
+   ]
+  ]
+ },
+ "tritanopia": {
+  "colors": {
+   "Dry": "#E2E7E7",
+   "Possible": "#9BCCCD",
+   "Light": "#56A7A9",
+   "Moderate": "#007E82",
+   "Heavy": "#00464C"
+  },
+  "pairs": [
+   [
+    "Dry",
+    "Possible",
+    1.41,
+    19.3
+   ],
+   [
+    "Dry",
+    "Light",
+    2.24,
+    36.4
+   ],
+   [
+    "Dry",
+    "Moderate",
+    3.91,
+    51.4
+   ],
+   [
+    "Dry",
+    "Heavy",
+    8.42,
+    66.9
+   ],
+   [
+    "Possible",
+    "Light",
+    1.59,
+    17.6
+   ],
+   [
+    "Possible",
+    "Moderate",
+    2.78,
+    33.7
+   ],
+   [
+    "Possible",
+    "Heavy",
+    5.99,
+    52.3
+   ],
+   [
+    "Light",
+    "Moderate",
+    1.75,
+    16.5
+   ],
+   [
+    "Light",
+    "Heavy",
+    3.76,
+    37.7
+   ],
+   [
+    "Moderate",
+    "Heavy",
+    2.15,
+    23.2
+   ]
+  ]
+ },
+ "vs_white": {
+  "Dry": 1.25,
+  "Possible": 1.77,
+  "Light": 2.83,
+  "Moderate": 5.06,
+  "Heavy": 11.13
+ },
+ "ring_vs": {
+  "Dry": 11.55,
+  "Possible": 8.18,
+  "Light": 5.11,
+  "Moderate": 2.86,
+  "Heavy": 1.3
+ },
+ "white_vs": {
+  "Dry": 1.25,
+  "Possible": 1.77,
+  "Light": 2.83,
+  "Moderate": 5.06,
+  "Heavy": 11.13
+ },
+ "old_adjacent": {
+  "Dry-Possible": 1.01,
+  "Possible-Light": 1.44,
+  "Light-Moderate": 1.65,
+  "Moderate-Heavy": 2.3
+ },
+ "unknown": {
+  "avg": "#EDEEEF",
+  "vs": {
+   "Dry": 1.08,
+   "Possible": 1.52,
+   "Light": 2.43,
+   "Moderate": 4.35,
+   "Heavy": 9.57
+  },
+  "stripe_vs_base": 1.7
+ }
+}
