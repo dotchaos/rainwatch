@@ -18,7 +18,10 @@ const intervalLine = (s: Scenario, x: NativeInterval, ref: number) =>
   `${rangeText(s, x.start, x.end, ref)}: ${x.in === 0 ? 'no rain' : `${Number(x.in.toFixed(3))}″`} · ${x.res === 1 ? '1-hour' : `${x.res}-hour`} ${SRC_WORD[x.src]} interval`;
 /** "Dry stretch overnight · 10 PM–4 AM": each part after a " · " is kept on one line. */
 const nowrapRange = (x: string) => x.split(' · ').map((part, i) => <span key={i} className="nr-nw">{i ? ' · ' : ''}{part}</span>);
-const LEGEND_ORDER: Period['cls'][] = ['dry', 'possible', 'light', 'moderate', 'heavy', 'unknown'];
+// Dry is the bar's base colour and is left out of the key (design decision, Nov 29: it is what lets the key fit 320px)
+const LEGEND_ORDER: Period['cls'][] = ['possible', 'light', 'moderate', 'heavy', 'unknown'];
+/** Compact key labels (Nov 29); the full class names stay as each entry's accessible name. */
+const LEGEND_SHORT: Partial<Record<Period['cls'], string>> = { possible: 'Poss.', light: 'Light', moderate: 'Mod.', heavy: 'Heavy', unknown: 'No data' };
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 const RANGE: Partial<Record<Period['cls'], string>> = {
   light: INTENSITY_LEGEND[0].range, moderate: INTENSITY_LEGEND[1].range, heavy: INTENSITY_LEGEND[2].range,
@@ -116,7 +119,8 @@ export function NextRain({ s, nowMs, burst, selected }: { s: Scenario; nowMs?: n
         <div className="nr-days" aria-hidden>{ax.days.filter(d => d.to - d.from >= 3).map(d =>
           <span key={d.from} style={{ left: x((d.from + d.to) / 2) }}>{d.text}</span>)}</div>
         <ul className="nr-legend" aria-label="Key">{LEGEND_ORDER.filter(c => n.periods.some(p => p.cls === c)).map(c =>
-          <li key={c}><i className={`nr-sw nr-${c}`} aria-hidden />{c === 'unknown' ? 'No forecast data' : CLASS_NAME[c]}</li>)}</ul>
+          <li key={c}><i className={`nr-sw nr-${c}`} aria-hidden /><span aria-hidden="true">{LEGEND_SHORT[c]}</span>
+            <span className="sr-only">{c === 'unknown' ? 'No forecast data' : CLASS_NAME[c]}</span></li>)}</ul>
       </div>
       {hasUnknown && <p className="nr-unknown-note">Hatched: no forecast data for those hours. They are not known to be dry.</p>}
       {showBurst && <div className="nr-burst-note"><strong>{burstHeading(s, burst)}</strong><p>{BURST_TEXT}</p></div>}
