@@ -366,3 +366,10 @@ describe('long Next rain lines can wrap at 320 px', () => {
     expect(h).toContain('<p class="nr-drystretch">Dry from 1 AM tomorrow until Thursday morning</p>');
   });
 });
+
+describe('onset wording mid-sentence', () => {
+  it('live Nov 14 card: "Possible rain now · Rain noon–8 PM" (lower-case clock word)', () => {
+    const s = JSON.parse(readFileSync(new URL('../../../tests/golden/live.json', import.meta.url), 'utf8')) as Scenario;
+    expect(headline(s, nextRain(s)!)!.text).toBe('Possible rain now · Rain noon–8 PM');
+  });
+});

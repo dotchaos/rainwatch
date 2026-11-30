@@ -250,7 +250,9 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   } else {
     const ma = ps[m].start;
     const onset = now ? (observed ? 'continuing' : 'now') : far(a) ? fromPart(a) : `from ${clockAtFrac(s, a)}`;
-    text = `Possible rain ${onset} · ${name} ${far(ma) ? fromPart(ma) : rangeText(s, ma, b, n.from)}`;
+    // mid-sentence: rangeText capitalises for standalone use ("Noon–8 PM"), here it reads "Rain noon–8 PM"
+    const r = rangeText(s, ma, b, n.from), mid = r[0].toLowerCase() + r.slice(1);
+    text = `Possible rain ${onset} · ${name} ${far(ma) ? fromPart(ma) : mid}`;
     range = '';
   }
   const shown = shownAmount(amount);
