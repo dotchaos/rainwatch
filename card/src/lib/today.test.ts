@@ -6,7 +6,8 @@ import type { Scenario } from '../types';
 import { WeatherCard } from '../components/WeatherCard';
 import { stormWed, stormWedNight } from './cases';
 import { eventHero, floodStorm } from './derive';
-import { asOption, goingOutside, propertyFlood, sourcesCaption, todayTimeline } from './today';
+import { goingOutside, propertyFlood, sourcesCaption, todayTimeline } from './today';
+import { validatedLocal } from './cases';
 
 const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) as Scenario;
 const html = (s: Scenario) => renderToString(createElement(WeatherCard, { scenario: s, detailsHref: 'details/' }));
@@ -25,8 +26,8 @@ describe('Today First (PR B): one forecast state', () => {
       expect(Math.abs(t.heavy!.start - st.heavy!.start)).toBeLessThan(2);   // whole intervals around the hero's heavy period
       for (const e of [t.heavy!.start, t.heavy!.end]) expect(t.bars.some(b => b.start === e || b.end === e)).toBe(true);
       expect(f.state).toBe('potential');              // never "validated" without a validated local level
-      expect(f.action).toBe(asOption(eventHero(s)!.advisory!.action));   // same timing, said as an option
-      expect(f.action).not.toMatch(/^(Prepare|Check|Protect|Keep)/);
+      expect(f.action).toBe(eventHero(s)!.advisory!.action);   // the hero's line, already conditional (#51)
+      expect(f.action).toMatch(/^If your property is prone to flooding, consider preparing flood barriers /);
       expect(f.source).toMatch(/not an official warning/);
       expect(f.label).toBe('Potential localized flooding');
     }
@@ -57,14 +58,13 @@ describe('Today First (PR B): one forecast state', () => {
     expect(goingOutside(byId('rain')).label).not.toBe('Usual clothes');
     expect(goingOutside(byId('heat')).level).toBe('heat');
   });
-  it('flood states follow the existing risk rules: official product, validated level, else a model signal', () => {
+  it('flood states: a validated, likely local level, else a model signal; an official product is not a local state (#51)', () => {
     const off = propertyFlood(byId('storm'))!;
-    expect(off.state).toBe('official');                     // the Flood Watch fixture
-    expect(off.label).toBe('Flood Watch in effect');
+    expect(off.state).toBe('potential');                    // the Flood Watch fixture: the Watch is in the NWS module
     expect(off.action).toBe(eventHero(byId('storm'))!.advisory!.action);
+    expect(propertyFlood(validatedLocal(byId('storm')))).toMatchObject({ state: 'validated', label: 'Localized flooding likely at this address', caveat: null });
     const v = stormWed(); v.evidence!.floodValidated = true;
     expect(propertyFlood(v)!.state).toBe(eventHero(v)!.advisory!.risk ? 'validated' : 'potential');
-    expect(asOption('Prepare flood barriers before about 1 AM Wednesday.')).toBe('If you use flood barriers, have them ready before about 1 AM Wednesday.');
   });
   it('flood row: prominent with a signal, absent with no elevated signal (Nov 22) or without a flood site', () => {
     for (const id of FOUR) {

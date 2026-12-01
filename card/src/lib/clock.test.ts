@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
 import { validateScenario } from './rules';
+import { validatedLocal } from './cases';
 import { AGE_MAX_H, ageCard, chartBlocks, deriveAlert, elapsedHours, fiveDays, hourLabel, intensityAt, nowNext, sevAt, upcomingEvent } from './derive';
 
 const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) as Scenario;
@@ -92,12 +93,14 @@ describe('what aging never does', () => {
 
 describe('flood alert as the time to prepare arrives', () => {
   it('"before <time>" until that time, then "now"', () => {
-    // approximate timing names a day part; timing marked more certain names the hour (v0.25)
-    expect(deriveAlert(byId('storm'))!.headline).toBe('Protect your driveway before this afternoon.');
+    // a validated, likely local level (#51: the only driveway instruction); approximate timing names a day part, timing
+    // marked more certain names the hour (v0.25)
+    const storm = () => validatedLocal(byId('storm'));
+    expect(deriveAlert(storm())!.headline).toBe('Protect your driveway before this afternoon.');
     const sure = (s: Scenario) => { s.timeline!.intervals = s.timeline!.intervals.map(p => ({ ...p, confidence: 'higher' as const })); return s; };
-    expect(deriveAlert(sure(byId('storm')))!.headline).toBe('Protect your driveway before about noon.');   // 2 h before heavy rain
-    expect(deriveAlert(ageCard(sure(byId('storm')), 3))!.headline).toBe('Protect your driveway now.');
-    const a = ageCard(byId('storm'), 3);                                // noon
+    expect(deriveAlert(sure(storm()))!.headline).toBe('Protect your driveway before about noon.');   // 2 h before heavy rain
+    expect(deriveAlert(ageCard(sure(storm()), 3))!.headline).toBe('Protect your driveway now.');
+    const a = ageCard(storm(), 3);                                      // noon
     expect(validateScenario(a)).toEqual([]);
     expect(deriveAlert(a)!.headline).toBe('Protect your driveway now.');
   });

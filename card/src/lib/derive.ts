@@ -523,7 +523,7 @@ export function sandbagsCallouts(s: Scenario) {
 
 /**
  * The rung the graph shows for an hour (v0.19). Sandbags is a recommendation, not a rain intensity: it is shown only
- * in a storm whose voice is action (an official flood product, or a validated and likely local flood level). Anywhere
+ * in a storm whose voice is action (a validated and likely local flood level; #51). Anywhere
  * else a top-rung hour shows as Rain boots, the rain-driven level, and the possible flooding is said in words (the hero).
  * Heat cards are unchanged.
  */
@@ -890,6 +890,7 @@ export interface Storm {
   /** Highest per-hour probability of a heavy hour / of the flood level, over the storm (null: no evidence). Per-hour and
    *  floored where radar leads: a decision input only, never shown as a count of runs (heavyRunsLine does that). */
   pHeavy: number | null; pFlood: number | null;
+  /** Official NWS flood products overlapping the storm. Shown in the NWS module; never an input to the voice (#51). */
   official: { event: string; startHour: number; endHour: number }[];
 }
 
@@ -931,7 +932,7 @@ export function peakWindows(s: Scenario) { return storms(s).flatMap(st => st.pea
 /**
  * The storm the hero leads with (v0.22): the most consequential, not the current or earliest. Only storms with a
  * top-rung peak are candidates; ranked, in order:
- *   1. immediate danger: action voice (official product, or a validated likely flood level) and already under way
+ *   1. immediate danger: action voice (a validated, likely local flood level) and already under way
  *      or past its time to prepare: it takes over at once (a current event that becomes dangerous is never held back);
  *   2. voice: action > anticipation > awareness, but a transient burst (heavy rain shorter than TRANSIENT_H, not
  *      action) ranks below every storm: a passing radar spike never displaces a storm, and never thrashes the headline;
@@ -995,16 +996,18 @@ export function heavyRunsLine(s: Scenario, a: number, b: number): string | null 
 export const LIKELY_P = 0.5;
 export type Voice = 'awareness' | 'anticipation' | 'action';
 /**
- * How strongly the card speaks about a storm (v0.19). No clock threshold: urgency follows consequence, confidence
- * and whether the local risk is validated; preparation time decides only the tense and which deadline is named.
- *   action        an official NWS flood product covers the storm (however far away: it is a credible warning), or
- *                 the local flood level is validated at this address and likely (>= LIKELY_P of runs);
- *   anticipation  heavy rain is likely (>= LIKELY_P of runs have a heavy hour), the local consequence still unvalidated;
+ * How strongly the card speaks about a storm's property consequence (v0.19; #51, Dec 1 2026). No clock threshold:
+ * urgency follows consequence, confidence and whether the local risk is validated; preparation time decides only the
+ * tense and which deadline is named.
+ *   action        the local flood level is validated at this address and likely (>= LIKELY_P of runs): the only
+ *                 state that gives an address-specific instruction ("Protect your driveway", Sandbags);
+ *   anticipation  heavy rain is likely (>= LIKELY_P of runs have a heavy hour), the local consequence unvalidated;
  *   awareness     otherwise: heavy rain possible, flooding possible. Also without evidence (it is never assumed).
- * Model frequency alone never orders action while the flood levels are unvalidated.
+ * Official alert authority, forecast rain severity and validated local risk are independent signals (#51): an NWS
+ * flood product is shown in its own module, with its own urgency, and never stands in for local validation, so it
+ * does not change the voice. Model frequency alone never orders action while the flood levels are unvalidated.
  */
 export function stormVoice(s: Scenario, st: Storm): Voice {
-  if (st.official.length) return 'action';
   if (s.evidence?.floodValidated && (st.pFlood ?? 0) >= LIKELY_P) return 'action';
   if ((st.pHeavy ?? 0) >= LIKELY_P) return 'anticipation';
   return 'awareness';
@@ -1032,7 +1035,7 @@ function roughWhen(s: Scenario, h: number, head = false): string {
  * Agreement and size are counted per run over the whole window (engine: evidence.potential), because runs reach a
  * level at different hours; hour-by-hour shares understate it.
  * Never in a storm that already has action voice (Sandbags proper), never without the evidence fields, and never
- * escalated by the clock: only stronger evidence (official product, validated level) turns it into Sandbags.
+ * escalated by the clock: only a validated local level turns it into Sandbags (an official product does not; #51).
  */
 export const POTENTIAL_SYSTEMS = 2, POTENTIAL_HOURS = 2, FLOOD_FLOOR = 0.1;
 export interface FloodPotential {
@@ -1058,6 +1061,9 @@ export function floodPotentials(s: Scenario): FloodPotential[] {
 }
 
 
+/** Preparation for unvalidated local flood potential (#51): conditional on the reader's own property, never an
+ *  instruction for this address and never a claim that it will flood or that sandbags are needed. */
+export const IF_PRONE = 'If your property is prone to flooding, consider preparing flood barriers';
 export interface FloodHero { voice: Voice; headline: string; detail: string; action: string; note: string; storm: Storm }
 /**
  * The hero for a storm reaching the top rung (flood days). Three different times, never interchanged:
@@ -1148,11 +1154,10 @@ function floodHeroFor(s: Scenario, st: Storm): FloodHero | null {
 
   // accumulation and impact slots
   const acc = stormAccumulation(s, st);
-  const impact = voice === 'action' && !st.official.length && s.evidence?.floodValidated ? 'localized flooding likely' : 'localized flooding possible';
+  const impact = voice === 'action' ? 'localized flooding likely' : 'localized flooding possible';
   const verb = voice === 'action' ? 'is expected' : 'could fall';
   const amountLine = acc ? `Around ${tenths(acc.inches)}" ${verb} ${acc.window}, with ${impact}.`
     : `Localized flooding is ${impact.endsWith('likely') ? 'likely' : 'possible'}.`;
-  const official = st.official.length ? `${joinAnd([...new Set(st.official.map(o => o.event))])} from the National Weather Service.` : '';
 
   // the preparation deadline, at the same precision
   const prepBy = st.prepareBy <= nowAt(s) ? null
@@ -1165,21 +1170,21 @@ function floodHeroFor(s: Scenario, st: Storm): FloodHero | null {
     const first = heavyNow ? 'Heavy bursts of rain are possible now.'
       : arrival ? `${arrival}, with heavy bursts possible.` : 'Heavy bursts of rain are possible.';
     return { voice, storm: st, headline, detail: `${first} ${amountLine}`, action: 'Potential drainage flooding',
-             note: [s.alert.prepare ?? s.alert.action, s.alert.context].filter(Boolean).join(' ') };
+             note: [`${IF_PRONE} before the storm.`, s.alert.context].filter(Boolean).join(' ') };
   }
   const story = arrival ? `${arrival} and ${heaviest}.` : `Rain ${heaviest}.`;
   if (voice === 'anticipation') {
     const headline = heavyNow ? 'Heavy rain now' : `Heavy rain ${likely ? 'likely' : 'possible'} ${head}`;
     return { voice, storm: st, headline, detail: `${story} ${amountLine}`,
              action: `Potential drainage flooding · ${peakWhen}`,
-             note: [(s.alert.prepare ?? s.alert.action) + (prepBy ? ` Best done ${prepBy}.` : ''), s.alert.context].filter(Boolean).join(' ') };
+             note: [`${IF_PRONE} ${prepBy ?? 'now'}.`, s.alert.context].filter(Boolean).join(' ') };
   }
   const headline = prepBy ? `Protect your driveway ${prepBy}` : 'Protect your driveway now';
   const worst = st.peaks.length > 1 && lvl !== 'coarse'
     ? ` Worst ${joinAnd(st.peaks.map(p => `${p.sure ? '' : 'about '}${spanProse(s, p.startHour, p.endHour)}`
         + (dayIndexAt(s, p.startHour) === 0 && new Set(st.peaks.map(q => dayIndexAt(s, q.startHour))).size > 1 ? ' today' : '')))}.` : '';
-  return { voice, storm: st, headline, detail: [official, story + worst, amountLine].filter(Boolean).join(' '),
-           action: `Sandbags · ${peakWhen}`, note: [s.alert.action, s.alert.context].filter(Boolean).join(' ') };
+  return { voice, storm: st, headline, detail: [story + worst, amountLine].filter(Boolean).join(' '),
+           action: `Sandbags · ${peakWhen}`, note: s.alert.action };
 }
 
 /* ---------- Clock-aware card (v0.18) ---------- */
@@ -1233,7 +1238,7 @@ export function elapsedHours(s: Scenario, nowMs: number): number {
  */
 export interface Advisory {
   /** The one preparation line beside the shield ("Prepare flood barriers before the rain arrives"); `risk` when it is a
-   *  driveway call (official product or validated level). The caveat and evidence sit under it, small. */
+   *  driveway call (a validated local level only, #51). The caveat and evidence sit under it, small. */
   action: string; risk: boolean; caveat?: string;
   evidence: { label: string; value: string }[];
 }
@@ -1329,7 +1334,7 @@ export function eventHero(s: Scenario): EventHero | null {
   const voice = stormVoice(s, st), lvl = timingLevel(s, st), heavy = st.heavy;
   const onsetNow = isNowAt(s, st.start), heavyNow = isNowAt(s, heavy.start);
   const { end, open } = stormEnd(s, st);
-  const ev = s.evidence, official = [...new Set(st.official.map(o => o.event))];
+  const ev = s.evidence;
   // weather only (PR B, Today First): the flood consequence lives in the Property flooding row, never in the headline
   const headline = `${voice === 'awareness' ? 'Rain with heavy bursts' : 'Heavy rain'} ${heavyNow ? 'now' : partNamed(s, heavy.start, false, false, true)}`;
 
@@ -1367,7 +1372,6 @@ export function eventHero(s: Scenario): EventHero | null {
   // the shield line: preparation only (the consequence is in the headline); caveat and evidence small, under it
   const pot = floodPotentials(s).find(p => p.startHour < heavy.end && heavy.start < p.endHour);
   const evidence: Advisory['evidence'] = [];
-  if (official.length) evidence.push({ label: 'National Weather Service', value: joinAnd(official) });
   const hr = heavyRunsLine(s, st.start, st.end);
   if (hr) evidence.push({ label: 'Heavy hour (0.20"+)', value: hr });
   const rw = st.peaks[0] ? [st.peaks[0].startHour, st.peaks[0].endHour] : [heavy.start, heavy.end];
@@ -1383,10 +1387,12 @@ export function eventHero(s: Scenario): EventHero | null {
   // time-aware: within 3 h of the rain (or once it has started) the step is now, ahead of the heaviest rain
   const soon = onsetNow || st.start - nowAt(s) <= 3 || !prep;
   const ahead = `ahead of the heaviest rain ${partNamed(s, heavy.start, false, false, true)}`;
+  // an address-specific instruction only for validated local risk (action voice); otherwise conditional on the reader's
+  // own property (#51), whatever official product is in force (that is shown in the NWS module, on its own terms)
   const action = heavyNow ? (voice === 'action' ? 'Keep your driveway protected; the heaviest rain is falling now.'
-      : 'Keep flood barriers in place; the heaviest rain is falling now.')
-    : soon ? `${voice === 'action' ? 'Protect your driveway' : voice === 'awareness' ? 'Consider checking flood barriers' : 'Check flood barriers'} now, ${ahead}.`
-    : voice === 'action' ? `Protect your driveway ${prep}.` : `${voice === 'awareness' ? 'Consider checking' : 'Prepare'} flood barriers ${prep}.`;
+      : 'If your flood barriers are up, keep them in place; the heaviest rain is falling now.')
+    : soon ? (voice === 'action' ? `Protect your driveway now, ${ahead}.` : `${IF_PRONE} now, ${ahead}.`)
+    : voice === 'action' ? `Protect your driveway ${prep}.` : `${IF_PRONE} ${prep}.`;
   const advisory: Advisory = {
     action,
     risk: voice === 'action', caveat: ev?.floodValidated ? undefined : s.alert.context, evidence,

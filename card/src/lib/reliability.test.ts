@@ -32,12 +32,13 @@ describe('heavy rain now (Nov 19)', () => {
 describe('official NWS alerts, apart from Rainwatch signals', () => {
   const s = withEv(stormWed(), { alerts: [{ event: 'Wind Advisory', startHour: 0, endHour: 9, flood: false },
                                           { event: 'Flood Watch', startHour: 12, endHour: 30, flood: true }] });
-  it('lists non-flood alerts with the issuer named; flood products stay in Flood risk', () => {
-    expect(officialAlerts(s)).toEqual([{ event: 'Wind Advisory', kind: 'advisory', now: true, when: 'Until 8 PM' }]);
+  it('lists every alert with the issuer named, flood products included (#51): one place for official products', () => {
+    expect(officialAlerts(s)).toEqual([{ event: 'Wind Advisory', kind: 'advisory', now: true, when: 'Until 8 PM' },
+                                       { event: 'Flood Watch', kind: 'watch', now: false, when: 'From 11 PM until 5 PM Wed' }]);
     const h = html(s);
-    expect(h).toContain('<summary aria-label="National Weather Service: 1 weather advisory: Wind advisory">');
+    expect(h).toContain('<summary aria-label="National Weather Service: 1 watch · 1 advisory: Flood watch · Wind advisory">');
     expect(h.indexOf('nws-alerts')).toBeLessThan(h.indexOf('id="today-h"'));
-    expect(h.slice(h.indexOf('nws-alerts'), h.indexOf('id="today-h"'))).not.toContain('Flood Watch');
+    expect(h.match(/Flood Watch/g)).toHaveLength(1);                                     // not repeated in Street flood risk
   });
   it('no panel without alerts', () => { expect(html(stormWed())).not.toContain('nws-alerts'); });
 });

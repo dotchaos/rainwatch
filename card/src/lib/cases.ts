@@ -16,6 +16,21 @@ function addRain(s: Scenario, a: number, b: number, sev: 1 | 2 | 3, pHeavy = 0, 
   s.rainHours = [...(s.rainHours ?? []), { startHour: a, endHour: b, intensity: sev >= 2 ? 2 : 1 }].sort((x, y) => x.startHour - y.startHour) as Scenario['rainHours'];
   return s;
 }
+/** #51: the local flood level validated at this address and reached in most runs: the only state with an address-specific
+ *  instruction (action voice). Every hour already at the flood level in 30%+ of runs is raised to 60%. */
+export function validatedLocal(s: Scenario) {
+  s.evidence!.floodValidated = true;
+  s.evidence!.pFlood = s.evidence!.pFlood!.map(p => p !== null && p >= 0.1 ? Math.max(p, 0.6) : p);
+  return s;
+}
+/** An official NWS product, as the engine sends it: in `alerts` (the NWS module) and, for flood products, `official`. */
+export function withOfficial(s: Scenario, event: string, startHour: number, endHour: number) {
+  const flood = /^(Flash Flood|Flood) (Warning|Watch|Advisory)$/.test(event);
+  s.evidence ??= { pHeavy: [], floodValidated: false };                 // a card without rain evidence (engine, #51)
+  s.evidence!.alerts = [...(s.evidence!.alerts ?? []), { event, startHour, endHour, flood }];
+  if (flood) s.evidence!.official = [...(s.evidence!.official ?? []), { event, startHour, endHour }];
+  return s;
+}
 export const heroCases: { id: string; title: string; s: Scenario }[] = [
   { id: 'spike', title: 'Brief heavy shower now; consequential storm Wednesday',
     s: addRain(base(), 0, 1, 3, 0.27, 0.16) },                                   // the 11:39 AM live case
@@ -23,7 +38,7 @@ export const heroCases: { id: string; title: string; s: Scenario }[] = [
     s: addRain(base(), 0, 3, 1) },
   { id: 'warning', title: 'Flash Flood Warning now; storm Wednesday too',
     s: (() => { const s = addRain(base(), 0, 4, 3, 0.8, 0.6, 'higher'); addRain(s, 4, 6, 1);
-                s.evidence!.official = [{ event: 'Flash Flood Warning', startHour: 0, endHour: 6 }]; return s; })() },
+                return withOfficial(s, 'Flash Flood Warning', 0, 6); })() },
   { id: 'similar', title: 'Two similar storms: Tuesday and Wednesday',
     s: (() => { const s = base(), w = s.timeline!.intervals.filter(p => p.startHour < 50);
                 for (const p of w) addRain(s, p.startHour - 30, Math.min(p.endHour, 50) - 30, p.severity as 1 | 2 | 3,
@@ -66,7 +81,7 @@ export function shiftEarlier(s: Scenario, by: number) {
   s.unknownHours = [...(mv(s.unknownHours) ?? []), { startHour: 72 - by, endHour: 72 }];
   return s;
 }
-const flood = (s: Scenario) => { s.evidence!.official = [{ event: 'Flood Watch', startHour: 38, endHour: 60 }]; return s; };
+const flood = (s: Scenario) => withOfficial(s, 'Flood Watch', 38, 60);
 const clipAt = (s: Scenario, h: number) => {
   s.timeline!.intervals = s.timeline!.intervals.filter(p => p.startHour < h).map(p => ({ ...p, endHour: Math.min(p.endHour, h) }));
   s.rainHours = s.rainHours?.filter(p => p.startHour < h).map(p => ({ ...p, endHour: Math.min(p.endHour, h) })); return s;
@@ -77,7 +92,8 @@ export const narrativeCases: { id: string; title: string; s: Scenario }[] = [
   { id: 'about', title: 'Same storm, timing marked more certain, hours away', s: timingSure(likelyHeavy()) },
   { id: 'near', title: 'Same storm, timing more certain, rain started and heavy in 3 h', s: timingSure(shiftEarlier(likelyHeavy(), 41)) },
   { id: 'near-coarse', title: 'Same, within radar range but timing approximate (no exactness)', s: shiftEarlier(likelyHeavy(), 41) },
-  { id: 'watch', title: 'Flood Watch for Wednesday, approximate timing (action)', s: flood(base()) },
+  { id: 'watch', title: 'Flood Watch for Wednesday, approximate timing (official product, local risk unvalidated)', s: flood(base()) },
+  { id: 'validated', title: 'Local flood level validated and likely Wednesday (action)', s: validatedLocal(base()) },
   { id: 'watch-sure', title: 'Flood Watch for Wednesday, timing more certain', s: timingSure(flood(base())) },
   { id: 'storm', title: 'Extreme storm fixture: Flood Watch, rain now', s: byId('storm') },
   { id: 'storm-sure', title: 'Extreme storm, timing more certain (two peaks)', s: timingSure(byId('storm')) },

@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { isUnknown, knownUntil } from './rules';
-import { coarseAt, hourClass, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, sevAt, type EventHero } from './derive';
+import { coarseAt, hourClass, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, sevAt, IF_PRONE, type EventHero } from './derive';
 
 /**
  * Today First (PR B). The homepage is composed from one forecast state: every piece here reads the same derivations
@@ -94,26 +94,20 @@ export function goingOutside(s: Scenario): GoingOutside {
 }
 
 /* ---------- Property flooding: No elevated signal / Potential localized flooding / Validated preparation ---------- */
+/** Rainwatch's own local signal only (#51, Dec 1 2026). Official NWS flood products are a separate signal, shown with
+ *  their own source, times and urgency in the NWS module (officialAlerts), never here and never as a local state. */
 export interface PropertyFlood {
-  /** none: no elevated signal · potential: a model signal, not validated here (never phrased as an instruction) ·
-   *  validated: the local flood level is validated at this address and likely reached · official: an NWS product. */
-  state: 'none' | 'potential' | 'validated' | 'official';
+  /** none: no elevated signal · potential: a model signal, not validated here (preparation is conditional, never an
+   *  instruction for this address) · validated: the local flood level is validated at this address and likely reached. */
+  state: 'none' | 'potential' | 'validated';
   label: string; source: string | null; action: string | null; caveat: string | null;
   evidence: { label: string; value: string }[];
 }
 /** Only for an address with a flood site (flood levels in the evidence, or a flood-hazard card). */
 export const hasFloodSite = (s: Scenario) => s.hazard === 'flood' || s.evidence?.pFlood !== undefined;
 
-/** An unvalidated signal never becomes an instruction: the hero's preparation line, said as an option, with its timing
- *  untouched ("Prepare flood barriers before 6 AM" → "If you use flood barriers, have them ready before 6 AM"). */
-export function asOption(action: string): string {
-  return action
-    .replace(/^Prepare flood barriers /, 'If you use flood barriers, have them ready ')
-    .replace(/^Check flood barriers now, /, 'If you use flood barriers, check them now, ')
-    .replace(/^Consider checking flood barriers /, 'If you use flood barriers, consider checking them ')
-    .replace(/^Keep flood barriers in place; /, 'If your flood barriers are up, keep them in place; ');
-}
-
+/** The panel says what the hero says: the hero's preparation line (an instruction only in action voice, otherwise
+ *  conditional, #51), the same caveat and evidence. */
 export function propertyFlood(s: Scenario, e: EventHero | null = eventHero(s)): PropertyFlood | null {
   if (!hasFloodSite(s)) return null;
   const a = e?.kind === 'storm' ? e.advisory : undefined;
@@ -121,12 +115,10 @@ export function propertyFlood(s: Scenario, e: EventHero | null = eventHero(s)): 
   const action = a?.action ?? (n?.action?.icon === 'shield' ? n.action.text : null);
   if (!action) return { state: 'none', label: 'No elevated signal', source: null, action: null, caveat: null, evidence: [] };
   const risk = a ? a.risk : Boolean(n?.action?.risk), evidence = a?.evidence ?? [];
-  const official = evidence.find(x => x.label === 'National Weather Service')?.value;
-  // "risk" is the hero's action voice: an official product, or a flood level validated at this address (stormVoice)
-  if (risk && official) return { state: 'official', label: `${official} in effect`, source: 'National Weather Service', action, caveat: a?.caveat ?? null, evidence };
+  // "risk" is the hero's action voice: a flood level validated at this address and likely (stormVoice)
   if (risk && s.evidence?.floodValidated) return { state: 'validated', label: 'Localized flooding likely at this address', source: 'Rainwatch, validated local level', action, caveat: null, evidence };
   return { state: 'potential', label: 'Potential localized flooding', source: 'Rainwatch model signal · not an official warning',
-           action: asOption(action), caveat: a?.caveat ?? n?.note ?? null, evidence };
+           action: n ? IF_PRONE + '.' : action, caveat: a?.caveat ?? n?.note ?? null, evidence };
 }
 
 /* ---------- Today timeline: rain at the resolution its source reports ---------- */
@@ -351,12 +343,13 @@ export interface OfficialAlert { event: string; kind: AlertKind; when: string; n
 /** The NWS product type, from the event name's own last word (never inferred from severity). */
 export const alertKind = (event: string): AlertKind => /Warning$/.test(event) ? 'warning' : /Watch$/.test(event) ? 'watch'
   : /Advisory$/.test(event) ? 'advisory' : /Statement$/.test(event) ? 'statement' : 'other';
-/** Non-flood alerts in force or coming within the card's range. Flood products appear in Street flood risk (official
- *  state), so they are not repeated here. Wording is the alert's own event name; times from its own NWS record
- *  (ends, else expires: "Expires …"); "Until further notice" only when NWS gave no end or expiry time. */
-/** `withFlood`: also the flood products (the stale card, which has no Flood risk section to show them in). */
-export function officialAlerts(s: Scenario, withFlood = false): OfficialAlert[] {
-  return (s.evidence?.alerts ?? []).filter(a => withFlood || !a.flood).map(a => {
+/** Every NWS alert in force or coming within the card's range, flood products included (#51, Dec 1 2026: official
+ *  authority is its own signal, shown here with its source, times and urgency; Street flood risk is Rainwatch's local
+ *  signal only). An alert whose time has passed on an aged card is dropped (its end is the engine's clipped endHour).
+ *  Wording is the alert's own event name; times from its own NWS record (ends, else expires: "Expires …");
+ *  "Until further notice" only when NWS gave no end or expiry time. */
+export function officialAlerts(s: Scenario): OfficialAlert[] {
+  return (s.evidence?.alerts ?? []).filter(a => a.open || a.endHour > nowAt(s)).map(a => {
     const now = a.startHour <= nowAt(s) + 0.5;
     // times from the alert's own NWS record (Nov 22); endHour is clipped to the card's window and is only a fallback
     // for cards built before the record's times were passed through

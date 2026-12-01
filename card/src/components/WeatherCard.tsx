@@ -57,10 +57,11 @@ export function NowAndNext({ s }: { s: Scenario }) {
 }
 
 
-/** Official alerts from the National Weather Service, apart from Rainwatch's own signals: a neutral panel that names
- *  the issuer first. Flood products are in Flood risk instead (official state), so they are not repeated here. */
-function OfficialAlerts({ s, withFlood = false }: { s: Scenario; withFlood?: boolean }) {
-  const al = officialAlerts(s, withFlood), sum = alertSummary(al);
+/** Official alerts from the National Weather Service, apart from Rainwatch's own signals: a panel that names the
+ *  issuer first. Flood products are here too (#51): their urgency is the product's own (warnings and watches keep the
+ *  stronger treatment), independent of Rainwatch's local flood signal in Street flood risk. */
+function OfficialAlerts({ s }: { s: Scenario }) {
+  const al = officialAlerts(s), sum = alertSummary(al);
   if (!sum) return null;
   // warnings (and watches) keep a stronger treatment, and a warning starts open: it is never folded into a quiet summary
   const strong = sum.top === 'warning' || sum.top === 'watch', Icon = strong ? TriangleAlert : Info;
@@ -101,8 +102,8 @@ function FloodRisk({ s }: { s: Scenario }) {
   const coastal = coastalFloodActive(s) ? <p className="coastal-note">Coastal flood advisories cover a different hazard.</p> : null;
   // no elevated signal: the section is left off the card entirely, coastal note included (Nov 22 decision)
   if (f.state === 'none') return null;
-  // a model signal reads as information (neutral panel, accent rule, droplets); only an official product or a validated
-  // local level gets the shield and the warning panel
+  // a model signal reads as information (neutral panel, accent rule, droplets); only a validated local level gets the
+  // shield and the warning panel (#51: an official product has its own panel, never this one)
   const Icon = f.state === 'potential' ? Droplets : ShieldAlert;
   return <section className={`todo todo-flood fstate-${f.state}`} aria-labelledby="flood-h">
     <h2 className="section-title" id="flood-h">Street flood risk</h2>
@@ -265,7 +266,7 @@ export function WeatherCard({ scenario: s, detailsHref, selected, nowMs, burst }
   // nothing time-sensitive is shown as current; official NWS products (with their own times) and the links stay
   if (isStale(s, nowMs)) return <article className="weather-card">
     <Header s={s} />
-    <OfficialAlerts s={s} withFlood />
+    <OfficialAlerts s={s} />
     <section className="stale-card" role="status">
       <h2 className="section-title">Forecast out of date</h2>
       <p>This forecast was made {s.observedAt.split('·').pop()!.trim()} and is too old to show as current. Going outside, Next rain, flood risk and the hourly forecast are hidden until a newer forecast loads.</p>

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
 import { daysAt, layoutLabels, showTimeline, tempScale, timeAt, validateScenario, windowLabel } from './rules';
+import { validatedLocal } from './cases';
 import { actionWindow, criticalWindows, deriveAlert, deriveDaysSummary, deriveInsight, jacketPlan, labelledWindows, rainEvents } from './derive';
 // these cases rewrite the fixtures' forecasts; the fixtures' hourly states (added for Next rain, Nov 29) describe the
 // originals, so they are dropped here (the cases ran without them before)
@@ -20,9 +21,13 @@ describe('every timing statement is derived from the forecast', () => {
     const s = byId('storm');
     expect(criticalWindows(s).map(w => w.label)).toEqual(['Thu 4–9 PM', 'Fri 8 AM–4 PM']);
     // v0.19: one storm; onset, heavy period and peaks are separate facts; the deadline is 2 h before heavy rain
-    expect(deriveAlert(s)).toEqual({ level: 'SANDBAGS · DRIVEWAY FLOOD RISK', headline: 'Protect your driveway before this afternoon.',
-      summary: 'Flood Watch from the National Weather Service. Rain has started and is expected to be heaviest this afternoon. '
-        + 'Around 2.1" is expected today, with localized flooding possible.' });
+    // the fixture's official Flood Watch is shown by the NWS module; local risk unvalidated: no driveway instruction (#51)
+    expect(deriveAlert(s)).toEqual({ level: 'POTENTIAL DRAINAGE FLOODING', headline: 'Heavy rain likely this afternoon.',
+      summary: 'Rain has started and is expected to be heaviest this afternoon. '
+        + 'Around 2.1" could fall today, with localized flooding possible.' });
+    expect(deriveAlert(validatedLocal(byId('storm')))).toEqual({ level: 'SANDBAGS · DRIVEWAY FLOOD RISK', headline: 'Protect your driveway before this afternoon.',
+      summary: 'Rain has started and is expected to be heaviest this afternoon. '
+        + 'Around 2.1" is expected today, with localized flooding likely.' });
     expect(deriveDaysSummary(s)).toBe('Worst today and tomorrow, easing Saturday');
   });
   it('heat: hottest period and outdoor window agree with the forecast', () => {
@@ -67,7 +72,7 @@ describe('every timing statement is derived from the forecast', () => {
   });
   it('calm: the fixture note is shown as written', () => expect(deriveInsight(byId('october'))?.headline).toBe('Great weather for getting outside'));
   it('moving the forecast moves the words', () => {
-    const s = byId('storm');   // timing marked more certain, so the words name hours (v0.25)
+    const s = validatedLocal(byId('storm'));   // timing marked more certain, so the words name hours (v0.25)
     s.timeline!.intervals = s.timeline!.intervals.map(p => ({ ...p, confidence: 'higher' as const }));
     s.timeline!.intervals = s.timeline!.intervals.map(p => p.startHour === 7 ? { ...p, startHour: 9 } : p.endHour === 7 ? { ...p, endHour: 9 } : p);
     expect(criticalWindows(s)[0].label).toBe('Thu 6–9 PM');

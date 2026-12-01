@@ -215,11 +215,11 @@ details.todo-row[open] .todo-chev{transform:rotate(90deg)}
 .todo-body{padding-top:12px}
 .todo-flood.quiet .todo-row{padding:0 2px}
 .flood-panel{border-radius:12px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:7px;background:#f4f6f7;border-left:5px solid #c98a2b}
-.fstate-validated .flood-panel,.fstate-official .flood-panel{border:2px solid #b4541f;background:#fff1e6}
+.fstate-validated .flood-panel{border:2px solid #b4541f;background:#fff1e6}
 .flood-label{display:flex;align-items:center;gap:9px;font-size:18px;color:#16232b}
 .flood-label svg{color:#9a6418;flex:none}
-.fstate-validated .flood-label,.fstate-official .flood-label{color:#7a3d10}
-.fstate-validated .flood-label svg,.fstate-official .flood-label svg{color:#b4541f}
+.fstate-validated .flood-label{color:#7a3d10}
+.fstate-validated .flood-label svg{color:#b4541f}
 .flood-source{font-size:14px;color:#4f5e67;margin:-3px 0 0 29px}
 .flood-action{font-size:16px;font-weight:600;color:#16232b;margin:2px 0 0;line-height:1.4}
 .flood-caveat{font-size:15px;color:#4f5e67;margin:0;line-height:1.4}
