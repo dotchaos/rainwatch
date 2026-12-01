@@ -37,7 +37,8 @@ export const outsideRange = (s: Scenario) => {
  *    in the six hours (pInside / pTouching, existing threshold). Rain boots keeps its rate test (the timeline's rung).
  *  - Clock times come only from hourly-resolved hours (radar). A model period's boundary is not an onset or an end:
  *    a rung that rests on model periods wholly inside the window reads "Sometime between 1 and 4 PM" ("Sometime
- *    before 4 PM" when the period starts now); one that rests on periods only partly inside the window, or on several
+ *    before 4 PM" when the period starts now; "Sometime after 10 PM" when likely periods also run past the window's
+ *    end); one that rests on periods only partly inside the window, or on several
  *    together, reads "Timing uncertain" ("Timing uncertain, not before 4 PM" when rain cannot begin earlier). Nothing
  *    is claimed past the six hours.
  *  Cards without `protection` (older cards, fixtures) keep the hour-by-hour rule. */
@@ -73,6 +74,12 @@ export function goingOutside(s: Scenario): GoingOutside {
     if (!iv || !coarseAt(s, h) || est.some(([x]) => x === iv.startHour)) continue;
     const ok = level === 1 ? iv.occurrenceClass === 'measurable' : Math.min(sevAt(s, h), 2) >= 2;
     if (ok) est.push([iv.startHour, iv.endHour]);
+  }
+  const inside = est.filter(([x, y]) => x >= from && y <= to), late = est.some(([x, y]) => x >= from && x < to && y > to);
+  // periods inside the window establish the call, and more are likely past its end: a bound, not an onset or an end
+  if (inside.length && late && est.every(([x]) => x >= from) && !(pr && level === 1 && pr.rainJacket === 'touching')) {
+    const A = Math.min(...inside.map(([x]) => x));
+    if (A > from) return { ...res, detail: `Sometime after ${clockOf(s, A)}` };
   }
   const partial = est.some(([x, y]) => x < from || y > to);
   if (!est.length || partial || (pr && level === 1 && pr.rainJacket === 'touching')) {

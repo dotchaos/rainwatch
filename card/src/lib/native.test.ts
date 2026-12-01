@@ -163,18 +163,19 @@ describe('rain under way in a model period', () => {
   });
 });
 
-describe('live forecast, Mon Nov 30 7:56 PM (tools/native_live_check.py)', () => {
-  const LIVE = card('live_20261201T0356Z');
+describe('live forecast, Mon Nov 30 8:01 PM (tools/native_live_check.py)', () => {
+  const LIVE = card('live_20261201T0401Z');
   it('Next rain: rain likely at some time in the 10 PM–4 AM periods, worded as a window', () => {
-    expect(headline(LIVE, nextRain(LIVE)!)!.text).toBe('Possible rain now · Light rain between 10 PM and 4 AM');
+    const h = headline(LIVE, nextRain(LIVE)!)!;
+    expect([h.text, h.summary]).toEqual(['Light rain overnight', 'Between 10 PM and 4 AM · About 0.03″']);
   });
   it('hourly icons show the periods\u2019 average (possible), not occurrence (likely)', () => {
-    expect([3, 4, 5].map(h => hourClass(LIVE, h))).toEqual(['possible', 'possible', 'possible']);
-    expect([3, 4, 5].map(h => periodClass(LIVE, h))).toEqual(['light', 'light', 'light']);
+    expect([2, 3, 4].map(h => hourClass(LIVE, h))).toEqual(['possible', 'possible', 'possible']);
+    expect([2, 3, 4].map(h => periodClass(LIVE, h))).toEqual(['light', 'light', 'light']);
   });
-  it('Going outside: Rain jacket for a period wholly inside the window, as a window', () => {
+  it('Going outside: Rain jacket from a period inside the window, with more past its end: a bound, not an onset', () => {
     expect(LIVE.protection![0].rainJacket).toBe('inside');
-    expect(goingOutside(LIVE)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Sometime between 10 PM and 1 AM' });
+    expect(goingOutside(LIVE)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Sometime after 10 PM' });
   });
 });
 

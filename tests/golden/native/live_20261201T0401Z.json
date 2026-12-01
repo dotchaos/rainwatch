@@ -3,9 +3,9 @@
  "title": "Live",
  "season": "November",
  "location": "18th & Shotwell",
- "observedAt": "Monday \u00b7 7:56 PM",
+ "observedAt": "Monday \u00b7 8:01 PM",
  "startDay": "Mon",
- "startHourLocal": 19,
+ "startHourLocal": 20,
  "hazard": "rain",
  "startDate": "2026-11-30",
  "current": {
@@ -33,12 +33,12 @@
   },
   {
    "hour": 3,
-   "temperatureF": 56,
+   "temperatureF": 55,
    "icon": "overcast"
   },
   {
    "hour": 4,
-   "temperatureF": 55,
+   "temperatureF": 56,
    "icon": "overcast"
   },
   {
@@ -58,12 +58,12 @@
   },
   {
    "hour": 8,
-   "temperatureF": 55,
+   "temperatureF": 54,
    "icon": "overcast"
   },
   {
    "hour": 9,
-   "temperatureF": 55,
+   "temperatureF": 54,
    "icon": "overcast"
   },
   {
@@ -73,42 +73,42 @@
   },
   {
    "hour": 11,
-   "temperatureF": 55,
+   "temperatureF": 54,
    "icon": "overcast"
   },
   {
    "hour": 12,
-   "temperatureF": 54,
+   "temperatureF": 55,
    "icon": "overcast"
   },
   {
    "hour": 13,
-   "temperatureF": 54,
+   "temperatureF": 56,
    "icon": "overcast"
   },
   {
    "hour": 14,
-   "temperatureF": 56,
+   "temperatureF": 58,
    "icon": "overcast"
   },
   {
    "hour": 15,
-   "temperatureF": 56,
+   "temperatureF": 59,
    "icon": "overcast"
   },
   {
    "hour": 16,
-   "temperatureF": 57,
+   "temperatureF": 60,
    "icon": "overcast"
   },
   {
    "hour": 17,
-   "temperatureF": 56,
+   "temperatureF": 57,
    "icon": "overcast"
   },
   {
    "hour": 18,
-   "temperatureF": 57,
+   "temperatureF": 59,
    "icon": "overcast"
   },
   {
@@ -118,12 +118,12 @@
   },
   {
    "hour": 20,
-   "temperatureF": 59,
+   "temperatureF": 57,
    "icon": "overcast"
   },
   {
    "hour": 21,
-   "temperatureF": 57,
+   "temperatureF": 55,
    "icon": "overcast"
   },
   {
@@ -138,22 +138,22 @@
   },
   {
    "hour": 24,
-   "temperatureF": 55,
+   "temperatureF": 54,
    "icon": "overcast"
   },
   {
    "hour": 25,
    "temperatureF": 54,
-   "icon": "overcast"
+   "icon": "clear-night"
   },
   {
    "hour": 26,
-   "temperatureF": 54,
+   "temperatureF": 53,
    "icon": "clear-night"
   },
   {
    "hour": 27,
-   "temperatureF": 53,
+   "temperatureF": 52,
    "icon": "clear-night"
   },
   {
@@ -173,7 +173,7 @@
   },
   {
    "hour": 31,
-   "temperatureF": 52,
+   "temperatureF": 51,
    "icon": "clear-night"
   },
   {
@@ -188,7 +188,7 @@
   },
   {
    "hour": 34,
-   "temperatureF": 51,
+   "temperatureF": 50,
    "icon": "clear-night"
   },
   {
@@ -198,22 +198,22 @@
   },
   {
    "hour": 36,
-   "temperatureF": 50,
-   "icon": "clear-night"
-  },
-  {
-   "hour": 37,
    "temperatureF": 51,
    "icon": "clear-day"
   },
   {
-   "hour": 38,
+   "hour": 37,
    "temperatureF": 55,
    "icon": "clear-day"
   },
   {
-   "hour": 39,
+   "hour": 38,
    "temperatureF": 58,
+   "icon": "clear-day"
+  },
+  {
+   "hour": 39,
+   "temperatureF": 60,
    "icon": "clear-day"
   },
   {
@@ -223,32 +223,32 @@
   },
   {
    "hour": 41,
-   "temperatureF": 60,
-   "icon": "clear-day"
+   "temperatureF": 61,
+   "icon": "partly-day"
   },
   {
    "hour": 42,
    "temperatureF": 61,
-   "icon": "partly-day"
-  },
-  {
-   "hour": 43,
-   "temperatureF": 61,
    "icon": "clear-day"
   },
   {
-   "hour": 44,
+   "hour": 43,
    "temperatureF": 60,
    "icon": "clear-day"
   },
   {
-   "hour": 45,
+   "hour": 44,
    "temperatureF": 59,
    "icon": "partly-day"
   },
   {
-   "hour": 46,
+   "hour": 45,
    "temperatureF": 58,
+   "icon": "clear-night"
+  },
+  {
+   "hour": 46,
+   "temperatureF": 57,
    "icon": "clear-night"
   },
   {
@@ -259,17 +259,17 @@
   {
    "hour": 48,
    "temperatureF": 57,
-   "icon": "clear-night"
+   "icon": "partly-night"
   },
   {
    "hour": 49,
-   "temperatureF": 57,
+   "temperatureF": 56,
    "icon": "partly-night"
   },
   {
    "hour": 50,
    "temperatureF": 56,
-   "icon": "partly-night"
+   "icon": "overcast"
   },
   {
    "hour": 51,
@@ -313,7 +313,7 @@
   },
   {
    "hour": 59,
-   "temperatureF": 56,
+   "temperatureF": 57,
    "icon": "overcast"
   },
   {
@@ -323,13 +323,13 @@
   },
   {
    "hour": 61,
-   "temperatureF": 57,
+   "temperatureF": 56,
    "icon": "overcast"
   },
   {
    "hour": 62,
    "temperatureF": 56,
-   "icon": "overcast"
+   "icon": "rain"
   },
   {
    "hour": 63,
@@ -338,12 +338,12 @@
   },
   {
    "hour": 64,
-   "temperatureF": 56,
+   "temperatureF": 55,
    "icon": "rain"
   },
   {
    "hour": 65,
-   "temperatureF": 55,
+   "temperatureF": 54,
    "icon": "rain"
   },
   {
@@ -353,13 +353,13 @@
   },
   {
    "hour": 67,
-   "temperatureF": 54,
+   "temperatureF": 55,
    "icon": "rain"
   },
   {
    "hour": 68,
-   "temperatureF": 55,
-   "icon": "rain"
+   "temperatureF": 56,
+   "icon": "overcast"
   },
   {
    "hour": 69,
@@ -383,7 +383,7 @@
   },
   {
    "hour": 73,
-   "temperatureF": 56,
+   "temperatureF": 55,
    "icon": "overcast"
   },
   {
@@ -393,17 +393,17 @@
   },
   {
    "hour": 75,
-   "temperatureF": 55,
-   "icon": "overcast"
-  },
-  {
-   "hour": 76,
    "temperatureF": 54,
    "icon": "overcast"
   },
   {
-   "hour": 77,
+   "hour": 76,
    "temperatureF": 55,
+   "icon": "overcast"
+  },
+  {
+   "hour": 77,
+   "temperatureF": 54,
    "icon": "overcast"
   },
   {
@@ -413,12 +413,12 @@
   },
   {
    "hour": 79,
-   "temperatureF": 54,
+   "temperatureF": 53,
    "icon": "overcast"
   },
   {
    "hour": 80,
-   "temperatureF": 53,
+   "temperatureF": 54,
    "icon": "overcast"
   },
   {
@@ -433,12 +433,12 @@
   },
   {
    "hour": 83,
-   "temperatureF": 54,
+   "temperatureF": 53,
    "icon": "overcast"
   },
   {
    "hour": 84,
-   "temperatureF": 53,
+   "temperatureF": 52,
    "icon": "overcast"
   },
   {
@@ -448,23 +448,23 @@
   },
   {
    "hour": 86,
-   "temperatureF": 52,
-   "icon": "overcast"
-  },
-  {
-   "hour": 87,
    "temperatureF": 53,
    "icon": "overcast"
   },
   {
-   "hour": 88,
+   "hour": 87,
    "temperatureF": 55,
+   "icon": "clear-day"
+  },
+  {
+   "hour": 88,
+   "temperatureF": 56,
    "icon": "clear-day"
   },
   {
    "hour": 89,
    "temperatureF": 56,
-   "icon": "clear-day"
+   "icon": "partly-day"
   },
   {
    "hour": 90,
@@ -474,17 +474,17 @@
   {
    "hour": 91,
    "temperatureF": 56,
-   "icon": "partly-day"
+   "icon": "clear-day"
   },
   {
    "hour": 92,
-   "temperatureF": 56,
+   "temperatureF": 55,
    "icon": "clear-day"
   },
   {
    "hour": 93,
-   "temperatureF": 55,
-   "icon": "clear-day"
+   "temperatureF": 54,
+   "icon": "clear-night"
   },
   {
    "hour": 94,
@@ -498,7 +498,7 @@
   },
   {
    "hour": 96,
-   "temperatureF": 54,
+   "temperatureF": 53,
    "icon": "clear-night"
   },
   {
@@ -515,18 +515,13 @@
    "hour": 99,
    "temperatureF": 53,
    "icon": "clear-night"
-  },
-  {
-   "hour": 100,
-   "temperatureF": 53,
-   "icon": "clear-night"
   }
  ],
  "days": [
   {
    "label": "Today",
    "description": "Rain at times",
-   "icon": "rain",
+   "icon": "possible-rain",
    "lowF": 54,
    "highF": 60,
    "rainIn": 0.01
@@ -534,9 +529,9 @@
   {
    "label": "Tomorrow",
    "description": "Rain at times",
-   "icon": "rain",
+   "icon": "possible-rain",
    "lowF": 52,
-   "highF": 59,
+   "highF": 60,
    "rainIn": 0.03
   },
   {
@@ -570,22 +565,22 @@
  },
  "rainHours": [
   {
-   "startHour": 63,
-   "endHour": 69,
+   "startHour": 62,
+   "endHour": 68,
    "intensity": 1
   }
  ],
  "provenance": {
   "type": "live",
-  "generated": "2026-12-01T03:56:03.909338+00:00",
+  "generated": "2026-12-01T04:01:39.394942+00:00",
   "note": "Live forecast from NWS, Open-Meteo models and radar. Not an official warning."
  },
  "timeline": {
   "title": "Rain outlook",
   "intervals": [
    {
-    "startHour": 63,
-    "endHour": 69,
+    "startHour": 62,
+    "endHour": 68,
     "severity": 1,
     "confidence": "unknown",
     "pattern": "steady"
@@ -594,11 +589,11 @@
  },
  "rainTotals": [
   {
-   "startHour": 63,
-   "endHour": 69,
+   "startHour": 62,
+   "endHour": 68,
    "medianIn": 0.27,
-   "fromHour": 53,
-   "toHour": 77
+   "fromHour": 52,
+   "toHour": 76
   }
  ],
  "rainBlocks": [
@@ -618,148 +613,138 @@
   },
   {
    "startHour": 2,
-   "endHour": 3,
-   "in": 0.006,
-   "res": 3,
-   "src": "model",
-   "blockStartHour": 0,
-   "blockEndHour": 3,
-   "partial": true
-  },
-  {
-   "startHour": 3,
-   "endHour": 6,
+   "endHour": 5,
    "in": 0.015,
    "res": 3,
    "src": "model"
   },
   {
-   "startHour": 6,
-   "endHour": 9,
+   "startHour": 5,
+   "endHour": 8,
    "in": 0.012,
    "res": 3,
    "src": "model"
   },
   {
-   "startHour": 9,
-   "endHour": 12,
+   "startHour": 8,
+   "endHour": 11,
    "in": 0.0,
    "res": 3,
    "src": "model"
   },
   {
-   "startHour": 12,
-   "endHour": 15,
+   "startHour": 11,
+   "endHour": 14,
    "in": 0.0,
    "res": 3,
    "src": "model"
   },
   {
-   "startHour": 15,
-   "endHour": 21,
+   "startHour": 14,
+   "endHour": 20,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 21,
-   "endHour": 27,
+   "startHour": 20,
+   "endHour": 26,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 27,
-   "endHour": 33,
+   "startHour": 26,
+   "endHour": 32,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 33,
-   "endHour": 39,
+   "startHour": 32,
+   "endHour": 38,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 39,
-   "endHour": 45,
+   "startHour": 38,
+   "endHour": 44,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 45,
-   "endHour": 51,
+   "startHour": 44,
+   "endHour": 50,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 51,
-   "endHour": 57,
+   "startHour": 50,
+   "endHour": 56,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 57,
-   "endHour": 63,
+   "startHour": 56,
+   "endHour": 62,
    "in": 0.039,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 63,
-   "endHour": 69,
+   "startHour": 62,
+   "endHour": 68,
    "in": 0.144,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 69,
-   "endHour": 75,
+   "startHour": 68,
+   "endHour": 74,
    "in": 0.009,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 75,
-   "endHour": 81,
+   "startHour": 74,
+   "endHour": 80,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 81,
-   "endHour": 87,
+   "startHour": 80,
+   "endHour": 86,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 87,
-   "endHour": 93,
+   "startHour": 86,
+   "endHour": 92,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 93,
-   "endHour": 99,
+   "startHour": 92,
+   "endHour": 98,
    "in": 0.0,
    "res": 6,
    "src": "model"
   },
   {
-   "startHour": 99,
-   "endHour": 101,
+   "startHour": 98,
+   "endHour": 100,
    "in": 0.0,
    "res": 6,
    "src": "model",
-   "blockStartHour": 99,
-   "blockEndHour": 105,
+   "blockStartHour": 98,
+   "blockEndHour": 104,
    "partial": true
   }
  ],
@@ -1351,9 +1336,9 @@
    0,
    0,
    0,
+   0.01,
+   0.01,
    0,
-   0.01,
-   0.01,
    0,
    0,
    0,
@@ -1439,7 +1424,7 @@
    {
     "event": "Beach Hazards Statement",
     "startHour": 0,
-    "endHour": 50,
+    "endHour": 49,
     "flood": false,
     "severity": "Moderate",
     "url": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e9e28e2653a0f27fa04391883214410f20e7e93f.001.1",
@@ -1450,13 +1435,7 @@
     "expires": "2026-12-02T21:00:00-08:00",
     "expiresText": "9 PM Wed"
    }
-  ],
-  "nearDisagree": {
-   "kind": "models_only",
-   "hours": 2,
-   "radarIn": 0.0,
-   "modelsIn": 0.18
-  }
+  ]
  },
  "rainSignals": {
   "measurableIn": 0.01,
@@ -1472,11 +1451,8 @@
   "hours": [
    {
     "hour": 0,
-    "state": "possible",
-    "occurrence": "possible",
-    "reasons": [
-     "ensemble"
-    ],
+    "state": "dry",
+    "reasons": [],
     "primary": "radar",
     "signals": {
      "radar": {
@@ -1484,52 +1460,25 @@
       "medianIn": 0.0,
       "window": "latest frame to end of hour"
      },
-     "ensemble": {
-      "interval": 0
-     },
-     "nws": {
-      "qpfIn": 0.0,
-      "pop": 0.09,
-      "classifies": false
-     }
-    },
-    "unavailable": []
-   },
-   {
-    "hour": 1,
-    "state": "possible",
-    "occurrence": "possible",
-    "reasons": [
-     "ensemble"
-    ],
-    "primary": "radar",
-    "signals": {
-     "radar": {
-      "pMeasurable": 0.015,
-      "medianIn": 0.0
-     },
-     "ensemble": {
-      "interval": 0
-     },
      "nws": {
       "qpfIn": 0.0,
       "pop": 0.17,
       "classifies": false
      }
     },
-    "unavailable": []
+    "unavailable": [
+     "ensemble"
+    ]
    },
    {
-    "hour": 2,
-    "state": "possible",
-    "occurrence": "possible",
-    "reasons": [
-     "ensemble"
-    ],
-    "primary": "ens",
+    "hour": 1,
+    "state": "dry",
+    "reasons": [],
+    "primary": "radar",
     "signals": {
-     "ensemble": {
-      "interval": 0
+     "radar": {
+      "pMeasurable": 0.178,
+      "medianIn": 0.002
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1537,10 +1486,12 @@
       "classifies": false
      }
     },
-    "unavailable": []
+    "unavailable": [
+     "ensemble"
+    ]
    },
    {
-    "hour": 3,
+    "hour": 2,
     "state": "possible",
     "occurrence": "measurable",
     "reasons": [
@@ -1560,7 +1511,7 @@
     "unavailable": []
    },
    {
-    "hour": 4,
+    "hour": 3,
     "state": "possible",
     "occurrence": "measurable",
     "reasons": [
@@ -1580,7 +1531,7 @@
     "unavailable": []
    },
    {
-    "hour": 5,
+    "hour": 4,
     "state": "possible",
     "occurrence": "measurable",
     "reasons": [
@@ -1600,7 +1551,7 @@
     "unavailable": []
    },
    {
-    "hour": 6,
+    "hour": 5,
     "state": "possible",
     "occurrence": "measurable",
     "reasons": [
@@ -1620,7 +1571,7 @@
     "unavailable": []
    },
    {
-    "hour": 7,
+    "hour": 6,
     "state": "possible",
     "occurrence": "measurable",
     "reasons": [
@@ -1640,7 +1591,7 @@
     "unavailable": []
    },
    {
-    "hour": 8,
+    "hour": 7,
     "state": "possible",
     "occurrence": "measurable",
     "reasons": [
@@ -1660,7 +1611,7 @@
     "unavailable": []
    },
    {
-    "hour": 9,
+    "hour": 8,
     "state": "dry",
     "occurrence": "possible",
     "reasons": [],
@@ -1678,7 +1629,7 @@
     "unavailable": []
    },
    {
-    "hour": 10,
+    "hour": 9,
     "state": "dry",
     "occurrence": "possible",
     "reasons": [],
@@ -1696,7 +1647,7 @@
     "unavailable": []
    },
    {
-    "hour": 11,
+    "hour": 10,
     "state": "dry",
     "occurrence": "possible",
     "reasons": [],
@@ -1708,6 +1659,24 @@
      "nws": {
       "qpfIn": 0.0,
       "pop": 0.05,
+      "classifies": false
+     }
+    },
+    "unavailable": []
+   },
+   {
+    "hour": 11,
+    "state": "dry",
+    "occurrence": "dry",
+    "reasons": [],
+    "primary": "ens",
+    "signals": {
+     "ensemble": {
+      "interval": 4
+     },
+     "nws": {
+      "qpfIn": 0.0,
+      "pop": 0.04,
       "classifies": false
      }
     },
@@ -1743,7 +1712,7 @@
      },
      "nws": {
       "qpfIn": 0.0,
-      "pop": 0.04,
+      "pop": 0.03,
       "classifies": false
      }
     },
@@ -1757,11 +1726,11 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 4
+      "interval": 5
      },
      "nws": {
       "qpfIn": 0.0,
-      "pop": 0.03,
+      "pop": 0.02,
       "classifies": false
      }
     },
@@ -1779,7 +1748,7 @@
      },
      "nws": {
       "qpfIn": 0.0,
-      "pop": 0.02,
+      "pop": 0.01,
       "classifies": false
      }
     },
@@ -1833,7 +1802,7 @@
      },
      "nws": {
       "qpfIn": 0.0,
-      "pop": 0.01,
+      "pop": 0.0,
       "classifies": false
      }
     },
@@ -1865,7 +1834,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 5
+      "interval": 6
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1973,7 +1942,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 6
+      "interval": 7
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2081,7 +2050,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 7
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2189,7 +2158,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 8
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2297,7 +2266,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 9
+      "interval": 10
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2405,7 +2374,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 10
+      "interval": 11
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2507,17 +2476,19 @@
    },
    {
     "hour": 56,
-    "state": "dry",
-    "occurrence": "dry",
-    "reasons": [],
+    "state": "possible",
+    "occurrence": "measurable",
+    "reasons": [
+     "ensemble"
+    ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 11
+      "interval": 12
      },
      "nws": {
       "qpfIn": 0.0,
-      "pop": 0.0,
+      "pop": 0.11,
       "classifies": false
      }
     },
@@ -2625,7 +2596,7 @@
    },
    {
     "hour": 62,
-    "state": "possible",
+    "state": "measurable",
     "occurrence": "measurable",
     "reasons": [
      "ensemble"
@@ -2633,11 +2604,11 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 12
+      "interval": 13
      },
      "nws": {
-      "qpfIn": 0.0,
-      "pop": 0.11,
+      "qpfIn": 0.012,
+      "pop": 0.62,
       "classifies": false
      }
     },
@@ -2745,19 +2716,19 @@
    },
    {
     "hour": 68,
-    "state": "measurable",
-    "occurrence": "measurable",
+    "state": "possible",
+    "occurrence": "possible",
     "reasons": [
      "ensemble"
     ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 13
+      "interval": 14
      },
      "nws": {
-      "qpfIn": 0.012,
-      "pop": 0.62,
+      "qpfIn": 0.023,
+      "pop": 0.77,
       "classifies": false
      }
     },
@@ -2873,11 +2844,11 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 14
+      "interval": 15
      },
      "nws": {
-      "qpfIn": 0.023,
-      "pop": 0.77,
+      "qpfIn": 0.017,
+      "pop": 0.84,
       "classifies": false
      }
     },
@@ -2985,19 +2956,17 @@
    },
    {
     "hour": 80,
-    "state": "possible",
+    "state": "dry",
     "occurrence": "possible",
-    "reasons": [
-     "ensemble"
-    ],
+    "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 15
+      "interval": 16
      },
      "nws": {
-      "qpfIn": 0.017,
-      "pop": 0.84,
+      "qpfIn": 0.015,
+      "pop": 0.76,
       "classifies": false
      }
     },
@@ -3096,16 +3065,16 @@
    {
     "hour": 86,
     "state": "dry",
-    "occurrence": "possible",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 16
+      "interval": 17
      },
      "nws": {
-      "qpfIn": 0.015,
-      "pop": 0.76,
+      "qpfIn": 0.005,
+      "pop": 0.65,
       "classifies": false
      }
     },
@@ -3209,11 +3178,11 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 17
+      "interval": 18
      },
      "nws": {
-      "qpfIn": 0.005,
-      "pop": 0.65,
+      "qpfIn": 0.002,
+      "pop": 0.15,
       "classifies": false
      }
     },
@@ -3317,11 +3286,11 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "interval": 18
+      "interval": 19
      },
      "nws": {
-      "qpfIn": 0.002,
-      "pop": 0.15,
+      "qpfIn": 0.0,
+      "pop": 0.07,
       "classifies": false
      }
     },
@@ -3344,31 +3313,13 @@
      }
     },
     "unavailable": []
-   },
-   {
-    "hour": 100,
-    "state": "dry",
-    "occurrence": "dry",
-    "reasons": [],
-    "primary": "ens",
-    "signals": {
-     "ensemble": {
-      "interval": 19
-     },
-     "nws": {
-      "qpfIn": 0.0,
-      "pop": 0.07,
-      "classifies": false
-     }
-    },
-    "unavailable": []
    }
   ],
-  "dryUntilHour": null,
+  "dryUntilHour": 2,
   "intervals": [
    {
-    "startHour": 0,
-    "endHour": 3,
+    "startHour": -1,
+    "endHour": 2,
     "hours": 3,
     "members": 122,
     "configuredMembers": 122,
@@ -3397,8 +3348,8 @@
     "averageClass": "possible"
    },
    {
-    "startHour": 3,
-    "endHour": 6,
+    "startHour": 2,
+    "endHour": 5,
     "hours": 3,
     "members": 122,
     "configuredMembers": 122,
@@ -3427,8 +3378,8 @@
     "averageClass": "possible"
    },
    {
-    "startHour": 6,
-    "endHour": 9,
+    "startHour": 5,
+    "endHour": 8,
     "hours": 3,
     "members": 122,
     "configuredMembers": 122,
@@ -3457,8 +3408,8 @@
     "averageClass": "possible"
    },
    {
-    "startHour": 9,
-    "endHour": 12,
+    "startHour": 8,
+    "endHour": 11,
     "hours": 3,
     "members": 122,
     "configuredMembers": 122,
@@ -3487,8 +3438,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 12,
-    "endHour": 15,
+    "startHour": 11,
+    "endHour": 14,
     "hours": 3,
     "members": 122,
     "configuredMembers": 122,
@@ -3517,8 +3468,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 15,
-    "endHour": 21,
+    "startHour": 14,
+    "endHour": 20,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3547,8 +3498,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 21,
-    "endHour": 27,
+    "startHour": 20,
+    "endHour": 26,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3577,8 +3528,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 27,
-    "endHour": 33,
+    "startHour": 26,
+    "endHour": 32,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3607,8 +3558,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 33,
-    "endHour": 39,
+    "startHour": 32,
+    "endHour": 38,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3637,8 +3588,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 39,
-    "endHour": 45,
+    "startHour": 38,
+    "endHour": 44,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3667,8 +3618,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 45,
-    "endHour": 51,
+    "startHour": 44,
+    "endHour": 50,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3697,8 +3648,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 51,
-    "endHour": 57,
+    "startHour": 50,
+    "endHour": 56,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3727,8 +3678,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 57,
-    "endHour": 63,
+    "startHour": 56,
+    "endHour": 62,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3757,8 +3708,8 @@
     "averageClass": "possible"
    },
    {
-    "startHour": 63,
-    "endHour": 69,
+    "startHour": 62,
+    "endHour": 68,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3787,8 +3738,8 @@
     "averageClass": "measurable"
    },
    {
-    "startHour": 69,
-    "endHour": 75,
+    "startHour": 68,
+    "endHour": 74,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3817,8 +3768,8 @@
     "averageClass": "possible"
    },
    {
-    "startHour": 75,
-    "endHour": 81,
+    "startHour": 74,
+    "endHour": 80,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3847,8 +3798,8 @@
     "averageClass": "possible"
    },
    {
-    "startHour": 81,
-    "endHour": 87,
+    "startHour": 80,
+    "endHour": 86,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3877,8 +3828,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 87,
-    "endHour": 93,
+    "startHour": 86,
+    "endHour": 92,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3907,8 +3858,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 93,
-    "endHour": 99,
+    "startHour": 92,
+    "endHour": 98,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3937,8 +3888,8 @@
     "averageClass": "dry"
    },
    {
-    "startHour": 99,
-    "endHour": 105,
+    "startHour": 98,
+    "endHour": 104,
     "hours": 6,
     "members": 122,
     "configuredMembers": 122,
@@ -3972,79 +3923,50 @@
   {
    "fromHour": 0,
    "toHour": 6,
-   "pHourly": 0.02,
-   "pInside": 0.623,
-   "pTouching": 0.623,
-   "members": 122,
-   "basis": "members",
-   "rainJacket": "inside",
-   "insideIntervals": [
-    [
-     0,
-     3
-    ],
-    [
-     3,
-     6
-    ]
-   ],
-   "partialIntervals": []
-  },
-  {
-   "fromHour": 1,
-   "toHour": 7,
-   "pHourly": 0.02,
+   "pHourly": 0.178,
    "pInside": 0.557,
-   "pTouching": 0.697,
+   "pTouching": 0.648,
    "members": 122,
    "basis": "members",
    "rainJacket": "inside",
    "insideIntervals": [
     [
-     3,
-     6
+     2,
+     5
     ]
    ],
    "partialIntervals": [
     [
-     0,
-     3
-    ],
+     5,
+     8
+    ]
+   ]
+  },
+  {
+   "fromHour": 1,
+   "toHour": 7,
+   "pHourly": 0.178,
+   "pInside": 0.557,
+   "pTouching": 0.648,
+   "members": 122,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
     [
-     6,
-     9
+     2,
+     5
+    ]
+   ],
+   "partialIntervals": [
+    [
+     5,
+     8
     ]
    ]
   },
   {
    "fromHour": 2,
    "toHour": 8,
-   "pHourly": 0.0,
-   "pInside": 0.557,
-   "pTouching": 0.697,
-   "members": 122,
-   "basis": "members",
-   "rainJacket": "inside",
-   "insideIntervals": [
-    [
-     3,
-     6
-    ]
-   ],
-   "partialIntervals": [
-    [
-     0,
-     3
-    ],
-    [
-     6,
-     9
-    ]
-   ]
-  },
-  {
-   "fromHour": 3,
-   "toHour": 9,
    "pHourly": 0.0,
    "pInside": 0.648,
    "pTouching": 0.648,
@@ -4053,15 +3975,41 @@
    "rainJacket": "inside",
    "insideIntervals": [
     [
-     3,
-     6
+     2,
+     5
     ],
     [
-     6,
-     9
+     5,
+     8
     ]
    ],
    "partialIntervals": []
+  },
+  {
+   "fromHour": 3,
+   "toHour": 9,
+   "pHourly": 0.0,
+   "pInside": 0.508,
+   "pTouching": 0.648,
+   "members": 122,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     5,
+     8
+    ]
+   ],
+   "partialIntervals": [
+    [
+     2,
+     5
+    ],
+    [
+     8,
+     11
+    ]
+   ]
   },
   {
    "fromHour": 4,
@@ -4074,18 +4022,18 @@
    "rainJacket": "inside",
    "insideIntervals": [
     [
-     6,
-     9
+     5,
+     8
     ]
    ],
    "partialIntervals": [
     [
-     3,
-     6
+     2,
+     5
     ],
     [
-     9,
-     12
+     8,
+     11
     ]
    ]
   },
@@ -4094,47 +4042,47 @@
    "toHour": 11,
    "pHourly": 0.0,
    "pInside": 0.508,
-   "pTouching": 0.648,
-   "members": 122,
-   "basis": "members",
-   "rainJacket": "inside",
-   "insideIntervals": [
-    [
-     6,
-     9
-    ]
-   ],
-   "partialIntervals": [
-    [
-     3,
-     6
-    ],
-    [
-     9,
-     12
-    ]
-   ]
-  },
-  {
-   "fromHour": 6,
-   "toHour": 12,
-   "pHourly": 0.0,
-   "pInside": 0.508,
    "pTouching": 0.508,
    "members": 122,
    "basis": "members",
    "rainJacket": "inside",
    "insideIntervals": [
     [
-     6,
-     9
+     5,
+     8
     ],
     [
-     9,
-     12
+     8,
+     11
     ]
    ],
    "partialIntervals": []
+  },
+  {
+   "fromHour": 6,
+   "toHour": 12,
+   "pHourly": 0.0,
+   "pInside": 0.221,
+   "pTouching": 0.508,
+   "members": 122,
+   "basis": "members",
+   "rainJacket": "touching",
+   "insideIntervals": [
+    [
+     8,
+     11
+    ]
+   ],
+   "partialIntervals": [
+    [
+     5,
+     8
+    ],
+    [
+     11,
+     14
+    ]
+   ]
   }
  ],
  "_strip_check": [
@@ -4143,9 +4091,9 @@
    "complete": true,
    "wet_hours": 0,
    "top_intensity": 0,
-   "total_p10": 0.0,
-   "total_p50": 0.014,
-   "total_p90": 0.065,
+   "total_p10": 0.002,
+   "total_p50": 0.011,
+   "total_p90": 0.06,
    "sum_hourly_medians": 0.02,
    "strip_sum": 0,
    "runs_in_wet_hours": null,
@@ -4280,8 +4228,8 @@
  "_diagnostics": {
   "rain_periods": [
    {
-    "start": 63,
-    "end": 69,
+    "start": 62,
+    "end": 68,
     "bridged": false,
     "runs_with_break": 0.0,
     "pattern": "steady",
