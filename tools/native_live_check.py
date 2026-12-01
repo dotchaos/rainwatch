@@ -14,7 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from zoneinfo import ZoneInfo  # noqa: E402
 
-from rainwatch import forecast, gauges, nowcast, radar  # noqa: E402
+from rainwatch import forecast, nowcast  # noqa: E402
+from rainwatch.sources import gauges, radar  # noqa: E402
 from rainwatch.config import Config  # noqa: E402
 from rainwatch.model import UTC  # noqa: E402
 from rainwatch.net import session  # noqa: E402
