@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { timeAt } from './rules';
-import { CLASS_NAME, clockOf, coarseAt, criticalWindows, intervalAt, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, periodClass, sevAt, type PeriodClass } from './derive';
+import { CLASS_NAME, clockOf, coarseAt, criticalWindows, intervalAt, nextRainEnd, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, periodClass, sevAt, type PeriodClass } from './derive';
 // the hourly classification lives in derive.ts, shared with Looking ahead (Nov 30); re-exported for existing imports
 export { CLASS_NAME, hourClass, type PeriodClass };
 import { absHour } from './today';
@@ -101,7 +101,8 @@ export function periodAmount(xs: NativeInterval[], a: number, b: number): number
 export function coverageEnd(s: Scenario): number {
   const have = new Set((s.rainSignals?.hours ?? []).map(x => x.hour));
   let k = 0; while (have.has(k)) k++;
-  return k;
+  // never past Next rain's own horizon (seven local days, `nextRainDays`), though the daily rows run a day further
+  return Math.min(k, nextRainEnd(s));
 }
 
 export function nextRain(s: Scenario, nowMs?: number): NextRain | null {
@@ -340,14 +341,14 @@ export function dryStretch(s: Scenario, n: NextRain): string | null {
 }
 
 /** No rain event in the coverage (Nov 30): how far the forecast is dry. A forecast that reaches its normal horizon
- *  (the end of the daily rows) is simply dry through its last day ("Dry through Friday"); only an actual gap or a
+ *  (the end of its search, seven local days; the end of the daily rows on older cards) is simply dry through its last day ("Dry through Friday"); only an actual gap or a
  *  shortened forecast is called out, with the last hour known to be dry. */
 export function dryStatement(s: Scenario, n: NextRain): { text: string; note: string | null } {
   const gap = n.periods.find(p => p.cls !== 'dry');                  // only missing data can be left here
   const k = gap ? gap.start : n.to;
   if (k <= n.from + 1e-9) return { text: 'Rain forecast unavailable', note: 'No forecast data for the coming hours.' };
   const last = Math.ceil(k) - 1;
-  if (!gap && k >= stripEnd(s)) {
+  if (!gap && k >= Math.min(stripEnd(s), nextRainEnd(s))) {
     const d = calDay(s, last) - calDay(s, Math.floor(n.from));
     return { text: `Dry through ${d === 0 ? 'tonight' : d === 1 ? 'tomorrow' : fullDay[dayName(s, last)]}`, note: null };
   }

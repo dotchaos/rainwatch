@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 
+from .. import native
 from ..model import UTC, Series
 from ..net import get_json
 
@@ -51,17 +52,18 @@ def parse_deterministic(data: dict, key: str, label: str) -> Series:
 
 # 6 GMT days reach the end of the fifth local day at any time of day, in any time zone (was 5 before v0.13,
 # which covered 72 hours but usually stopped partway through day five).
-ENS_DAYS = 8        # GMT days: the rest of today through the end of the seventh local day (was 6 for five days)
+ENS_DAYS = 9        # GMT days: the rest of today through the end of the seventh future local day (today + 7)
 
 
 def fetch_ensembles(s, lat, lon, models: list[str], now: datetime | None = None) -> tuple[list[Series], list[str]]:
     out, errs = [], []
     for m in models:
         try:
-            # ENS_DAYS GMT days: the rest of today plus enough to reach the end of the seventh local day
+            # ENS_DAYS GMT days: the rest of today plus enough to reach the end of the seventh future local day
             ser = parse_ensemble(get_json(s, ENS, **_params(lat, lon, m, days=ENS_DAYS)), m)
             if now is not None:   # the run time the native schedule counts leads from (rainwatch/native.py)
                 ser.init, ser.init_basis = ensemble_run(s, lat, lon, m, now)
+                native.trim_to_run(ser, now)   # nothing past the reported run's documented end (PR #54)
             out.append(ser)
         except Exception as e:
             errs.append(f"ensemble {m}: {e}")

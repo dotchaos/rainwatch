@@ -27,11 +27,11 @@ def _live():
     return json.loads(out["live.json"]), json.loads(out["latest.json"])
 
 
-def test_seven_calendar_days_and_unknown_never_dry():
+def test_today_and_seven_future_days_unknown_never_dry():
     c, rep = _live()
-    assert len(c["days"]) == 7 and c["stripDays"] == 7 and [d["label"] for d in c["days"]][:2] == ["Today", "Tomorrow"]
+    assert len(c["days"]) == 8 and c["stripDays"] == 8 and [d["label"] for d in c["days"]][:2] == ["Today", "Tomorrow"]
     t0 = datetime.fromisoformat(rep["rows"][0]["t"]).astimezone(TZ)
-    end = datetime.combine(t0.date() + timedelta(days=7), datetime.min.time(), TZ)
+    end = datetime.combine(t0.date() + timedelta(days=8), datetime.min.time(), TZ)
     n = int((end - t0.replace(minute=0)).total_seconds() // 3600)
     assert len(rep["rows"]) + len(rep["strip_rows"]) >= n                  # rows through the end of day seven
     unknown = {h for u in c.get("unknownHours", []) for h in range(u["startHour"], u["endHour"])}
@@ -88,7 +88,7 @@ def test_strip_never_draws_a_wet_hour_as_dry():
 def test_strip_check_flags_contradictions_only():
     c, _ = _live()
     chk = c["_strip_check"]
-    assert len(chk) == 7
+    assert len(chk) == 8
     for d in chk:
         assert d["flags"] == [], d                                   # the fake forecast tells one story
     # a typically-heavy hour on a day whose median total is below one heavy hour is flagged
@@ -98,8 +98,8 @@ def test_strip_check_flags_contradictions_only():
 
 
 def test_fetches_enough_days_for_seven_calendar_days():
-    # GMT days from the start of today: the end of the seventh local day is at most 7 days and 13 hours later
-    assert openmeteo.ENS_DAYS >= 8 and conditions.FORECAST_DAYS >= 8
+    # GMT days from the start of today: the end of the seventh future local day is at most 8 days and 13 hours later
+    assert openmeteo.ENS_DAYS >= 9 and conditions.FORECAST_DAYS >= 9
 
 
 def test_strip_check_catches_an_overstating_strip():

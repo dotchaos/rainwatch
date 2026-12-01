@@ -29,8 +29,8 @@ module says so; nothing is extrapolated.
 | Current conditions | What is happening outside? | now | unchanged; observation research is separate |
 | Going outside | What should I wear or bring? | next 6 hours | Rain jacket / Rain boots (unchanged thresholds), clipped to the window |
 | Hourly forecast | How will weather evolve hour by hour? | next 72 hours | 72 hours; icons from the hourly class |
-| Next rain ("next weather event") | When is the next weather event? | 7 days | the whole available coverage, through the seventh local day (`stripDays`) |
-| Looking ahead (daily forecast) | What does a particular day look like? | 7 days | seven local days, today (not shown on the card) through the seventh |
+| Next rain ("next weather event") | When is the next weather event? | 7 days | seven local days from today (`nextRainDays`), within the available coverage |
+| Looking ahead (daily forecast) | What does a particular day look like? | 7 days | seven future local days, Tomorrow through the seventh (`stripDays` 8 includes today, not shown) |
 
 Conditional modules: official alerts (NWS products, as before), significant weather and property protection.
 - **Hero:** exceptional weather only. That means the flood storm hero, the heat hero with an alert, the heat-specific
@@ -170,12 +170,14 @@ Implementation: select the event and its consequence first (Upcoming event, belo
 **Built so far (v0.14):** awareness only, for an event two or more local days away that needs no different gear. Tomorrow and gear-changing events keep the plain day form ("Tomorrow · Around 0.1" of rain" / "Rain boots, beginning in the evening."). Anticipation and action modes wait until the voice has been tested on real weather.
 
 ## Daily rows (five from v0.13; seven with `stripDays`)
-- Seven local days since the seven-day coverage (the card's `stripDays`; older cards: five), one row each, on one
-  shared axis (local midnight to midnight). Today's row is not shown (Today First homepage). Today's hours before
-  now are empty, not dry.
+- Today and seven future local days since the seven-day coverage (the card's `stripDays` 8; older cards: five), one
+  row each, on one shared axis (local midnight to midnight). Today's row is not shown (Today First homepage), so seven
+  future days show. Today's hours before now are empty, not dry. The last row lies a day past Next rain's seven-day
+  search: rain there shows in Looking ahead while Next rain reads "Dry through" the day before.
 - Source coverage: each day's total uses the ensembles whose runs cover the whole local day; fewer than configured
   (a run that ends inside the week, such as ECMWF's 06/18 UTC runs at 144 h) is recorded on the row (`coverage`,
-  reduced coverage), never read as missing or dry. Hours no model covers are unknown: the day reads "Rain forecast
+  reduced coverage), never read as missing or dry. ECMWF values served past the reported run's documented end are
+  not pooled: their provenance is unresolved (see DECISIONS.md, Seven-day coverage). Hours no model covers are unknown: the day reads "Rain forecast
   incomplete" with no amount, and Next rain's dry statement stops there ("Forecast data is missing after that").
 - Days 6–7 lie in the 6-hour common intervals (native resolution); their words, strips and totals follow the same
   rules as the other days. The hourly forecast (72 h), Going outside (6 h) and the hazard decisions keep their

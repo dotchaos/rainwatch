@@ -628,11 +628,14 @@ export function hourlyIcon(s: Scenario, h: number, producer: string): string {
 
 /** Daily rows on cards that don't say (`stripDays`): five, as before the seven-day coverage. */
 export const STRIP_DAYS = 5;
-/** How many local days the daily rows (Looking ahead) and Next rain cover: the card's `stripDays` (seven since the
- *  seven-day coverage), else five. The hourly forecast (72 h), Going outside (6 h) and hazards keep their horizons. */
+/** How many local days the daily rows cover, today included: the card's `stripDays` (eight since the seven-day
+ *  coverage: today, hidden on the card, and seven future days), else five. The hourly forecast (72 h), Going outside (6 h) and hazards keep their horizons. */
 export const stripDayCount = (s: Scenario) => s.stripDays ?? STRIP_DAYS;
 /** Hour offset where the last local day ends: the end of the daily rows. */
 export const stripEnd = (s: Scenario) => 24 * stripDayCount(s) - s.startHourLocal;
+/** Hour offset where Next rain's search ends: seven local days from today (`nextRainDays`); older cards: the end of the
+ *  daily rows. Looking ahead shows today plus seven future days, so its last row lies past Next rain's search. */
+export const nextRainEnd = (s: Scenario) => s.nextRainDays ? 24 * s.nextRainDays - s.startHourLocal : stripEnd(s);
 /** The local days as hour-offset spans (today starts now). Unlike daysAt, not clipped to the graph's 72 hours. */
 export function stripDays(s: Scenario) {
   const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

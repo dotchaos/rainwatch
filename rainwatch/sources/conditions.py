@@ -88,7 +88,7 @@ def parse(data: dict) -> Conditions:
     return c
 
 
-FORECAST_DAYS = 8   # temperatures and sky for the seven daily rows (6 for five days; 5 before v0.13)
+FORECAST_DAYS = 9   # temperatures and sky through the seventh future day (6 for five days; 5 before v0.13)
 
 
 def fetch(s, lat: float, lon: float, tz: str) -> Conditions:

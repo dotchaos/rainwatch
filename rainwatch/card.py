@@ -34,7 +34,8 @@ HOURLY_EXT = True   # v0.26: ...extended through the five-day rows' hours, with 
 # config's heavy hour (0.20"), heavy above. Breakpoints provisional (John, Nov 15 2026). Shading: hybrid B, a
 # controlled trial (John, Nov 15 2026): the engine decides which hours are wet; how hard each is comes from the
 # probability-matched values of the runs over its wet stretch (rainwatch/shading.py), never lighter than light.
-STRIP_DAYS = 7      # daily rows (Looking ahead) and Next rain's reach: seven local days (was 5)
+STRIP_DAYS = 8      # daily rows: today (hidden on the card) and seven future local days (was 5)
+NEXT_RAIN_DAYS = 7  # Next rain's search horizon: seven local days from today (the card's `nextRainDays`)
 # Rainfall reconciliation (v0.16). Event totals take each event's own share of the runs' rain: its wet hours plus
 # the forecast-dry hours around it, up to halfway to the neighbouring event or the local day boundary, never into
 # missing data. The strip is shaded within each local day (not across a multi-day event), still scaled to the
@@ -798,7 +799,7 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
         **({"unknownHours": unknown} if unknown else {}),
         # daily rows (seven, the card's `stripDays`): rain through the end of the last local day, and every hour there
         # without a forecast
-        **({"stripDays": STRIP_DAYS} if st else {}),
+        **({"stripDays": STRIP_DAYS, "nextRainDays": NEXT_RAIN_DAYS} if st else {}),
         **({"rainHours": st["rainHours"], "unknownHours": st["unknownHours"]} if st and st["unknownHours"]
            else {"rainHours": st["rainHours"]} if st else {}),
         "provenance": {"type": "live", "generated": now.isoformat(),

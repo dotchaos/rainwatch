@@ -63,7 +63,7 @@ def _range(m: list[float] | None, v: float | None) -> tuple[float, float, float]
 
 
 MIN_HOURS = 73          # the card draws 72 hours from the current hour
-STRIP_DAYS = 7          # the card's daily rows run to the end of the seventh local day (seven-day coverage;
+STRIP_DAYS = 8          # local days with daily rows: today (not shown on the card) and seven future days (PR #54;
                         # five days from v0.13). Hourly (72 h), protection (6 h) and hazard horizons are unchanged.
 
 

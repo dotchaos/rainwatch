@@ -47,7 +47,8 @@ export function validateScenario(s: Scenario): string[] {
     if (!wet && !gap && PRECIP.has(icon) && !agedToday) errors.push(`${row.label} shows "${icon}" but the graph has no rain that day`);
   });
   if (s.days.length !== (s.rainHours ? nDays : 3)) errors.push(s.rainHours ? `Daily rows need exactly ${nDays} rows (stripDays)` : 'Exactly three daily outlook rows required');
-  if (s.stripDays !== undefined && ![5, 7].includes(s.stripDays)) errors.push('stripDays must be 5 or 7');
+  if (s.stripDays !== undefined && ![5, 8].includes(s.stripDays)) errors.push('stripDays must be 5 or 8 (today and seven future days)');
+  if (s.nextRainDays !== undefined && (s.nextRainDays < 1 || s.nextRainDays > nDays)) errors.push('nextRainDays must lie within the daily rows');
   if (s.rainHours) {
     const rh = [...s.rainHours].sort((a, b) => a.startHour - b.startHour);
     rh.forEach((r, k) => {

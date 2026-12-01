@@ -125,9 +125,12 @@ export interface Scenario {
    *  share of members with measurable rain in at least one interval wholly inside the window; `pTouching` adds the
    *  intervals only partly inside it (at either end). `rainJacket`: 'inside' (the hourly sources or pInside reach the
    *  threshold: the usual timing), 'touching' (only pTouching does: Rain jacket with uncertain timing), or null. */
-  /** Local days the daily rows (Looking ahead) and Next rain cover, from today: 7 since the seven-day coverage;
-   *  absent on older cards (5). The hourly forecast, Going outside and hazard horizons do not change with it. */
+  /** Local days the daily rows cover, today included: 8 since the seven-day coverage (today, not shown on the card,
+   *  and seven future days); absent on older cards (5). The hourly forecast, Going outside and hazard horizons do not
+   *  change with it. */
   stripDays?: number;
+  /** Next rain's search horizon in local days from today (7); absent on older cards (the daily rows' end). */
+  nextRainDays?: number;
   protection?: Protection[];
   rainBlocks?: { startHour: number; endHour: number; in: number; res: 1 | 3 | 6; partial?: boolean;
     /** Where the amount comes from (PR B): radar nowcast, the model blend, or NWS QPF. */

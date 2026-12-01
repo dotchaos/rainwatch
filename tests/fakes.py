@@ -93,11 +93,11 @@ def om_conditions(now: datetime, params: dict):
         d0 = now.astimezone(ZoneInfo(tz)).date()
         n = int(params.get("forecast_days", 5))      # like the real API: as many local days as asked for
         days = [(d0 + timedelta(days=k)).isoformat() for k in range(n)]
-        return {"timezone": tz, "daily": {"time": days, "temperature_2m_max": [64.0, 61.0, 66.0, 68.0, 63.0, 60.0, 62.0, 65.0][:n],
-                                          "temperature_2m_min": [52.0, 50.0, 53.0, 54.0, 51.0, 49.0, 50.0, 52.0][:n],
-                                          "weather_code": [61, 3, 2, 0, 3, 61, 2, 3][:n]}}
+        return {"timezone": tz, "daily": {"time": days, "temperature_2m_max": [64.0, 61.0, 66.0, 68.0, 63.0, 60.0, 62.0, 65.0, 63.0][:n],
+                                          "temperature_2m_min": [52.0, 50.0, 53.0, 54.0, 51.0, 49.0, 50.0, 52.0, 51.0][:n],
+                                          "weather_code": [61, 3, 2, 0, 3, 61, 2, 3, 3][:n]}}
     h0 = now.replace(minute=0, second=0, microsecond=0, tzinfo=None)
-    n = 200      # through the seventh local day (seven-day coverage)
+    n = 220      # through the seventh future local day (seven-day coverage)
     ts = [(h0 + timedelta(hours=i)).isoformat(timespec="minutes") for i in range(n)]
     return {"timezone": tz, "hourly": {"time": ts, "temperature_2m": [55.0 + 6 * math.sin(i / 24 * 2 * math.pi) for i in range(n)],
                                        "weather_code": [3] * n, "is_day": [int(14 <= (h0.hour + i) % 24 or (h0.hour + i) % 24 < 2) for i in range(n)]}}

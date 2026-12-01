@@ -69,7 +69,7 @@ def test_truncated_forecast_is_marked_unknown_not_dry():
     assert all("rainIn" not in d for d in c["days"][3:])
     assert all(p["endHour"] <= 40 for p in c.get("timeline", {}).get("intervals", []))
     # a day whose rain hours are partly missing never reads as an ordinary dry day
-    assert [d["description"] for d in c["days"]][1:] == ["Cloudy"] + ["Rain forecast incomplete"] * 5   # Sun fully known; Mon on cut
+    assert [d["description"] for d in c["days"]][1:] == ["Cloudy"] + ["Rain forecast incomplete"] * 6   # Sun fully known; Mon on cut
 
 
 def test_truncated_calm_forecast_never_promises_three_dry_days():

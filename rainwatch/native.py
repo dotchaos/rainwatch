@@ -52,6 +52,39 @@ SCHEDULES = {
 }
 LABELS = {"ecmwf": "ECMWF", "gfs": "GFS", "icon": "ICON"}
 
+# Documented run lengths by run hour (UTC), where a model's runs differ (PR #54). ECMWF's 06/18 UTC ensemble runs end at
+# 144 h (ECMWF open data: "For times 06z & 18z: 0 to 144 by 3"). Open-Meteo's Ensemble API serves ECMWF values past that
+# end (Dec 1 probe, tools/ecmwf_tail_probe.py: a 06 UTC run reported, values to 06 UTC + 354 h, ending exactly where the
+# 00 UTC run's 360 h would; the metadata's data_end_time is the 06 UTC run's end). No documented run-combination
+# mechanism covers the Ensemble API and it has no run parameter, so the tail's provenance is unresolved: it is not pooled.
+RUN_HOURS = {"ecmwf": {0: 360, 6: 144, 12: 360, 18: 144}}
+
+
+def documented_end(part, now: datetime) -> datetime | None:
+    """The end of the run the series reports, by its documented length; None when the model's runs don't differ.
+    With an unknown run time, the oldest plausible run is assumed, and its length if it were a short run."""
+    f = family(part.key)
+    if f not in RUN_HOURS:
+        return None
+    init = init_of(part, now)
+    h = RUN_HOURS[f].get(init.hour, 144) if getattr(part, "init", None) is not None else min(RUN_HOURS[f].values())
+    return init + timedelta(hours=h)
+
+
+def trim_to_run(part, now: datetime) -> None:
+    """Drop hours past the reported run's documented end from the members the engine pools (the series' as-served
+    values stay in `raw` for the archive). The hours become uncovered for that model: intervals and days it no longer
+    covers are pooled from the other models (reduced coverage), never read as dry or missing."""
+    end = documented_end(part, now)
+    if end is None:
+        return
+    cut = [t for t in part.members if t >= end]
+    for t in cut:
+        part.members.pop(t, None)
+        part.values.pop(t, None)
+    part.trimmed = {"after": end.isoformat(), "hours": len(cut),
+                    "reason": "past the reported run's documented end; provenance of later values unresolved"} if cut else None
+
 
 def family(key: str) -> str | None:
     f = key.removeprefix("ens:").split("_")[0]
@@ -232,5 +265,7 @@ def schedule_notes(parts: list, now: datetime) -> list[dict]:
             continue
         out.append({"model": model_name(p.key), "segments": SCHEDULES[f]["segments"], "status": SCHEDULES[f]["status"],
                     "note": SCHEDULES[f]["note"], "run": init_of(p, now).isoformat(),
-                    "runBasis": getattr(p, "init_basis", None) or f"unknown: oldest plausible run ({FALLBACK_AGE_H} h)"})
+                    "runBasis": getattr(p, "init_basis", None) or f"unknown: oldest plausible run ({FALLBACK_AGE_H} h)",
+                    **({"usedUntil": p.trimmed["after"], "excludedHours": p.trimmed["hours"], "excludedReason": p.trimmed["reason"]}
+                       if getattr(p, "trimmed", None) else {})})
     return out
