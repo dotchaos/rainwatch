@@ -34,7 +34,7 @@
   {
    "hour": 3,
    "temperatureF": 59,
-   "icon": "heavy-rain"
+   "icon": "rain"
   },
   {
    "hour": 4,
@@ -64,12 +64,12 @@
   {
    "hour": 9,
    "temperatureF": 59,
-   "icon": "overcast"
+   "icon": "rain"
   },
   {
    "hour": 10,
    "temperatureF": 58,
-   "icon": "overcast"
+   "icon": "rain"
   },
   {
    "hour": 11,
@@ -565,7 +565,7 @@
  "days": [
   {
    "label": "Today",
-   "description": "Heavy rain at times",
+   "description": "Rain, heavy at times possible",
    "icon": "heavy-rain",
    "lowF": 52,
    "highF": 64,
@@ -626,7 +626,7 @@
   },
   {
    "startHour": 4,
-   "endHour": 9,
+   "endHour": 11,
    "intensity": 1
   }
  ],
@@ -647,21 +647,7 @@
    },
    {
     "startHour": 2,
-    "endHour": 3,
-    "severity": 1,
-    "confidence": "unknown",
-    "pattern": "steady"
-   },
-   {
-    "startHour": 3,
-    "endHour": 4,
-    "severity": 2,
-    "confidence": "unknown",
-    "pattern": "steady"
-   },
-   {
-    "startHour": 4,
-    "endHour": 9,
+    "endHour": 11,
     "severity": 1,
     "confidence": "unknown",
     "pattern": "steady"
@@ -671,7 +657,7 @@
  "rainTotals": [
   {
    "startHour": 1,
-   "endHour": 9,
+   "endHour": 11,
    "medianIn": 0.79,
    "fromHour": 0,
    "toHour": 13
@@ -743,259 +729,154 @@
   },
   {
    "startHour": 23,
-   "endHour": 26,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 26,
    "endHour": 29,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 29,
-   "endHour": 32,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 32,
    "endHour": 35,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 35,
-   "endHour": 38,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 38,
    "endHour": 41,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 41,
-   "endHour": 44,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 44,
    "endHour": 47,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 47,
-   "endHour": 50,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 50,
    "endHour": 53,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 53,
-   "endHour": 56,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 56,
    "endHour": 59,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 59,
-   "endHour": 62,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 62,
    "endHour": 65,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 65,
-   "endHour": 68,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 68,
    "endHour": 71,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 71,
-   "endHour": 74,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 74,
    "endHour": 77,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 77,
-   "endHour": 80,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 80,
    "endHour": 83,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 83,
-   "endHour": 86,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 86,
    "endHour": 89,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 89,
-   "endHour": 92,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 92,
    "endHour": 95,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 95,
-   "endHour": 98,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 98,
    "endHour": 101,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 101,
-   "endHour": 104,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 104,
    "endHour": 107,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 107,
    "endHour": 109,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model",
    "blockStartHour": 107,
-   "blockEndHour": 110,
+   "blockEndHour": 113,
    "partial": true
   }
  ],
  "_peak_check": {
-  "ok": true,
+  "ok": false,
   "systems": [
    {
     "system": "ICON ensemble",
     "family": "ens:icon_seamless",
-    "in": 0.3,
-    "hour": 3,
+    "in": 0.05,
+    "hour": 1,
     "kind": "ensemble median of run peaks"
    },
    {
     "system": "HRRR",
     "family": "NCEP high-resolution (HRRR/NBM)",
-    "in": 0.22,
-    "hour": 3,
+    "in": 0.02,
+    "hour": 1,
     "kind": "heaviest hour"
    },
    {
     "system": "NBM",
     "family": "NCEP high-resolution (HRRR/NBM)",
-    "in": 0.22,
-    "hour": 3,
+    "in": 0.02,
+    "hour": 1,
     "kind": "heaviest hour"
    },
    {
     "system": "ECMWF",
     "family": "ecmwf",
-    "in": 0.22,
-    "hour": 3,
+    "in": 0.02,
+    "hour": 1,
+    "kind": "heaviest hour"
+   },
+   {
+    "system": "Radar nowcast",
+    "family": "radar",
+    "in": 0.176,
+    "hour": 1,
     "kind": "heaviest hour"
    }
   ],
-  "why": [],
-  "lo": 0.2,
-  "hi": 0.3,
-  "hour": 3,
-  "hourEnd": 3
- },
- "peakRate": {
-  "lo": 0.2,
-  "hi": 0.3,
-  "hour": 3,
-  "hourEnd": 3,
-  "systems": [
-   "ICON ensemble",
-   "HRRR",
-   "NBM",
-   "ECMWF"
+  "why": [
+   "values disagree beyond 1.5x"
   ]
  },
  "evidence": {
@@ -1003,7 +884,7 @@
    0.04,
    0.4,
    0,
-   0.6,
+   0,
    0,
    0,
    0,
@@ -1073,6 +954,80 @@
    0,
    0
   ],
+  "heavyBasis": [
+   "radar",
+   "radar",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average",
+   "interval average"
+  ],
   "heavyRuns": [
    [
     0,
@@ -1087,7 +1042,7 @@
     30
    ],
    [
-    18,
+    0,
     30
    ],
    [
@@ -1637,17 +1592,15 @@
       "medianIn": 0.01,
       "window": "latest frame to end of hour"
      },
-     "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
-     },
      "nws": {
       "qpfIn": 0.039,
       "pop": 0.8,
       "classifies": false
      }
     },
-    "unavailable": []
+    "unavailable": [
+     "ensemble"
+    ]
    },
    {
     "hour": 1,
@@ -1661,29 +1614,27 @@
       "pMeasurable": 0.986,
       "medianIn": 0.176
      },
-     "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
-     },
      "nws": {
       "qpfIn": 0.039,
       "pop": 0.8,
       "classifies": false
      }
     },
-    "unavailable": []
+    "unavailable": [
+     "ensemble"
+    ]
    },
    {
     "hour": 2,
     "state": "measurable",
+    "occurrence": "measurable",
     "reasons": [
      "ensemble"
     ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 1
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1696,14 +1647,14 @@
    {
     "hour": 3,
     "state": "measurable",
+    "occurrence": "measurable",
     "reasons": [
      "ensemble"
     ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.3
+      "interval": 1
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1716,14 +1667,14 @@
    {
     "hour": 4,
     "state": "measurable",
+    "occurrence": "measurable",
     "reasons": [
      "ensemble"
     ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 1
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1736,14 +1687,14 @@
    {
     "hour": 5,
     "state": "measurable",
+    "occurrence": "measurable",
     "reasons": [
      "ensemble"
     ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 2
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1756,14 +1707,14 @@
    {
     "hour": 6,
     "state": "measurable",
+    "occurrence": "measurable",
     "reasons": [
      "ensemble"
     ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 2
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1776,14 +1727,14 @@
    {
     "hour": 7,
     "state": "measurable",
+    "occurrence": "measurable",
     "reasons": [
      "ensemble"
     ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 2
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1796,14 +1747,14 @@
    {
     "hour": 8,
     "state": "measurable",
+    "occurrence": "measurable",
     "reasons": [
      "ensemble"
     ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 3
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1815,13 +1766,15 @@
    },
    {
     "hour": 9,
-    "state": "dry",
-    "reasons": [],
+    "state": "measurable",
+    "occurrence": "measurable",
+    "reasons": [
+     "ensemble"
+    ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 3
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1833,13 +1786,15 @@
    },
    {
     "hour": 10,
-    "state": "dry",
-    "reasons": [],
+    "state": "measurable",
+    "occurrence": "measurable",
+    "reasons": [
+     "ensemble"
+    ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 3
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1852,12 +1807,12 @@
    {
     "hour": 11,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 4
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1870,12 +1825,12 @@
    {
     "hour": 12,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 4
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1888,12 +1843,12 @@
    {
     "hour": 13,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 4
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1906,12 +1861,12 @@
    {
     "hour": 14,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 5
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1924,12 +1879,12 @@
    {
     "hour": 15,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 5
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1942,12 +1897,12 @@
    {
     "hour": 16,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 5
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1960,12 +1915,12 @@
    {
     "hour": 17,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 6
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1978,12 +1933,12 @@
    {
     "hour": 18,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 6
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1996,12 +1951,12 @@
    {
     "hour": 19,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 6
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2014,12 +1969,12 @@
    {
     "hour": 20,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 7
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2032,12 +1987,12 @@
    {
     "hour": 21,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 7
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2050,12 +2005,12 @@
    {
     "hour": 22,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 7
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2068,12 +2023,12 @@
    {
     "hour": 23,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2086,12 +2041,12 @@
    {
     "hour": 24,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2104,12 +2059,12 @@
    {
     "hour": 25,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2122,12 +2077,12 @@
    {
     "hour": 26,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2140,12 +2095,12 @@
    {
     "hour": 27,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2158,12 +2113,12 @@
    {
     "hour": 28,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2176,12 +2131,12 @@
    {
     "hour": 29,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2194,12 +2149,12 @@
    {
     "hour": 30,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2212,12 +2167,12 @@
    {
     "hour": 31,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2230,12 +2185,12 @@
    {
     "hour": 32,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2248,12 +2203,12 @@
    {
     "hour": 33,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2266,12 +2221,12 @@
    {
     "hour": 34,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2284,12 +2239,12 @@
    {
     "hour": 35,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2302,12 +2257,12 @@
    {
     "hour": 36,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2315,12 +2270,12 @@
    {
     "hour": 37,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2328,12 +2283,12 @@
    {
     "hour": 38,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2341,12 +2296,12 @@
    {
     "hour": 39,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2354,12 +2309,12 @@
    {
     "hour": 40,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2367,12 +2322,12 @@
    {
     "hour": 41,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2380,12 +2335,12 @@
    {
     "hour": 42,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2393,12 +2348,12 @@
    {
     "hour": 43,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2406,12 +2361,12 @@
    {
     "hour": 44,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2419,12 +2374,12 @@
    {
     "hour": 45,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2432,12 +2387,12 @@
    {
     "hour": 46,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2445,12 +2400,12 @@
    {
     "hour": 47,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2458,12 +2413,12 @@
    {
     "hour": 48,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2471,12 +2426,12 @@
    {
     "hour": 49,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2484,12 +2439,12 @@
    {
     "hour": 50,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2497,12 +2452,12 @@
    {
     "hour": 51,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2510,12 +2465,12 @@
    {
     "hour": 52,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2523,12 +2478,12 @@
    {
     "hour": 53,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2536,12 +2491,12 @@
    {
     "hour": 54,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2549,12 +2504,12 @@
    {
     "hour": 55,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2562,12 +2517,12 @@
    {
     "hour": 56,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2575,12 +2530,12 @@
    {
     "hour": 57,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2588,12 +2543,12 @@
    {
     "hour": 58,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2601,12 +2556,12 @@
    {
     "hour": 59,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2614,12 +2569,12 @@
    {
     "hour": 60,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2627,12 +2582,12 @@
    {
     "hour": 61,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2640,12 +2595,12 @@
    {
     "hour": 62,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2653,12 +2608,12 @@
    {
     "hour": 63,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2666,12 +2621,12 @@
    {
     "hour": 64,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2679,12 +2634,12 @@
    {
     "hour": 65,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2692,12 +2647,12 @@
    {
     "hour": 66,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2705,12 +2660,12 @@
    {
     "hour": 67,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2718,12 +2673,12 @@
    {
     "hour": 68,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2731,12 +2686,12 @@
    {
     "hour": 69,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2744,12 +2699,12 @@
    {
     "hour": 70,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2757,12 +2712,12 @@
    {
     "hour": 71,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2770,12 +2725,12 @@
    {
     "hour": 72,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2783,12 +2738,12 @@
    {
     "hour": 73,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2796,12 +2751,12 @@
    {
     "hour": 74,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2809,12 +2764,12 @@
    {
     "hour": 75,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2822,12 +2777,12 @@
    {
     "hour": 76,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2835,12 +2790,12 @@
    {
     "hour": 77,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2848,12 +2803,12 @@
    {
     "hour": 78,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2861,12 +2816,12 @@
    {
     "hour": 79,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2874,12 +2829,12 @@
    {
     "hour": 80,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2887,12 +2842,12 @@
    {
     "hour": 81,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2900,12 +2855,12 @@
    {
     "hour": 82,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2913,12 +2868,12 @@
    {
     "hour": 83,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2926,12 +2881,12 @@
    {
     "hour": 84,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2939,12 +2894,12 @@
    {
     "hour": 85,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2952,12 +2907,12 @@
    {
     "hour": 86,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2965,12 +2920,12 @@
    {
     "hour": 87,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2978,12 +2933,12 @@
    {
     "hour": 88,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2991,12 +2946,12 @@
    {
     "hour": 89,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -3004,12 +2959,12 @@
    {
     "hour": 90,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -3017,12 +2972,12 @@
    {
     "hour": 91,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -3030,12 +2985,12 @@
    {
     "hour": 92,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -3043,12 +2998,12 @@
    {
     "hour": 93,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -3056,12 +3011,12 @@
    {
     "hour": 94,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -3069,12 +3024,12 @@
    {
     "hour": 95,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -3082,12 +3037,12 @@
    {
     "hour": 96,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -3095,12 +3050,12 @@
    {
     "hour": 97,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -3108,12 +3063,12 @@
    {
     "hour": 98,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -3121,12 +3076,12 @@
    {
     "hour": 99,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -3134,12 +3089,12 @@
    {
     "hour": 100,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -3147,12 +3102,12 @@
    {
     "hour": 101,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -3160,12 +3115,12 @@
    {
     "hour": 102,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -3173,12 +3128,12 @@
    {
     "hour": 103,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -3186,12 +3141,12 @@
    {
     "hour": 104,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -3199,12 +3154,12 @@
    {
     "hour": 105,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -3212,12 +3167,12 @@
    {
     "hour": 106,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -3225,12 +3180,12 @@
    {
     "hour": 107,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 22
      }
     },
     "unavailable": []
@@ -3238,24 +3193,882 @@
    {
     "hour": 108,
     "state": "dry",
+    "occurrence": "dry",
     "reasons": [],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 22
      }
     },
     "unavailable": []
    }
   ],
-  "dryUntilHour": null
+  "dryUntilHour": null,
+  "intervals": [
+   {
+    "startHour": -1,
+    "endHour": 2,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 1.0,
+    "medianIn": 0.05,
+    "p10In": 0.05,
+    "p90In": 0.05,
+    "averageRate": {
+     "measurable": 1.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.017
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "measurable",
+    "averageClass": "measurable"
+   },
+   {
+    "startHour": 2,
+    "endHour": 5,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 1.0,
+    "medianIn": 0.4,
+    "p10In": 0.2,
+    "p90In": 0.4,
+    "averageRate": {
+     "measurable": 1.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.133
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "measurable",
+    "averageClass": "measurable"
+   },
+   {
+    "startHour": 5,
+    "endHour": 8,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 1.0,
+    "medianIn": 0.15,
+    "p10In": 0.15,
+    "p90In": 0.15,
+    "averageRate": {
+     "measurable": 1.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.05
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "measurable",
+    "averageClass": "measurable"
+   },
+   {
+    "startHour": 8,
+    "endHour": 11,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 1.0,
+    "medianIn": 0.05,
+    "p10In": 0.05,
+    "p90In": 0.05,
+    "averageRate": {
+     "measurable": 1.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.017
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "measurable",
+    "averageClass": "measurable"
+   },
+   {
+    "startHour": 11,
+    "endHour": 14,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 14,
+    "endHour": 17,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 17,
+    "endHour": 20,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 20,
+    "endHour": 23,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 23,
+    "endHour": 29,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 29,
+    "endHour": 35,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 35,
+    "endHour": 41,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 41,
+    "endHour": 47,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 47,
+    "endHour": 53,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 53,
+    "endHour": 59,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 59,
+    "endHour": 65,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 65,
+    "endHour": 71,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 71,
+    "endHour": 77,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 77,
+    "endHour": 83,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 83,
+    "endHour": 89,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 89,
+    "endHour": 95,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 95,
+    "endHour": 101,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 101,
+    "endHour": 107,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   },
+   {
+    "startHour": 107,
+    "endHour": 113,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average",
+    "occurrenceClass": "dry",
+    "averageClass": "dry"
+   }
+  ]
  },
+ "protection": [
+  {
+   "fromHour": 0,
+   "toHour": 6,
+   "pHourly": 0.95,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     2,
+     5
+    ]
+   ],
+   "partialIntervals": [
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  {
+   "fromHour": 1,
+   "toHour": 7,
+   "pHourly": 0.95,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     2,
+     5
+    ]
+   ],
+   "partialIntervals": [
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  {
+   "fromHour": 2,
+   "toHour": 8,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     2,
+     5
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "partialIntervals": []
+  },
+  {
+   "fromHour": 3,
+   "toHour": 9,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     5,
+     8
+    ]
+   ],
+   "partialIntervals": [
+    [
+     2,
+     5
+    ],
+    [
+     8,
+     11
+    ]
+   ]
+  },
+  {
+   "fromHour": 4,
+   "toHour": 10,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     5,
+     8
+    ]
+   ],
+   "partialIntervals": [
+    [
+     2,
+     5
+    ],
+    [
+     8,
+     11
+    ]
+   ]
+  },
+  {
+   "fromHour": 5,
+   "toHour": 11,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     5,
+     8
+    ],
+    [
+     8,
+     11
+    ]
+   ],
+   "partialIntervals": []
+  },
+  {
+   "fromHour": 6,
+   "toHour": 12,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     8,
+     11
+    ]
+   ],
+   "partialIntervals": [
+    [
+     5,
+     8
+    ],
+    [
+     11,
+     14
+    ]
+   ]
+  }
+ ],
  "_strip_check": [
   {
    "date": "2026-11-14",
    "complete": true,
-   "wet_hours": 8,
+   "wet_hours": 10,
    "top_intensity": 3,
    "total_p10": 0.586,
    "total_p50": 0.786,
@@ -3393,12 +4206,12 @@
   "rain_periods": [
    {
     "start": 1,
-    "end": 9,
+    "end": 11,
     "bridged": false,
     "runs_with_break": 0.0,
     "pattern": "steady",
     "start_local": "Sat 12 PM",
-    "end_local": "Sat 8 PM"
+    "end_local": "Sat 10 PM"
    }
   ]
  }

@@ -104,10 +104,11 @@ def test_other_locations_get_a_general_card(name):
 
 
 def test_upstream_calls_per_general_forecast():
-    """The quota math in the architecture review assumes 8 Open-Meteo calls per uncached forecast."""
+    """The quota math in the architecture review assumes 8 Open-Meteo calls per uncached forecast, plus one metadata
+    call per ensemble for its run time (Nov 30, native-resolution schedule): 11."""
     s = GeoFakeSession(NOW)
     forecast.forecast_at(s, Config.at(42.36, -71.06, "Boston, MA"), NOW)
-    assert sum("open-meteo.com" in u for u in s.calls) == 8
+    assert sum("open-meteo.com" in u for u in s.calls) == 11
     assert not any("iastate.edu" in u for u in s.calls)                # no radar, no gauges
 
 

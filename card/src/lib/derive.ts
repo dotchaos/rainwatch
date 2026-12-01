@@ -3,7 +3,7 @@
  * timeline, hourly snapshots and daily rows). Fixtures supply forecast data and non-timing advice;
  * they never type a time, a window, a "hottest period" or an "outdoor window" by hand.
  */
-import type { Scenario } from '../types';
+import type { RainInterval, Scenario } from '../types';
 import { ICON_WORDS, PRECIP, resolveIcon } from './icons';
 import { clockAt, clockText, daysAt, isUnknown, knownUntil, levelLabels, timeAt, windowLabel } from './rules';
 
@@ -550,6 +550,29 @@ export const CLASS_NAME: Record<PeriodClass, string> = {
 /** The engine's state for hour h (rainSignals), or undefined when the card has none for that hour. */
 const stateAt = (s: Scenario, h: number) => s.rainSignals?.hours.find(x => x.hour === h)?.state;
 
+/** The ensemble interval an hour belongs to (Nov 30, native resolution): its figures are the interval's, never the
+ *  hour's. Null for cards without intervals, and for hours the ensemble does not cover. */
+export function intervalAt(s: Scenario, h: number): RainInterval | null {
+  const k = (s.rainSignals?.hours.find(x => x.hour === h)?.signals?.ensemble as { interval?: number } | undefined)?.interval;
+  return typeof k === 'number' ? s.rainSignals?.intervals?.[k] ?? null : null;
+}
+/** True when an hour's state comes from a multi-hour forecast period (a 3- or 6-hour model interval, an NWS 6-hour
+ *  period): the forecast says rain may fall at some time in that period, not at this hour. Radar hours are hourly. */
+export function coarseAt(s: Scenario, h: number): boolean {
+  const hr = s.rainSignals?.hours.find(x => x.hour === h);
+  if (!hr || !s.rainSignals?.intervals) return false;
+  if (hr.primary === 'nws') return true;
+  const multi = (intervalAt(s, h)?.hours ?? 1) > 1;
+  if (hr.primary === 'ens') return multi;
+  // a radar-led hour whose state comes from the ensemble's interval, not the radar (which alone would read dry, or
+  // below measurable): the period's timing, not the radar's (engine signal_state: possible above 0.2 or a 0.01″ median)
+  const r = hr.signals.radar as { pMeasurable?: number; medianIn?: number } | undefined;
+  if (!multi || !r) return false;
+  const radarClass = (r.pMeasurable ?? 0) >= 0.5 ? 'measurable' : (r.pMeasurable ?? 0) > 0.2 || (r.medianIn ?? 0) >= 0.01 ? 'possible' : 'dry';
+  const st = hr.occurrence ?? hr.state;
+  return st !== radarClass && st !== 'unknown';
+}
+
 /**
  * The display class of one whole hour, shared by Next rain and Looking ahead (one rule for both, Nov 30):
  *   unknown   no state for the hour, an engine 'unknown' state, or an unknownHours hour (never dry)
@@ -567,6 +590,20 @@ export function hourClass(s: Scenario, h: number): PeriodClass {
   if (i === 2) return 'moderate';
   if (st === 'measurable') return 'light';
   return st === 'possible' ? 'possible' : 'dry';
+}
+
+/** The class of the period an hour lies in (calc 0.29): from the interval's occurrence, rain at some time in it, for
+ *  Next rain and the daily words; the intensity name is still the interval average's ("light" when it is below
+ *  light). Hours without an occurrence state (radar, NWS, older cards) read as hourClass. Never an hourly claim. */
+export function periodClass(s: Scenario, h: number): PeriodClass {
+  const hr = s.rainSignals?.hours.find(x => x.hour === h);
+  if (!hr?.occurrence || hr.occurrence === hr.state) return hourClass(s, h);
+  if (hr.occurrence === 'unknown' || isUnknown(s, h)) return 'unknown';
+  if (hr.occurrence === 'measurable') {
+    const i = (s.rainHours ?? []).filter(q => q.startHour <= h && h < q.endHour).reduce((m, q) => Math.max(m, q.intensity), 0);
+    return i >= 3 ? 'heavy' : i === 2 ? 'moderate' : 'light';
+  }
+  return hr.occurrence === 'possible' ? 'possible' : 'dry';
 }
 
 /** The precipitation icon of one hour from the shared hourly class, not the gear rung (Nov 30), so the hourly row,
@@ -670,7 +707,11 @@ export function fiveDays(s: Scenario): FiveDayRow[] | null {
     const from = k > 0 && intensityAt(s, d.start - 1) > 0 && intensityAt(s, d.start) > 0;
     // possible hours but no measurable-rain hour (the shared hourly classes): the description says so, never a bare
     // "Cloudy" that reads the same as a dry day (Nov 30). Amount, strip and temperatures are unchanged.
-    const possibleOnly = statesCoverStrip(s) && segs.some(g => g.kind === 'possible') && !segs.some(g => g.kind === 'rain');
+    // calc 0.29: the words follow the periods' occurrence (rain likely at some time in them), the strip the hours'
+    // average rate; a day whose periods hold measurable rain keeps the engine's "Rain at times"
+    const dayHours = Array.from({ length: 24 }, (_, L) => d.start + L - d.localStart).filter(h => h >= nowAt(s));
+    const occ = dayHours.map(h => periodClass(s, h));
+    const possibleOnly = statesCoverStrip(s) && occ.includes('possible') && !occ.some(c => c === 'light' || c === 'moderate' || c === 'heavy');
     return {
       label: row?.label ?? d.name,
       description: possibleOnly ? CLASS_NAME.possible : (row?.description ?? '') + (into ? ' · continues overnight' : ''),

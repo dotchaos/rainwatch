@@ -158,7 +158,7 @@ def main(argv=None) -> int:
         (out / old).mkdir(exist_ok=True)
         (out / old / "index.html").write_text('<!doctype html><meta charset=utf-8><meta http-equiv="refresh" content="0; url=../">'
                                               '<link rel=canonical href="../"><a href="../">Rain · 18th &amp; Shotwell</a>')
-    (out / "latest.json").write_text(json.dumps({**report, "scores": scores}, default=str, indent=1))
+    (out / "latest.json").write_text(json.dumps({**{k: v for k, v in report.items() if k != "_native"}, "scores": scores}, default=str, indent=1))
 
     # --- alerts
     if not a.no_alerts:

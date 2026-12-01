@@ -1,3 +1,4 @@
+import json
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -119,12 +120,16 @@ def _full_report(cfg, s):
 def test_engine_and_alerts(tmp_path):
     cfg = Config(lat=LAT, lon=LON)
     s = FakeSession(NOW)
+    # heavy rain as the 3-hourly models deliver it (one 3-hour amount): the heavy test reads the interval's average
+    # rate (Nov 30), so a single spread-out hourly peak would no longer be a heavy hour
+    s.heavy_block = True
     rep, nb, nc, gs, det = _full_report(cfg, s)
     rows = {r["t"]: r for r in rep["rows"]}
     h0 = hour_floor(NOW)
     assert rows[(h0 + timedelta(hours=1)).isoformat()]["primary"] == "radar"
     assert rows[(h0 + timedelta(hours=3)).isoformat()]["primary"] == "ens"
-    assert "Heaviest hour" in rep["bottom_line"]
+    # a model interval's average is named as a period, never as a peak hour (calc 0.29)
+    assert "Heaviest period" in rep["bottom_line"] and "on average" in rep["bottom_line"]
     r3 = rows[(h0 + timedelta(hours=3)).isoformat()]
     assert r3["p"]["0.20"] == r3["p_heavy"] and r3["p"]["0.10"] >= r3["p"]["0.20"] >= r3["p"]["0.50"]
     assert len(rep["rows"]) >= 48     # through end of the third local day
@@ -136,6 +141,8 @@ def test_engine_and_alerts(tmp_path):
     msgs = alerts.decide(rep, st, NOW, cfg)
     kinds = sorted(m["kind"] for m in msgs)
     assert kinds == ["heavy", "nws"]
+    heavy = next(m for m in msgs if m["kind"] == "heavy")
+    assert "to average 0.20\"/hr or more over" in heavy["message"] and "in that hour" not in heavy["message"]
     alerts.send(msgs, st, NOW, cfg, s)
     assert len(s.posted) == 2
     assert alerts.decide(rep, st, NOW + timedelta(minutes=15), cfg) == []   # deduped
@@ -144,6 +151,9 @@ def test_engine_and_alerts(tmp_path):
 
     arc = archive.Archive(tmp_path)
     assert arc.snapshot(NOW, [nc.series, *det, nb.qpf], rep, 0.2, 0.01)
+    rec = json.loads(next((tmp_path / "forecasts").glob("*.jsonl")).read_text().splitlines()[-1])
+    assert rec["calc"] == "0.29" and "rainwatch.pa" in rec["defs"] and rec["intervals"][0]["pMeasurable"] is not None
+    assert all("pMeasurable" not in e for h in rec["hours"].values() for e in h.values())
     assert not arc.snapshot(NOW + timedelta(minutes=15), [nc.series], rep, 0.2, 0.01)
     obs = arc.merge_obs(gs, NOW)
     assert "KSFO" in obs

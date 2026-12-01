@@ -31,6 +31,9 @@ export interface Evidence {
   /** Per hour, the probability of 0.20"+ in that hour, 0–1: the share of model runs, or of radar samples where radar
    *  leads, floored at 2% there. A probability, not a count: use heavyRuns for any "of N runs" wording. */
   pHeavy: (number | null)[];
+  /** What each hour's pHeavy is (calc 0.29): 'radar', 'interval average' (members whose native interval averages the
+   *  heavy rate, never a peak hourly rate) or 'hourly'. heavyRuns counts the same statistic. */
+  heavyBasis?: ('radar' | 'interval average' | 'hourly' | null)[];
   /** Per hour, [runs reaching 0.20", runs] in the model ensemble, counted (v0.28). The count behind pHeavy, which is a
    *  probability (radar hours floored at 2%) and is never shown as a share of runs. */
   heavyRuns?: ([number, number] | null)[];
@@ -97,10 +100,28 @@ export interface Scenario {
   rainSignals?: {
     measurableIn: number; dryP: number; wetP: number;
     radar: { rainingNow: boolean | null; dbz: number | null; frameTime: string | null; minDbz: number | null; horizonHours: number };
-    hours: { hour: number; state: 'measurable' | 'possible' | 'dry' | 'unknown'; reasons: string[]; primary: string | null;
+    /** `state`: the hour, from its source's hourly statistic; for model hours (calc 0.29) the native interval's
+     *  average rate (hourly icons, strips, gear). `occurrence`: the state of the period the hour lies in, from the
+     *  interval's chance of measurable rain at some time in it (Next rain, daily words); present only where the
+     *  ensemble's interval is a signal. A period state, never an hourly probability. */
+    hours: { hour: number; state: 'measurable' | 'possible' | 'dry' | 'unknown'; occurrence?: 'measurable' | 'possible' | 'dry' | 'unknown';
+             reasons: string[]; primary: string | null;
              signals: Record<string, Record<string, unknown>>; unavailable: string[] }[];
     dryUntilHour: number | null;
+    /** The ensemble's common native-compatible intervals (Nov 30, rainwatch/native.py), card hour offsets, end exclusive
+     *  (the first may start before hour 0). An hour's `signals.ensemble` is `{ interval: k }`, an index here: its
+     *  figures belong to the whole interval and are never an hourly probability. `pMeasurable`: the share of members
+     *  with measurable rain at some time in the interval (sets the class). `averageRate`: shares over the interval's
+     *  average rate (intensity, the heavy test); never a peak hourly rate. Amounts are over the whole interval. Members
+     *  count only when their model covers the whole interval; `reducedCoverage` is fewer models than configured, not
+     *  missing data. No members: no figures (the hours are unknown). */
+    intervals?: RainInterval[];
   };
+  /** Rain jacket evidence for Going outside's six-hour window, one entry per starting hour (Nov 30). `pInside`: the
+   *  share of members with measurable rain in at least one interval wholly inside the window; `pTouching` adds the
+   *  intervals only partly inside it (at either end). `rainJacket`: 'inside' (the hourly sources or pInside reach the
+   *  threshold: the usual timing), 'touching' (only pTouching does: Rain jacket with uncertain timing), or null. */
+  protection?: Protection[];
   rainBlocks?: { startHour: number; endHour: number; in: number; res: 1 | 3 | 6; partial?: boolean;
     /** Where the amount comes from (PR B): radar nowcast, the model blend, or NWS QPF. */
     src?: 'radar' | 'model' | 'nws';
@@ -127,4 +148,20 @@ export interface Scenario {
   nowOffset?: number;
   /** 'illustrative' for fixtures; 'live' only for the card built from the real forecast (rainwatch/card.py). */
   provenance: { type: 'illustrative' | 'live'; note: string; generated?: string };
+}
+
+export interface RainInterval {
+  startHour: number; endHour: number; hours: number;
+  members: number; configuredMembers: number; models: Record<string, number>; reducedCoverage: boolean;
+  steps: Record<string, number>;
+  pMeasurable?: number; medianIn?: number; p10In?: number; p90In?: number;
+  averageRate?: { measurable: number; heavy: number; medianInPerHour: number };
+  intensityBasis?: 'interval average' | 'hourly';
+  /** The interval's class by occurrence (rain at some time in it) and by its average rate (the hourly icons). */
+  occurrenceClass?: 'measurable' | 'possible' | 'dry'; averageClass?: 'measurable' | 'possible' | 'dry';
+}
+export interface Protection {
+  fromHour: number; toHour: number; pHourly: number; pInside: number; pTouching: number;
+  members: number; basis: string; rainJacket: 'inside' | 'touching' | null;
+  insideIntervals: [number, number][]; partialIntervals: [number, number][];
 }

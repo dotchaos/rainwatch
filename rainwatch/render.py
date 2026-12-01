@@ -282,6 +282,8 @@ function draw(){
       else cur=null;});
     const mx=rs.reduce((a,r)=>Math.max(a,p(r)),0), D=DAYS[k], tot=D&&D.total?D.total.p50:0;
     const radarNow=rs.some(r=>r.primary==='radar');
+    // calc 0.29: model hours carry their 3- or 6-hour interval's average rate, not a resolved hourly forecast or peak
+    const avgNote=rs.some(r=>r.basis_kind==='interval')?'<div class=none style="margin-top:4px"><small>Model hours show each 3- or 6-hour period\'s average rate, not hour-by-hour rain or peaks</small></div>':'';
     let body;
     if(!rs.length) body='<div class=none>No data</div>';
     else if(wins.length) body=wins.map(w=>`<div class="win ${w.max>=0.6?'hi':'md'}">${span(w.start,w.end)}<br><small>${word(w.max)}${w.amt>=0.01?' · ~'+w.amt.toFixed(2)+'"/hr':''}</small></div>`).join('');
@@ -304,7 +306,7 @@ function draw(){
     const badge=(w,cls,txt)=>w.map(x=>`<div class="lvl ${cls}">${txt} ${span(x.start,x.end)} · ${word(x.max)}</div>`).join('');
     const lv=badge(dw,'dw','Driveway risk')+(dw.length?'':badge(fb,'fb','Drains falling behind'));
     fl.push(`<div class=day><h3>${names[i]}</h3>${rs.length?(lv||'<div class=none>Below flood levels</div>'):'<div class=none>No data</div>'}</div>`);
-    return `<div class=day><h3>${names[i]}</h3>${body}<div class=dtot>${dayTot(D)}${i===0&&rs.length?' (rest of day)':''}</div>${i===2?'<div class=lc>lower confidence</div>':''}</div>`;
+    return `<div class=day><h3>${names[i]}</h3>${body}${avgNote}<div class=dtot>${dayTot(D)}${i===0&&rs.length?' (rest of day)':''}</div>${i===2?'<div class=lc>lower confidence</div>':''}</div>`;
   }).join('');
   document.getElementById('days').innerHTML=html;
   const fd=document.getElementById('floodays'); if(fd) fd.innerHTML=fl.join('');
@@ -368,7 +370,7 @@ def page(report: dict, cfg, meta: dict, scores: dict, radar_overlay: dict | None
     tz = ZoneInfo(cfg.tz)
     repo = cfg.repo
     rerun_js = RERUN_JS.replace("__GEN__", json.dumps(report["generated"])).replace("__REPO__", json.dumps(repo))
-    slim = [{k: r.get(k) for k in ("t", "missing", "p", "p_any", "mid", "primary", "levels")} for r in report["rows"]]
+    slim = [{k: r.get(k) for k in ("t", "missing", "p", "p_any", "mid", "primary", "levels", "basis_kind")} for r in report["rows"]]
     days = {d["date"]: {k: d[k] for k in ("total", "complete")} for d in report.get("days", [])}
     days_js = (DAYS_JS.replace("__ROWS__", json.dumps(slim)).replace("__DAYS__", json.dumps(days))
                .replace("__TZ__", json.dumps(cfg.tz))

@@ -114,7 +114,10 @@ def runs_records(parts, det, w0: datetime, w1: datetime, since: datetime) -> tup
                 "units": "in/10000 per interval", "members": vals}
         sha = _sha(body)
         fam = FAMILY.get(raw["model"].split("_")[0], raw["model"])
-        ens_ref[fam] = {"model": raw["model"], "members": len(vals), "interval_h": step, "init": None, "sha": sha}
+        # the run time the native schedule used (Nov 30) and where it came from; None when unknown
+        init = getattr(p, "init", None)
+        ens_ref[fam] = {"model": raw["model"], "members": len(vals), "interval_h": step,
+                        "init": init.isoformat() if init else None, "init_basis": getattr(p, "init_basis", None), "sha": sha}
         recs.append({"sha": sha, **body})
     for d in det or []:
         body = det_record(d.key, d.values)

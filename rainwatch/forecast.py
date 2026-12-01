@@ -70,7 +70,7 @@ def forecast_at(s, cfg, now: datetime, extras: Extras | None = None) -> Forecast
         errors.append(f"NWS: {e}")
 
     # --- Models
-    ens_parts, errs = openmeteo.fetch_ensembles(s, cfg.lat, cfg.lon, cfg.ensemble_models)
+    ens_parts, errs = openmeteo.fetch_ensembles(s, cfg.lat, cfg.lon, cfg.ensemble_models, now)
     errors += errs
     ens = openmeteo.pooled(ens_parts)
     det, errs = openmeteo.fetch_deterministic(s, cfg.lat, cfg.lon, cfg.deterministic_models)

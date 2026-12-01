@@ -17,6 +17,8 @@ import {
 const SRC_WORD: Record<NativeInterval['src'], string> = { radar: 'radar', model: 'model', nws: 'National Weather Service' };
 const intervalLine = (s: Scenario, x: NativeInterval, ref: number) =>
   `${rangeText(s, x.start, x.end, ref)}: ${x.in === 0 ? 'no rain' : `${Number(x.in.toFixed(3))}″`} · ${x.res === 1 ? '1-hour' : `${x.res}-hour`} ${SRC_WORD[x.src]} interval`;
+const chanceLine = (s: Scenario, c: { start: number; end: number; p: number | null; members: number; reduced: boolean }, ref: number) =>
+  `${rangeText(s, c.start, c.end, ref)}: ${Math.round((c.p ?? 0) * c.members)} of ${c.members} forecast runs${c.reduced ? ' (not every model covers this period)' : ''}`;
 /** "Dry stretch overnight · 10 PM–4 AM": each part after a " · " is kept on one line. */
 // the separator stays outside the unbreakable span, so a long line can wrap before " · " instead of overflowing
 // a sentence without a separator ("Dry from 1 AM tomorrow until Thursday morning") wraps freely
@@ -38,6 +40,8 @@ export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
   // evidence: the event's own periods and forecast intervals only
   const ev = hl ? n.periods.filter(p => p.start < hl.end && hl.start < p.end) : [];
   const intervals = ev.flatMap(p => p.intervals).filter((v, i, a) => a.findIndex(q => q.start === v.start && q.src === v.src) === i);
+  // each model period's own chance (Nov 30): measurable rain at some time in the period, as a count of forecast runs
+  const chances = ev.flatMap(p => p.chances).filter((v, i, a) => a.findIndex(q => q.start === v.start) === i && v.p !== null && v.end - v.start > 1);
   return <section className="nr" aria-labelledby="nr-h">
     <h2 className="section-title" id="nr-h">Next rain</h2>
     {hl ? <><p className="nr-headline">{hl.text}</p>{hl.summary && <p className="nr-summary">{nowrapRange(hl.summary)}</p>}
@@ -47,7 +51,9 @@ export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
     {hl && <details className="nr-evidence"><summary>Forecast evidence</summary>
       {intervals.length > 0 && <><p>Forecast amounts, at the resolution each source reports. Each amount is for its own interval:</p>
         <ul className="nr-intervals">{intervals.map(v => <li key={`${v.src}-${v.start}`}>{intervalLine(s, v, n.from)}</li>)}</ul></>}
-      <p>Intensity: {INTENSITY_LEGEND.map(l => `${l.name} ${l.range}`).join(' · ')}. Possible rain: the forecast can’t rule out measurable rain that hour.</p>
+      {chances.length > 0 && <><p>Model forecast periods: measurable rain at some time in the period, not throughout it:</p>
+        <ul className="nr-intervals">{chances.map(c => <li key={`c-${c.start}`}>{chanceLine(s, c, n.from)}</li>)}</ul></>}
+      <p>Intensity: {INTENSITY_LEGEND.map(l => `${l.name} ${l.range}`).join(' · ')}; over a model period, its average rate. Possible rain: the forecast can’t rule out measurable rain in that period.</p>
       {rec && <p>The storm total is {tenths(rec.totalIn)}″ from {rec.from} through {rec.to}; event amounts are sums of whole forecast intervals and are not the storm total.</p>}
     </details>}
   </section>;

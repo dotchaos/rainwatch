@@ -106,8 +106,15 @@ Sources are never averaged together ([engine.py](rainwatch/engine.py)).
   - The Mint gauge feeds the current conditions, the "raining now" state and verification.
 - **Ensembles**
   - ECMWF, GFS and ICON members are pooled, not averaged, and are the primary source after the radar hours.
-  - A per-hour chance is the share of members at or above the level.
-  - Totals are computed per run, then summarised ([totals.py](rainwatch/totals.py)).
+  - Since Nov 30 members are pooled over common native-compatible intervals, not hours ([native.py](rainwatch/native.py)):
+    - fixed schedules: ECMWF 3 h, then 6 h from 144 h; GFS 3 h; ICON 6 h from 30 h (assumed switch);
+    - two statistics per interval (calc 0.29): the average rate, behind the hourly `p_any`/`p_heavy`, gear, hazard,
+      alerts and the hourly icons; and occurrence (measurable rain at some time in it, `p_occ`), behind Next rain, the
+      daily descriptions and Going outside's Rain jacket only;
+    - members count only where their model covers the whole interval.
+    Hours refer to their interval; an interval's chance is never an hourly one.
+  - Totals are computed per run, then summarised ([totals.py](rainwatch/totals.py)). A calendar day gives a native step
+    that crosses midnight its share of hours (a documented approximation, recorded in the day's `allocation`).
 - **High-resolution deterministic models (HRRR, NBM, ECMWF)**
   - Fetched and shown beside the primary source; they do not set hourly amounts or probabilities.
   - They are used in two places:
