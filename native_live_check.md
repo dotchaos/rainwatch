@@ -1,4 +1,4 @@
-# Native-resolution live check, Mon Nov 30 7:56 PM
+# Native-resolution live check, Mon Nov 30 8:01 PM
 
 Errors: none
 
@@ -38,14 +38,14 @@ Interval lengths: [3, 6]; first 6-hour interval starts 2026-12-01T18:00:00+00:00
 ## Six-hour protection (first entry)
 
 ```
-{"fromHour": 0, "toHour": 6, "pHourly": 0.02, "pInside": 0.623, "pTouching": 0.623, "members": 122, "basis": "members", "rainJacket": "inside", "insideIntervals": [[0, 3], [3, 6]], "partialIntervals": []}
+{"fromHour": 0, "toHour": 6, "pHourly": 0.178, "pInside": 0.557, "pTouching": 0.648, "members": 122, "basis": "members", "rainJacket": "inside", "insideIntervals": [[2, 5]], "partialIntervals": [[5, 8]]}
 ```
 
 ## Calendar days
 
 | day | total p50 (10–90) | models | runs | split steps (share in day) |
 |---|---|---|---|---|
-| 2026-11-30 | 0.014 (0.0–0.065) | ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'] | 122 | ECMWF Mon 10 PM+3h (0.667); GFS Mon 10 PM+3h (0.667) |
+| 2026-11-30 | 0.011 (0.002–0.06) | ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'] | 122 | ECMWF Mon 7 PM+3h (0.667); ECMWF Mon 10 PM+3h (0.667); GFS Mon 7 PM+3h (0.667); GFS Mon 10 PM+3h (0.667) |
 | 2026-12-01 | 0.029 (0.0–0.165) | ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'] | 122 | ECMWF Mon 10 PM+3h (0.333); ECMWF Tue 10 PM+3h (0.667); GFS Mon 10 PM+3h (0.333); GFS Tue 10 PM+3h (0.667); ICON Tue 10 PM+6h (0.333) |
 | 2026-12-02 | 0.0 (0.0–0.0) | ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'] | 122 | ECMWF Tue 10 PM+3h (0.333); ECMWF Wed 10 PM+3h (0.667); GFS Tue 10 PM+3h (0.333); GFS Wed 10 PM+3h (0.667); ICON Tue 10 PM+6h (0.667); ICON Wed 10 PM+6h (0.333) |
 | 2026-12-03 | 0.273 (0.041–0.641) | ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'] | 122 | ECMWF Wed 10 PM+3h (0.333); ECMWF Thu 10 PM+3h (0.667); GFS Wed 10 PM+3h (0.333); GFS Thu 10 PM+3h (0.667); ICON Wed 10 PM+6h (0.667); ICON Thu 10 PM+6h (0.333) |
@@ -53,4 +53,4 @@ Interval lengths: [3, 6]; first 6-hour interval starts 2026-12-01T18:00:00+00:00
 
 ## Hourly classes (72 h)
 
-`ppppppppp................................................pppppp??????ppp`
+`..pppppp................................................pppppp??????pppp`
