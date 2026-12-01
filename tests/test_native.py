@@ -257,7 +257,7 @@ def _card(parts, temp=60.0, cfg=CFG):
     rep = engine.build(cfg, NOW, None, ens, parts, [], None, [], [])
     cond = Conditions(hourly={H0 + timedelta(hours=i): {"temp": temp, "code": 3, "day": True} for i in range(-24, 200)},
                       daily={(NOW.astimezone(tz).date() + timedelta(days=k)).isoformat(): {"hi": temp, "lo": temp - 10, "code": 3}
-                             for k in range(7)}, tz=cfg.tz)
+                             for k in range(9)}, tz=cfg.tz)
     c = card.build(rep, cond, cfg, NOW, ens, used=["Open-Meteo models"], total_of=lambda hs: totals.window(parts, None, hs),
                    parts=parts, det=[], radar=None)
     return rep, c
