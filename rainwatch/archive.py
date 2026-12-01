@@ -10,11 +10,21 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from . import CALC_VERSION
 from .model import UTC, Series
 
 LEADS = [(0, 1, "0–1 h"), (1, 3, "1–3 h"), (3, 6, "3–6 h"), (6, 12, "6–12 h")]
 KEEP_DAYS = 3650     # gauge history is small; keep it for storm-by-storm scoring
 LONG_H = 72          # combined product + ensemble are saved this far ahead (other sources 12 h)
+
+
+# What the archived hourly figures mean (calc 0.29). Older records have no "defs".
+DEFS = {
+    "rainwatch.p": "share of runs at or above the heavy rate this hour; model hours: over their native interval's average rate",
+    "rainwatch.pa": "share of runs at or above the measurable rate this hour; model hours: over their native interval's average rate",
+    "ens.p/pa": "share of pooled members at or above the level in Open-Meteo's hourly values (3- and 6-hour amounts spread evenly)",
+    "intervals.pMeasurable": "share of members with measurable rain at some time in the interval (occurrence; interval only)",
+}
 
 
 class Archive:
@@ -82,6 +92,17 @@ class Archive:
         keep = {k: ol[k] for k in ("p_rain", "n_rain", "runs", "onset", "peak", "peak_rate", "event_total", "threshold")
                 if k in ol}
         rec = {"issued": now.astimezone(UTC).isoformat(), "hours": hrs, "outlook": keep}
+        # calc 0.29 (native-resolution correction): what each hourly figure means, and the ensemble's own intervals with
+        # their occurrence probability (never stored per hour). Records before 0.29 have hourly spread-value shares in
+        # rainwatch p/pa; scoring must not mix the two definitions (rainwatch.CALC_VERSION).
+        rec["calc"] = CALC_VERSION
+        rec["defs"] = DEFS
+        ivs = [{k: v[k] for k in ("start", "end", "hours", "members", "configuredMembers", "models", "reducedCoverage",
+                                  "pMeasurable", "pRate", "medianIn", "p10In", "p90In") if k in v}
+               for v in report.get("intervals") or []
+               if now - timedelta(hours=6) <= datetime.fromisoformat(v["end"]) and datetime.fromisoformat(v["start"]) < long_horizon]
+        if ivs:
+            rec["intervals"] = ivs
         if prov:        # v0.28: what this forecast was computed from (rainwatch/provenance.py)
             rec["prov"] = prov
         line = json.dumps(rec)

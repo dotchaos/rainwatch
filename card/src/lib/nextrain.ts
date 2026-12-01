@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { timeAt } from './rules';
-import { CLASS_NAME, clockOf, coarseAt, criticalWindows, intervalAt, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, sevAt, type PeriodClass } from './derive';
+import { CLASS_NAME, clockOf, coarseAt, criticalWindows, intervalAt, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, periodClass, sevAt, type PeriodClass } from './derive';
 // the hourly classification lives in derive.ts, shared with Looking ahead (Nov 30); re-exported for existing imports
 export { CLASS_NAME, hourClass, type PeriodClass };
 import { absHour } from './today';
@@ -113,7 +113,8 @@ export function nextRain(s: Scenario, nowMs?: number): NextRain | null {
   const hours: { a: number; b: number; cls: PeriodClass; gear: number }[] = [];
   for (let h = Math.floor(from); h < to; h++) {
     const a = Math.max(h, from), b = Math.min(h + 1, to);
-    if (b > a) hours.push({ a, b, cls: hourClass(s, h), gear: sevAt(s, h) });
+    // the period's class (occurrence, calc 0.29): rain likely or possible at some time in a model interval
+    if (b > a) hours.push({ a, b, cls: periodClass(s, h), gear: sevAt(s, h) });
   }
   const periods: Period[] = [];
   for (const x of hours) {

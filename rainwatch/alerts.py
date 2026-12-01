@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from .outlook import chance
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 
 def decide(report: dict, state: dict, now: datetime, cfg) -> list[dict]:
@@ -40,6 +41,23 @@ def decide(report: dict, state: dict, now: datetime, cfg) -> list[dict]:
                 "title": f"Heavy rain possible {when}",
                 "message": (f"Radar shows a burst heading this way (~{pk['mid']:.2f}\"/hr). No model or the Mint gauge "
                             f"shows it yet, so it may weaken or miss. {pk['basis']}"),
+                "priority": 3, "tags": ["cloud_with_rain"],
+            })
+        elif fresh and pk.get("basis_kind") == "interval":
+            # a model interval's average rate, not a peak hourly rate (calc 0.29): same eligibility, period wording
+            v = (report.get("intervals") or [])[pk["iv"]]
+            tz = ZoneInfo(cfg.tz)
+            a, b = datetime.fromisoformat(v["start"]).astimezone(tz), datetime.fromisoformat(v["end"]).astimezone(tz)
+            span = f"{a:%a %-I %p}–{b:%-I %p}"
+            msgs.append({
+                "kind": "heavy", "peak": pk["t"], "p": pk["p_heavy"],
+                "title": f"Rain at your .20\" threshold {chance(pk['p_heavy'])} {span}",
+                "message": (f"{chance(pk['p_heavy']).capitalize()} to average {cfg.heavy_in:.2f}\"/hr or more over "
+                            f"{span} (~{pk['mid']:.2f}\"/hr on average, {pk['tier'].lower()}; the models give "
+                            f"{v['hours']}-hour amounts, so a heavier burst inside it can't be ruled out or timed). "
+                            f"{pk['basis']}\n"
+                            f"Total {report['total']['mid']:.2f}\" ({report['total']['lo']:.2f}–"
+                            f"{report['total']['hi']:.2f}\") through {report['total']['through']}."),
                 "priority": 3, "tags": ["cloud_with_rain"],
             })
         elif fresh:

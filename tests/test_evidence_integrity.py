@@ -43,7 +43,7 @@ def test_zero_exceeding_members_with_the_floor_keeps_the_raw_count():
     r = rep["rows"][0]
     assert r["primary"] == "radar"
     assert r["p_heavy"] == 0.02 and r["p_heavy_floored"] is True      # the probability the card has always used
-    assert r["heavy_runs"] == {"k": 0, "n": 10}                       # what the model runs actually show
+    assert r["heavy_runs"] == {"k": 0, "n": 10, "basis": "interval average", "hours": 3}   # calc 0.29: the interval statistic                       # what the model runs actually show
     c = card.build(rep, _cond_for(rep), cfg, NOW)
     ev = c["evidence"]
     assert ev["pHeavy"][0] == 0.02 and ev["heavyRuns"][0] == [0, 10]

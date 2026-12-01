@@ -32,7 +32,7 @@ def test_saved_forecast_carries_provenance(tmp_path, monkeypatch):
     fc = json.loads((data / "forecasts" / "2026-11.jsonl").read_text().splitlines()[-1])
     p = fc["prov"]
     assert p["loc"]["lat"] and p["loc"]["tz"] and p["issued"] == fc["issued"] and p["fetched"]
-    assert p["calc"] == {"version": "0.28", "git": "abc1234"}
+    assert p["calc"] == {"version": "0.29", "git": "abc1234"}   # 0.29: native-resolution correction
     assert set(p["ensembles"]) == {"ECMWF", "GFS", "ICON"}
     for ref in p["ensembles"].values():
         # the run time the native schedule used (Nov 30): the fake serves ensemble metadata

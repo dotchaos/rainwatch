@@ -110,19 +110,28 @@ def hour_class(row: dict | None) -> str:
 SIGNAL_KEYS = ("radar", "ensemble")    # probabilistic signals that may classify an hour (NWS PoP and single runs: evidence only)
 
 
-def signal_state(row: dict | None, echo_now: bool, cfg) -> tuple[str, list[str]]:
+def signal_state(row: dict | None, echo_now: bool, cfg, occurrence: bool = False) -> tuple[str, list[str]]:
     """Near-term rain state of one hour (v0.27), from each probabilistic signal on its own. Thresholds are the
     existing ones: any_in (measurable), RAIN_ANY_P (wet) and DRY_P (dry), as in rain_level and hour_class.
       measurable  the primary source says wet (unchanged: the same test that sets gear)
       possible    any available signal is not dry, or (current hour) radar shows rain over the point now
       dry         every available signal is dry
-      unknown     no row, or no probabilistic signal covers the hour (a missing source is never read as zero)"""
+      unknown     no row, or no probabilistic signal covers the hour (a missing source is never read as zero)
+    Two readings of the ensemble (calc 0.29, Nov 30): by default its interval average rate (p, mid: the hourly state,
+    the same statistic as before at native resolution); with `occurrence`, the interval's chance of measurable rain at
+    some time in it (p_occ, mid_total: the state of the period, for Next rain and the daily descriptions). Radar and
+    NWS hours read the same either way."""
     if not row or row.get("missing"):
         return "unknown", []
     sig = {k: v for k, v in (row.get("sig") or {}).items() if k in SIGNAL_KEYS}
-    if row.get("primary") in ("radar", "ens") and (row.get("p_any") or 0) >= RAIN_ANY_P:
+    occ = occurrence and row.get("primary") == "ens" and row.get("p_occ") is not None
+    if row.get("primary") in ("radar", "ens") and ((row.get("p_occ") if occ else row.get("p_any")) or 0) >= RAIN_ANY_P:
         return "measurable", [row["primary"].replace("ens", "ensemble")]
-    reasons = [k for k, v in sig.items() if v["p"] > DRY_P or v["mid"] >= cfg.any_in]
+    def wet(k, v):
+        if occurrence and k == "ensemble" and "p_occ" in v:
+            return v["p_occ"] > DRY_P or v["mid_total"] >= cfg.any_in
+        return v["p"] > DRY_P or v["mid"] >= cfg.any_in
+    reasons = [k for k, v in sig.items() if wet(k, v)]
     if echo_now:
         reasons.append("echoOverPoint")
     if reasons:
@@ -142,6 +151,7 @@ def rain_signals(rows_by_t: dict, hours: list, report: dict, cfg) -> dict:
     for i, t in enumerate(hours):
         row = rows_by_t.get(t.isoformat())
         st, why = signal_state(row, echo and i == 0, cfg)
+        occ, _ = signal_state(row, echo and i == 0, cfg, occurrence=True)
         states.append(st)
         # radar is genuinely hourly; the ensemble's figures belong to its interval and are given there only (Nov 30)
         sig = {k: ({"interval": cmap[v["iv"]]} if "iv" in v else {"pMeasurable": v["p"], "medianIn": v["mid"]})
@@ -151,7 +161,11 @@ def rain_signals(rows_by_t: dict, hours: list, report: dict, cfg) -> dict:
         nws = ((row or {}).get("sources") or {})
         if "nws" in nws or "nws_pop" in nws:
             sig["nws"] = {"qpfIn": nws.get("nws"), "pop": nws.get("nws_pop"), "classifies": False}
-        out_h.append({"hour": i, "state": st, "reasons": why,
+        # state: the hour, from the interval's average rate (hourly icons, strips, gear); occurrence: the state of the
+        # period the hour lies in, from the chance of measurable rain at some time in it (Next rain, daily words).
+        # Given only where the ensemble's interval is a signal; elsewhere the two are the same.
+        out_h.append({"hour": i, "state": st, **({"occurrence": occ} if "ensemble" in ((row or {}).get("sig") or {}) else {}),
+                      "reasons": why,
                       "primary": (row or {}).get("primary"), "signals": sig,
                       "unavailable": (row or {}).get("sig_missing", [])})
     # dry until the first hour that is not dry, claimed only when that hour holds possible or measurable rain
@@ -190,6 +204,10 @@ def card_intervals(report: dict, hours: list, cfg) -> tuple[list[dict], dict[int
                       "averageRate": {"measurable": v["pRate"][f"{cfg.any_in:.2f}"], "heavy": v["pRate"][f"{cfg.heavy_in:.2f}"],
                                       "medianInPerHour": v["rate"][1]},
                       "intensityBasis": "interval average" if v["hours"] > 1 else "hourly"})
+            occ_p, av_p, av_mid = v["pMeasurable"], v["pRate"][f"{cfg.any_in:.2f}"], v["rate"][1]
+            x["occurrenceClass"] = ("measurable" if occ_p >= RAIN_ANY_P else "possible" if occ_p > DRY_P or v["medianIn"] >= cfg.any_in
+                                    else "dry")
+            x["averageClass"] = ("measurable" if av_p >= RAIN_ANY_P else "possible" if av_p > DRY_P or av_mid >= cfg.any_in else "dry")
         out.append(x)
     return out, cmap
 
@@ -541,7 +559,17 @@ def evidence(rows: list[dict], hours: list[datetime], by_t: dict, report: dict, 
         r = by_t.get(t.isoformat())
         hr = (r or {}).get("heavy_runs") if r and not r.get("missing") else None
         return [hr["k"], hr["n"]] if hr else None
-    ev = {"pHeavy": per(lambda r: r.get("p_heavy")), "heavyRuns": [runs(t) for t in hours],
+    def heavy_basis(t):
+        """What pHeavy is for this hour (calc 0.29): 'radar' (hourly extrapolation), 'interval average' (members whose
+        native interval averages the heavy rate: never a peak hourly rate) or 'hourly'."""
+        r = by_t.get(t.isoformat())
+        if not r or r.get("missing") or r.get("p_heavy") is None:
+            return None
+        if r.get("primary") == "radar":
+            return "radar"
+        return "interval average" if r.get("basis_kind") == "interval" else "hourly"
+    ev = {"pHeavy": per(lambda r: r.get("p_heavy")), "heavyBasis": [heavy_basis(t) for t in hours],
+          "heavyRuns": [runs(t) for t in hours],
           "floodValidated": bool(cfg.site and getattr(cfg.site, "flood_validated", False))}
     if cfg.flood_site:
         ev["pFlood"] = per(lambda r: (r.get("levels") or {}).get("driveway"))
@@ -693,14 +721,21 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
         dh = max((hv[i] for i in idx), default=0)
         dd = cond.daily.get(d.isoformat()) or {}
         gap = any(cl[i] == "unknown" for i in idx)
-        if dr:
-            icon, _ = wet_icon(dr, dd.get("code"))
+        # occurrence (calc 0.29): measurable rain likely at some time in an interval of this day, though no hour's
+        # average rate makes it a gear hour: the day still reads "Rain at times" (rain occurring, not its duration).
+        # Heat words keep precedence over occurrence-only rain, as they do over no rain (heat guidance unchanged).
+        src_h = hours if k < 3 else st["hours"]
+        occ_rows = [all_by_t.get(src_h[i].isoformat()) or {} for i in idx]
+        occ_wet = not dr and not dh and any(x.get("primary") == "ens" and (x.get("p_occ") or 0) >= RAIN_ANY_P
+                                            for x in occ_rows)
+        if dr or occ_wet:
+            icon, _ = wet_icon(max(dr, 1), dd.get("code"))
             t = precip_type(dd.get("code"))
             # v0.19: the day's words describe the expected rain, not the upper end. "Heavy rain at times" only when
             # most runs have a heavy hour that day; otherwise heavy is a possibility, not the forecast.
             src = hours if k < 3 else st["hours"]
             ph = max(((all_by_t.get(src[i].isoformat()) or {}).get("p_heavy") or 0 for i in idx), default=0)
-            words = (f"{TYPE_WORDS[t]} at times" if t else "Rain at times" if dr == 1
+            words = (f"{TYPE_WORDS[t]} at times" if t else "Rain at times" if dr <= 1
                      else "Heavy rain at times" if ph >= LIKELY_P else "Rain, heavy at times possible")
         elif dh:
             icon, words = "heat", HEAT_WORDS[dh]

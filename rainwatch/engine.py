@@ -183,13 +183,18 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
         if prim is None:
             rows.append({"t": t.isoformat(), "label": fmt_hour(t, tz, now), "missing": True})
             continue
+        p_occ = None
         if prim is ens:
-            # the hour's interval: occurrence sets the class, the interval's average rate sets intensity and heavy
+            # the hour's interval (calc 0.29). p_any, p_heavy and p keep their meaning, the share of members at or above a
+            # rate, now computed at native resolution: over the interval's average rate (hours inside one interval
+            # share it). The interval's occurrence, measurable rain at some time in it, is a separate statistic (p_occ)
+            # that only Next rain, the daily descriptions and Going outside's Rain jacket read.
             v = ivs[ii]
             rng = tuple(v["rate"])
             p_heavy = v["pRate"][f"{cfg.heavy_in:.2f}"]
-            p_any = v["pMeasurable"]
+            p_any = v["pRate"][f"{cfg.any_in:.2f}"]
             p_thr = {f"{x:.2f}": v["pRate"][f"{x:.2f}"] for x in THRESHOLDS}
+            p_occ = v["pMeasurable"]
         else:
             rng = _range(prim.members.get(t), prim.values.get(t))
             p_heavy = prim.p_exceed(t, cfg.heavy_in)
@@ -197,8 +202,15 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
             p_thr = {f"{x:.2f}": prim.p_exceed(t, x) for x in THRESHOLDS}
         # raw member counts (v0.28, evidence only): how many of the model ensemble's own runs reach the heavy level in
         # this hour, before any floor. A probability is not a count: radar hours are floored at 2% below.
+        # Calc 0.29: where the hour lies in an ensemble interval, the count is the interval's (members whose interval
+        # average reaches the heavy rate), the same statistic as p_heavy, never an hourly count beside an interval share.
         em = (ens.members.get(t) if ens else None) or []
-        heavy_runs = {"k": sum(1 for x in em if x >= cfg.heavy_in), "n": len(em)} if em else None
+        if ii is not None:
+            v = ivs[ii]
+            heavy_runs = {"k": round(v["pRate"][f"{cfg.heavy_in:.2f}"] * v["members"]), "n": v["members"],
+                          "basis": "interval average", "hours": v["hours"]}
+        else:
+            heavy_runs = {"k": sum(1 for x in em if x >= cfg.heavy_in), "n": len(em), "basis": "hourly"} if em else None
         p_heavy_floored = False
         if prim is radar:   # extrapolation can't see growth/decay: never certain
             cap = 0.95 if nc.motion.confidence != "low" else 0.85
@@ -231,7 +243,10 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
         # radar-led hour, an interval already in progress (begun before this hour) is not used: its members' totals
         # include rain that may already have fallen, and the radar sees the present (near-term treatment unchanged)
         if ens and ii is not None and not (prim is radar and ivs[ii]["start"] < h0):
-            sig["ensemble"] = {"p": round(ivs[ii]["pMeasurable"], 3), "mid": round(ivs[ii]["medianIn"], 3), "iv": ii}
+            v = ivs[ii]
+            # p/mid: the interval average rate (the hourly state, as before); p_occ/mid_total: occurrence (period state)
+            sig["ensemble"] = {"p": round(v["pRate"][f"{cfg.any_in:.2f}"], 3), "mid": round(v["rate"][1], 3),
+                               "p_occ": round(v["pMeasurable"], 3), "mid_total": round(v["medianIn"], 3), "iv": ii}
         sig_expected = ["ensemble"] + (["radar"] if radar_expected(t, now, cfg) else [])
         rows.append({
             "t": t.isoformat(), "label": fmt_hour(t, tz, now), "primary": prim.key,
@@ -243,7 +258,7 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
             "tier": tier(rng[1]), "basis": basis, "sources": srcs,
             "gust_mph": round(nws.gust_mph[t]) if nws and t in nws.gust_mph else None,
             "levels": lev, "model_flags": flags,
-            **({"iv": ii, "basis_kind": "interval"} if prim is ens else {}),
+            **({"iv": ii, "basis_kind": "interval", "p_occ": p_occ} if prim is ens else {}),
         })
         if prim is radar:   # who backs up a radar heavy hour (push wording, 0–1 h scoring); the probability stands
             rows[-1]["radar_heavy"] = {"corroborated": escalation.heavy_corroboration(
@@ -285,13 +300,25 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
         peak = None
     else:
         peak = max(valid, key=lambda r: ((r["p_heavy"] or 0), r["mid"]))
-        if (peak["p_heavy"] or 0) >= 0.05:
+        if (peak["p_heavy"] or 0) >= 0.05 and peak.get("basis_kind") == "interval":
+            # a model interval's average rate is not a peak hourly rate (calc 0.29): name the period and say "average"
+            v = ivs[peak["iv"]]
+            span = f"{v['start'].astimezone(tz):%a %-I %p}–{v['end'].astimezone(tz):%-I %p}"
+            bottom = (f"Heaviest period most likely {span} — {ol.chance(peak['p_heavy'])} to average "
+                      f"{cfg.heavy_in:.2f}\"/hr or more over its {v['hours']} hours ({peak['tier'].lower()}, "
+                      f"~{peak['mid']:.2f}\"/hr on average); ")
+        elif (peak["p_heavy"] or 0) >= 0.05:
             bottom = (f"Heaviest hour most likely {peak['label']} — {ol.chance(peak['p_heavy'])} to reach "
                       f"{cfg.heavy_in:.2f}\" that hour ({peak['tier'].lower()}, ~{peak['mid']:.2f}\"/hr); ")
         else:
             peak = max(valid, key=lambda r: r["mid"])
-            bottom = (f"No heavy hour expected; wettest is {peak['label']} ({peak['tier'].lower()}, "
-                      f"~{peak['mid']:.2f}\"/hr); ")
+            if peak.get("basis_kind") == "interval":
+                v = ivs[peak["iv"]]
+                bottom = (f"No heavy hour expected; wettest is {v['start'].astimezone(tz):%a %-I %p}–"
+                          f"{v['end'].astimezone(tz):%-I %p} ({peak['tier'].lower()}, ~{peak['mid']:.2f}\"/hr on average); ")
+            else:
+                bottom = (f"No heavy hour expected; wettest is {peak['label']} ({peak['tier'].lower()}, "
+                          f"~{peak['mid']:.2f}\"/hr); ")
         bottom += f"about {tot_mid:.2f}\" total through {end_label}."
 
     # ---- per-claim outlook

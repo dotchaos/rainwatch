@@ -131,18 +131,27 @@ def test_reduced_coverage_is_not_missing_and_missing_is_never_dry():
     assert ivs[-1]["members"] == 0 and "pMeasurable" not in ivs[-1]
 
 
-def test_engine_hours_take_their_intervals_class_by_reference():
-    e = model("ens:ecmwf_ifs025", 10, lambda m, s0, d: 0.03 if (m < 6 and s0.hour == 3) else 0.0)
+def test_engine_keeps_average_rate_and_occurrence_apart():
+    """p_any/p_heavy keep their meaning (a share of members at or above a rate) at native resolution: the interval's
+    average rate. Occurrence (measurable at some time in the interval) is p_occ, a separate field (calc 0.29)."""
+    # 0.02" in the 03-06 UTC interval for 6 of 10 ECMWF members: rain at some time, but under 0.01"/h on average
+    e = model("ens:ecmwf_ifs025", 10, lambda m, s0, d: 0.02 if (m < 6 and s0.hour == 3) else 0.0)
     g = model("ens:gfs_seamless", 10, dry)
     parts = [e, g]
     rep = engine.build(CFG, NOW, None, openmeteo.pooled(parts), parts, [], None, [], [])
     rows = {datetime.fromisoformat(r["t"]): r for r in rep["rows"]}
-    wet = [t for t, r in rows.items() if not r.get("missing") and r["p_any"] >= 0.2]
-    assert wet and all(t.hour in (3, 4, 5) for t in wet)          # every hour of the 03-06 UTC interval, nothing else
-    r = rows[next(t for t in wet)]
+    occ = [t for t, r in rows.items() if not r.get("missing") and (r.get("p_occ") or 0) > 0]
+    assert occ and all(t.hour in (3, 4, 5) for t in occ)            # every hour of the 03-06 UTC interval, nothing else
+    r = rows[occ[0]]
+    assert r["p_occ"] == pytest.approx(0.3) and r["p_any"] == 0.0     # occurrence 6/20; nobody averages 0.01"/h
     assert r["sig"]["ensemble"]["iv"] == r["iv"] and r["basis_kind"] == "interval"
-    v = rep["intervals"][r["iv"]]
-    assert v["pMeasurable"] == r["p_any"] == pytest.approx(0.3)
+    assert r["sig"]["ensemble"]["p_occ"] == 0.3 and r["sig"]["ensemble"]["p"] == 0.0
+    assert rep["intervals"][r["iv"]]["pMeasurable"] == pytest.approx(0.3)
+    assert r["heavy_runs"] == {"k": 0, "n": 20, "basis": "interval average", "hours": 3}
+    # the hourly state reads the average (dry); the period's state reads occurrence (possible)
+    assert card.signal_state(r, False, CFG)[0] == "dry"
+    assert card.signal_state(r, False, CFG, occurrence=True)[0] == "possible"
+    assert card.rain_level(r, CFG) == 0                               # gear is unchanged by occurrence
 
 
 # ---------- calendar days across midnight

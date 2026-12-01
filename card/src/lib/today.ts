@@ -32,13 +32,15 @@ export const outsideRange = (s: Scenario) => {
  *  applies, clipped to the window. Needed now: "Now until 3 PM", or "From now" when it lasts past the window. Needed
  *  later: "From 3 PM today", or "3–5 PM today" when it also ends inside the window. Heat is unchanged.
  *
- *  Native resolution (Nov 30): with the engine's `protection` entry for this hour, Rain jacket follows the chance of
- *  meeting measurable rain anywhere in the six hours (pInside / pTouching, existing threshold), not one hour's chance.
- *  Timing is only stated from hours that establish it: radar and NWS hours, and model intervals wholly inside the
- *  window. When the rung rests on intervals only partly inside the window (at either end), or on several intervals
- *  together, the timing is uncertain ("Timing uncertain, not before 4 PM"): no onset from a partial interval, and no
- *  claim past the six hours. Rain boots keeps its rate test (the timeline's rung). Cards without `protection` (older
- *  cards, fixtures) keep the hour-by-hour rule. */
+ *  Native resolution (calc 0.29):
+ *  - Rain jacket follows the engine's `protection` entry for this hour: the chance of meeting measurable rain anywhere
+ *    in the six hours (pInside / pTouching, existing threshold). Rain boots keeps its rate test (the timeline's rung).
+ *  - Clock times come only from hourly-resolved hours (radar). A model period's boundary is not an onset or an end:
+ *    a rung that rests on model periods wholly inside the window reads "Sometime between 1 and 4 PM today" ("Sometime
+ *    before 4 PM" when the period starts now); one that rests on periods only partly inside the window, or on several
+ *    together, reads "Timing uncertain" ("Timing uncertain, not before 4 PM" when rain cannot begin earlier). Nothing
+ *    is claimed past the six hours.
+ *  Cards without `protection` (older cards, fixtures) keep the hour-by-hour rule. */
 export function goingOutside(s: Scenario): GoingOutside {
   if (s.hazard === 'heat') {
     const n = nowNext(s);
@@ -47,28 +49,41 @@ export function goingOutside(s: Scenario): GoingOutside {
   }
   const { from, to } = outsideRange(s);
   const pr = s.protection?.find(p => p.fromHour === from) ?? null;
-  // hours that may set the timing: everything without window evidence; with it, hours outside partial intervals
-  const partial = (h: number) => (pr?.partialIntervals ?? []).some(([a, b]) => a <= h && h < b);
   let top = 0;
   for (let h = from; h < to; h++) top = Math.max(top, sevAt(s, h));
   let level = Math.min(top, 2) as 0 | 1 | 2;
   if (pr && level < 2) level = pr.rainJacket ? 1 : 0;      // the window's chance replaces the hours' for Rain jacket
   if (!level) return { level, label: OUTSIDE[0], detail: null };
-  const timed = (h: number) => Math.min(sevAt(s, h), 2) >= level && !partial(h);
-  let a = from; while (a < to && !timed(a)) a++;
-  if (a >= to || (pr && level === 1 && pr.rainJacket === 'touching')) {
-    // the rung rests on partly overlapping intervals (or several intervals together): timing uncertain
+  const res = { level, label: OUTSIDE[level] };
+  // hourly-resolved hours at the rung: clock times as before, never past a model period's edge
+  const hourly = (h: number) => !coarseAt(s, h) && Math.min(sevAt(s, h), 2) >= level;
+  let a = from; while (a < to && !hourly(a)) a++;
+  if (a < to) {
+    let b = a; while (b < to && hourly(b)) b++;
+    const open = b >= to || coarseAt(s, b);
+    const detail = isNowAt(s, a) ? (open ? 'From now' : `Now until ${clockOf(s, b)}`)
+      : open ? `From ${atDay(s, a)}` : windowPhrase(s, a, b);
+    return { ...res, detail };
+  }
+  // model periods that establish the rung: Rain jacket, measurable rain likely at some time in the period
+  // (occurrence); Rain boots, a heavy average rate (the timeline's rung)
+  const est: [number, number][] = [];
+  for (let h = from; h < to; h++) {
+    const iv = intervalAt(s, h);
+    if (!iv || !coarseAt(s, h) || est.some(([x]) => x === iv.startHour)) continue;
+    const ok = level === 1 ? iv.occurrenceClass === 'measurable' : Math.min(sevAt(s, h), 2) >= 2;
+    if (ok) est.push([iv.startHour, iv.endHour]);
+  }
+  const partial = est.some(([x, y]) => x < from || y > to);
+  if (!est.length || partial || (pr && level === 1 && pr.rainJacket === 'touching')) {
     const starts = (pr?.partialIntervals ?? []).map(([x]) => x).filter(x => x > from && x < to);
     const later = (pr?.insideIntervals.length ?? 0) === 0 && (pr?.partialIntervals ?? []).every(([x]) => x > from) && starts.length > 0;
-    return { level, label: OUTSIDE[level], detail: later ? `Timing uncertain, not before ${clockOf(s, Math.min(...starts))}` : 'Timing uncertain' };
+    return { ...res, detail: later ? `Timing uncertain, not before ${clockOf(s, Math.min(...starts))}` : 'Timing uncertain' };
   }
-  let b = a; while (b < to && timed(b)) b++;
-  // past the window's end we say nothing about when it stops: the window, not the forecast, is the claim
-  // the end of a multi-hour forecast period is not when the rain stops (Nov 30): no "until" from a model period's end
-  const open = b >= to || partial(b) || coarseAt(s, b - 1);
-  const detail = isNowAt(s, a) ? (open ? 'From now' : `Now until ${clockOf(s, b)}`)
-    : open ? `From ${atDay(s, a)}` : windowPhrase(s, a, b);
-  return { level, label: OUTSIDE[level], detail };
+  const A = Math.min(...est.map(([x]) => x)), B = Math.max(...est.map(([, y]) => y));
+  if (A <= from) return { ...res, detail: `Sometime before ${clockOf(s, B)}` };
+  const w = windowPhrase(s, A, B), k = w.indexOf('–');
+  return { ...res, detail: k > 0 ? `Sometime between ${w.slice(0, k)} and ${w.slice(k + 1)}` : `Sometime ${w[0].toLowerCase()}${w.slice(1)}` };
 }
 
 /* ---------- Property flooding: No elevated signal / Potential localized flooding / Validated preparation ---------- */
@@ -473,14 +488,15 @@ export function hourlyGrid(s: Scenario): { from: number; hours: number; cells: H
   return { from, hours, cells, bands, noData };
 }
 
-/** The accessible description of an hour whose rain state comes from a multi-hour forecast period (Nov 30): the state
- *  belongs to the period ("rain likely at some time 10 AM–4 PM"), so the hourly row never reads as rain throughout it.
- *  Visual presentation is unchanged; null for hourly-resolved, dry and unknown hours. */
+/** The accessible description of an hour inside a multi-hour model period (calc 0.29). The icon shows the period's
+ *  average rate, not a resolved hourly forecast; the description names the period and, from its occurrence, whether
+ *  rain is likely or possible at some time in it ("forecast average for 7–10 PM; rain likely at some time in that
+ *  period"). Visual presentation is unchanged; null for hourly-resolved and unknown hours. */
 export function periodNote(s: Scenario, h: number): string | null {
-  if (!coarseAt(s, h)) return null;
-  const c = hourClass(s, h);
-  if (c === 'dry' || c === 'unknown') return null;
+  if (!coarseAt(s, h) || hourClass(s, h) === 'unknown') return null;
   const iv = intervalAt(s, h);
   const a = iv?.startHour ?? h, b = iv?.endHour ?? h + 1;
-  return `${c === 'possible' ? 'rain possible' : 'rain likely'} at some time ${clockRange(s, a, b)}`;
+  const occ = iv?.occurrenceClass ?? s.rainSignals?.hours.find(x => x.hour === h)?.occurrence;
+  const tail = occ === 'measurable' ? '; rain likely at some time in that period' : occ === 'possible' ? '; rain possible at some time in that period' : '';
+  return `forecast average for ${clockRange(s, a, b)}${tail}`;
 }
