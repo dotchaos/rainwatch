@@ -133,3 +133,16 @@ describe('rain under way in a model period', () => {
     expect(h.text).toBe('Possible rain ending by 1 PM');
   });
 });
+
+describe('live forecast, Mon Nov 30 6:42 PM (tools/native_live_check.py)', () => {
+  const LIVE = card('live_20261201T0242Z');
+  it('a radar-led hour whose state comes from a model period takes the period’s wording', () => {
+    expect(coarseAt(LIVE, 1)).toBe(true);                                     // 7 PM: radar dry, 7–10 PM period possible
+    expect(headline(LIVE, nextRain(LIVE)!)!.text).toBe('Possible rain between 7 and 10 PM · Light rain between 10 PM and 4 AM');
+  });
+  it('Going outside: only the partly overlapping 10 PM–1 AM period reaches the threshold', () => {
+    const p = LIVE.protection![0];
+    expect([p.pInside, p.pTouching, p.rainJacket]).toEqual([0.459, 0.713, 'touching']);
+    expect(goingOutside(LIVE)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Timing uncertain' });
+  });
+});

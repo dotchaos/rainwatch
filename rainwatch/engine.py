@@ -92,7 +92,10 @@ def daily_totals(cfg, tz, now, hrs, rows, parts, radar, nws_s) -> list[dict]:
                     # calendar day, local midnight to midnight (Nov 30): each member's own total, at its model's native
                     # step; a step crossing midnight gives the day its share of hours (documented approximation, never
                     # used for timing). Members count only when their model covers the whole day.
-                    "allocation": native.crossing(parts, start, min(end, last), now)})
+                    "allocation": native.crossing(
+                        parts, start, min(end, last), now,
+                        ("midnight" if start.astimezone(tz).hour == 0 and start.astimezone(tz).minute == 0 else "now",
+                         "midnight" if end <= last else None))})
         d += timedelta(days=1)
     return out
 

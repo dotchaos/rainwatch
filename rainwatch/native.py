@@ -202,20 +202,23 @@ def union_share(ivs: list[dict], sel: list[int], thresh: float, rate: bool = Fal
     return (max(vals) if vals else None), 0, "largest interval"
 
 
-def crossing(parts: list, a: datetime, b: datetime, now: datetime) -> list[dict]:
-    """Native steps that straddle `a` or `b` (a calendar day's midnights), per model, with the share of each that
-    falls inside [a, b). Day totals give such a step that share of its amount (proportional allocation, a documented
+def crossing(parts: list, a: datetime, b: datetime, now: datetime, kinds: tuple[str, str] = ("midnight", "midnight")) -> list[dict]:
+    """Native steps that straddle `a` or `b` (a calendar day's midnights; for today, `a` may be now), per model, with
+    the share of each that falls inside [a, b). `kinds` names each edge ("midnight", "now"; None: not an edge). Day totals give such a step that share of its amount (proportional allocation, a documented
     approximation for calendar-day totals only; never used for timing)."""
     out = []
     for p in parts:
         seen = set()
-        for edge in (a, b):
+        for edge, kind in zip((a, b), kinds):
+            if kind is None:
+                continue
             s0, d = step_at(p, edge, now)
             if s0 == edge or (p.key, s0) in seen or d == 1:
                 continue
             seen.add((p.key, s0))
             inside = sum(1 for k in range(d) if a <= s0 + timedelta(hours=k) < b)
-            out.append({"model": model_name(p.key), "start": s0.isoformat(), "hours": d, "shareInDay": round(inside / d, 3)})
+            out.append({"model": model_name(p.key), "start": s0.isoformat(), "hours": d, "shareInDay": round(inside / d, 3),
+                        "edge": kind})
     return out
 
 

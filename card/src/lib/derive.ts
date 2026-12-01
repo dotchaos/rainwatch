@@ -562,7 +562,14 @@ export function coarseAt(s: Scenario, h: number): boolean {
   const hr = s.rainSignals?.hours.find(x => x.hour === h);
   if (!hr || !s.rainSignals?.intervals) return false;
   if (hr.primary === 'nws') return true;
-  return hr.primary === 'ens' && (intervalAt(s, h)?.hours ?? 1) > 1;
+  const multi = (intervalAt(s, h)?.hours ?? 1) > 1;
+  if (hr.primary === 'ens') return multi;
+  // a radar-led hour whose state comes from the ensemble's interval, not the radar (which alone would read dry, or
+  // below measurable): the period's timing, not the radar's (engine signal_state: possible above 0.2 or a 0.01″ median)
+  const r = hr.signals.radar as { pMeasurable?: number; medianIn?: number } | undefined;
+  if (!multi || !r) return false;
+  const radarClass = (r.pMeasurable ?? 0) >= 0.5 ? 'measurable' : (r.pMeasurable ?? 0) > 0.2 || (r.medianIn ?? 0) >= 0.01 ? 'possible' : 'dry';
+  return hr.state !== radarClass && hr.state !== 'unknown';
 }
 
 /**

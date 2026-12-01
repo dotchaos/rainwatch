@@ -4129,25 +4129,29 @@
      "model": "ECMWF",
      "start": "2026-11-14T18:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "now"
     },
     {
      "model": "ECMWF",
      "start": "2026-11-15T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-14T18:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "now"
     },
     {
      "model": "GFS",
      "start": "2026-11-15T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     }
    ]
   },
@@ -4178,31 +4182,36 @@
      "model": "ECMWF",
      "start": "2026-11-15T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "ECMWF",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-15T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     }
    ]
   },
@@ -4233,37 +4242,43 @@
      "model": "ECMWF",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "ECMWF",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     }
    ]
   },
@@ -4294,37 +4309,22 @@
      "model": "ECMWF",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
-    },
-    {
-     "model": "ECMWF",
-     "start": "2026-11-17T18:00:00+00:00",
-     "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
-    },
-    {
-     "model": "GFS",
-     "start": "2026-11-17T18:00:00+00:00",
-     "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.667
-    },
-    {
-     "model": "ICON",
-     "start": "2026-11-17T18:00:00+00:00",
-     "hours": 6,
-     "shareInDay": 0.333
+     "shareInDay": 0.667,
+     "edge": "midnight"
     }
    ]
   }
@@ -5907,25 +5907,29 @@
      "model": "ECMWF",
      "start": "2026-11-14T18:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "now"
     },
     {
      "model": "ECMWF",
      "start": "2026-11-15T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-14T18:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "now"
     },
     {
      "model": "GFS",
      "start": "2026-11-15T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     }
    ]
   },
@@ -5956,31 +5960,36 @@
      "model": "ECMWF",
      "start": "2026-11-15T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "ECMWF",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-15T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     }
    ]
   },
@@ -6011,37 +6020,43 @@
      "model": "ECMWF",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "ECMWF",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-16T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     }
    ]
   },
@@ -6072,37 +6087,43 @@
      "model": "ECMWF",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "ECMWF",
      "start": "2026-11-18T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-18T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-17T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-18T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     }
    ]
   },
@@ -6133,37 +6154,43 @@
      "model": "ECMWF",
      "start": "2026-11-18T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "ECMWF",
      "start": "2026-11-19T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-18T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     },
     {
      "model": "GFS",
      "start": "2026-11-19T06:00:00+00:00",
      "hours": 3,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-18T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.667
+     "shareInDay": 0.667,
+     "edge": "midnight"
     },
     {
      "model": "ICON",
      "start": "2026-11-19T06:00:00+00:00",
      "hours": 6,
-     "shareInDay": 0.333
+     "shareInDay": 0.333,
+     "edge": "midnight"
     }
    ]
   }
