@@ -43,13 +43,19 @@ Three independent signals, each in its own place, none standing in for another:
   storm, and is not repeated in Street flood risk (nor in its evidence). It is shown whatever the forecast hazard:
   a Flood Warning with dry models is still shown (calm and heat cards carry the alerts too). An alert whose time has
   passed on an aged card is dropped.
+- **Panel eligibility is separate from hero eligibility** (review, Dec 1). Street flood risk speaks about the
+  storm the hero leads with when there is one; otherwise about the most consequential storm that meets the panel's
+  existing criteria: top-rung hours (at least 10% of runs at the flood level) and a heavy period (`propertyStorm`).
+  The hero's two-hour minimum (a transient burst never leads) applies to the hero only: a one-hour burst keeps the
+  ordinary rain presentation and Going outside, and Street flood risk still shows its conditional guidance with the
+  caveat. No new threshold; the lab flood-potential checks (agreement, sustained, size) do not gate the panel.
 - **One message.** The hero's preparation line and caveat are exactly what Street flood risk shows. Street flood risk
   has two states with a signal: Potential localized flooding (model signal, neutral panel) and Localized flooding
   likely at this address (validated); no official state.
 - **Expiry.** An official product ending does not change the local guidance: the voice never depended on it.
 - **Unchanged:** forecast thresholds and rungs, the flood-potential checks, the radar escalation safeguard
-  (escalation.py), local flood pushes only with `flood_validated`, NWS pushes, the transient-burst rule (a top-rung
-  burst shorter than 2 hours that is not action never leads), and every module horizon.
+  (escalation.py), local flood pushes only with `flood_validated`, NWS pushes, the transient-burst rule for the hero (a
+  top-rung burst shorter than 2 hours that is not action never leads), and every module horizon.
 - Prototype fixtures include illustrative warnings solely for UI testing. Do not display these as actionable real-world advice.
 
 ## Responsibilities and horizons (architecture check-in, Nov 30)

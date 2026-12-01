@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { isUnknown, knownUntil } from './rules';
-import { coarseAt, hourClass, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, sevAt, IF_PRONE, type EventHero } from './derive';
+import { coarseAt, hourClass, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, propertyStorm, sevAt, stormAdvisory, type EventHero } from './derive';
 
 /**
  * Today First (PR B). The homepage is composed from one forecast state: every piece here reads the same derivations
@@ -110,15 +110,15 @@ export const hasFloodSite = (s: Scenario) => s.hazard === 'flood' || s.evidence?
  *  conditional, #51), the same caveat and evidence. */
 export function propertyFlood(s: Scenario, e: EventHero | null = eventHero(s)): PropertyFlood | null {
   if (!hasFloodSite(s)) return null;
-  const a = e?.kind === 'storm' ? e.advisory : undefined;
-  const n = !a && s.hazard === 'flood' && floodStorm(s) ? nowNext(s) : null;   // a flood storm without a heavy period
-  const action = a?.action ?? (n?.action?.icon === 'shield' ? n.action.text : null);
-  if (!action) return { state: 'none', label: 'No elevated signal', source: null, action: null, caveat: null, evidence: [] };
-  const risk = a ? a.risk : Boolean(n?.action?.risk), evidence = a?.evidence ?? [];
-  // "risk" is the hero's action voice: a flood level validated at this address and likely (stormVoice)
-  if (risk && s.evidence?.floodValidated) return { state: 'validated', label: 'Localized flooding likely at this address', source: 'Rainwatch, validated local level', action, caveat: null, evidence };
+  // the hero's own advisory when a storm leads it; otherwise the panel's storm (a transient burst the hero passes over)
+  const ps = s.hazard === 'flood' ? propertyStorm(s) : null;
+  const a = e?.kind === 'storm' ? e.advisory : ps ? stormAdvisory(s, ps) ?? undefined : undefined;
+  const action = a?.action ?? null;
+  if (!a || !action) return { state: 'none', label: 'No elevated signal', source: null, action: null, caveat: null, evidence: [] };
+  // "risk" is the action voice: a flood level validated at this address and likely (stormVoice)
+  if (a.risk && s.evidence?.floodValidated) return { state: 'validated', label: 'Localized flooding likely at this address', source: 'Rainwatch, validated local level', action, caveat: null, evidence: a.evidence };
   return { state: 'potential', label: 'Potential localized flooding', source: 'Rainwatch model signal · not an official warning',
-           action: n ? IF_PRONE + '.' : action, caveat: a?.caveat ?? n?.note ?? null, evidence };
+           action, caveat: a.caveat ?? null, evidence: a.evidence };
 }
 
 /* ---------- Today timeline: rain at the resolution its source reports ---------- */

@@ -425,7 +425,14 @@ Ensemble members are pooled over common native-compatible intervals instead of h
   reproduces all seven published headlines and action lines. With the change:
   - five lead with "Heavy rain now" (anticipation), Street flood risk shows the conditional line with the caveat, and
     the Flood Advisory is in the NWS module;
-  - two (Nov 18 2:07 PM and 10:03 PM PT) were one-hour top-rung bursts: under the existing
-    transient-burst rule they no longer lead, so the card reads as a rain day with no Street flood risk panel; the
-    Flood Advisory stays in the NWS module and Going outside says Rain boots. Open question for review.
+  - two (Nov 18 2:07 PM and 10:03 PM PT) were one-hour top-rung bursts (12% and 43% of runs at the flood level in
+    the current hour). Under the transient-burst rule they do not lead the hero, so the card reads as a rain day with
+    Going outside "Rain boots"; the Flood Advisory stays in the NWS module.
+- **Review correction (Dec 1).** The hero's two-hour minimum must not suppress otherwise qualifying property
+  guidance. Panel eligibility is now separate (`propertyStorm`: the ranked storms with top-rung hours and a heavy
+  period, without the hero's transient exclusion; the hero's storm whenever one leads, so the two agree). The two
+  bursts now show Street flood risk "Potential localized flooding", "If your flood barriers are up, keep them in
+  place; the heaviest rain is falling now.", with the caveat; removing the advisory leaves the panel identical. No new
+  threshold, no forecast change. The lab flood-potential checks are not met in either burst (0 of 3 systems, 1 hour)
+  and do not gate the panel, as before. Both replays are fixtures (card/scenarios/replay/) with regression tests.
 

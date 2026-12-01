@@ -15,9 +15,12 @@ import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
 import { WeatherCard } from '../components/WeatherCard';
 import { validateScenario } from './rules';
-import { ageCard, eventHero, sandbagsCallouts, stormVoice, floodStorm, chartBlocks } from './derive';
+import { ageCard, eventHero, sandbagsCallouts, stormVoice, floodStorm, chartBlocks, nowNext, propertyStorm, floodPotentials } from './derive';
+import { goingOutside } from './today';
 import { officialAlerts, propertyFlood } from './today';
-import { likelyHeavy, validatedLocal, withOfficial } from './cases';
+import { heroCases, likelyHeavy, validatedLocal, withOfficial } from './cases';
+import burst1 from '../../scenarios/replay/2026-11-18T2207.json';
+import burst2 from '../../scenarios/replay/2026-11-19T0603.json';
 
 const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) as Scenario;
 const html = (s: Scenario) => renderToString(createElement(WeatherCard, { scenario: s }));
@@ -160,5 +163,65 @@ describe('#51: the panel and the hero agree on every fixture and lab case', () =
       expect(['potential', 'validated']).toContain(f.state);
       expect(f.state === 'validated', s.id).toBe(e.advisory!.risk);
     }
+  });
+});
+
+/* Property panel eligibility is separate from storm hero eligibility (#51 review, Dec 1 2026): the hero's two-hour
+ * minimum (a transient burst never leads) must not suppress otherwise qualifying property guidance. The two archived
+ * one-hour bursts (Nov 18 2:07 PM and 10:03 PM PT, each under a Flood Advisory), rebuilt by
+ * tools/property_guidance_replay.py from the archived gear, heavy and flood shares and official products. */
+describe('#51: a transient burst keeps the rain-day hero and still gets its conditional property guidance', () => {
+  const bursts = { 'Nov 18 2:07 PM': burst1, 'Nov 18 10:03 PM': burst2 } as unknown as Record<string, Scenario>;
+  const fresh = (x: Scenario) => structuredClone(x) as Scenario;
+  for (const [when, b] of Object.entries(bursts)) {
+    it(`${when}: ordinary rain presentation and Rain boots; conditional Street flood risk with the caveat; advisory independent`, () => {
+      const s = fresh(b);
+      // the hero is not promoted: one top-rung hour (the current one), heavy rain under 2 hours
+      expect(floodStorm(s)).toBeNull();
+      expect(eventHero(s)).toBeNull();
+      expect(nowNext(s)!.headline).toMatch(/^Rain until about /);
+      expect(goingOutside(s).label).toBe('Rain boots');
+      // the panel's own criteria (a storm with top-rung hours, ≥ 10% of runs at the flood level, and a heavy period)
+      const st = propertyStorm(s)!;
+      expect(st.peaks.map(p => [p.startHour, p.endHour])).toEqual([[0, 1]]);
+      expect(st.pFlood!).toBeGreaterThanOrEqual(0.1);
+      const f = propertyFlood(s)!;
+      expect(f).toMatchObject({ state: 'potential', label: 'Potential localized flooding',
+        action: 'If your flood barriers are up, keep them in place; the heaviest rain is falling now.',
+        caveat: "Local driveway risk isn't validated yet." });
+      // official alerts stay independent: the advisory in the NWS module only, and the panel is the same without it
+      expect(officialAlerts(s).map(a => [a.event, a.kind])).toEqual([['Flood Advisory', 'advisory']]);
+      const none = fresh(b); delete none.evidence!.official; delete none.evidence!.alerts;
+      expect(propertyFlood(none)).toEqual(f);
+      const h = noContradiction(s), p = parts(h);
+      expect(p.nws).toContain('nws-alerts nws-advisory');
+      expect(p.rest).toContain('fstate-potential');
+      expect(p.rest).not.toContain('Flood Advisory');
+      expect(p.rest).not.toMatch(/STORM UNDERWAY|Upcoming storm/i);              // no storm hero
+      expect(h.indexOf('id="flood-h"')).toBeLessThan(h.indexOf('id="outside-h"'));  // a signal keeps its place
+    });
+  }
+  it('the lab flood-potential checks are not what gates the panel (they are not met in either burst)', () => {
+    for (const b of Object.values(bursts)) expect(floodPotentials(fresh(b)).map(w => w.on)).toEqual([false]);
+  });
+  it('no new threshold: without a top-rung hour there is no panel', () => {
+    const s = fresh(burst1);
+    s.timeline!.intervals = s.timeline!.intervals.map(p => ({ ...p, severity: Math.min(p.severity, 2) as 0 | 1 | 2 }));
+    expect(propertyStorm(s)).toBeNull();
+    expect(propertyFlood(s)!.state).toBe('none');
+  });
+  it('a model-only spike gets the same treatment; when another storm leads the hero, the panel follows that storm', () => {
+    const w = structuredClone(heroCases.find(c => c.id === 'weakened')!.s) as Scenario;   // spike now, Wednesday weakened
+    expect(floodStorm(w)).toBeNull();
+    expect(propertyFlood(w)!.state).toBe('potential');
+    expect(propertyFlood(w)!.action).toMatch(/^If your flood barriers are up/);
+    const sp = structuredClone(heroCases.find(c => c.id === 'spike')!.s) as Scenario;    // spike now, Wednesday leads
+    expect(propertyStorm(sp)).toEqual(floodStorm(sp));
+    expect(propertyFlood(sp)!.action).toBe(eventHero(sp)!.advisory!.action);
+  });
+  it('validated local risk over the same one-hour burst: action, which the transient rule never held back (it leads)', () => {
+    const s = validatedLocal(fresh(burst2));
+    expect(floodStorm(s)).toEqual(propertyStorm(s));
+    expect(propertyFlood(s)).toMatchObject({ state: 'validated', action: 'Keep your driveway protected; the heaviest rain is falling now.', caveat: null });
   });
 });

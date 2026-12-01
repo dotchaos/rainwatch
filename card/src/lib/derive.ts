@@ -955,11 +955,24 @@ function stormAmount(s: Scenario, st: Storm): number {
   return own ?? s.days[dayIndexAt(s, (st.heavy ?? st).start)]?.rainIn ?? 0;
 }
 const cmpRank = (a: number[], b: number[]) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return b[i] - a[i]; return 0; };
-export function floodStorm(s: Scenario): Storm | null {
+function rankedFloodStorms(s: Scenario) {
   const c = storms(s).filter(st => st.peaks.length).map(st => ({ st, r: stormRank(s, st) }));
+  return c.sort((a, b) => cmpRank(a.r, b.r) || a.st.start - b.st.start);
+}
+export function floodStorm(s: Scenario): Storm | null {
+  const c = rankedFloodStorms(s);
   if (!c.length) return null;
-  c.sort((a, b) => cmpRank(a.r, b.r) || a.st.start - b.st.start);
   return c[0].r[1] === 0 && c[0].r[0] === 0 ? null : c[0].st;     // a lone transient burst never leads
+}
+/**
+ * The storm Street flood risk speaks about (#51 follow-up, Dec 1 2026). Eligibility for the property panel is separate
+ * from eligibility for the storm hero: the same ranked storms with top-rung hours and a heavy period (the panel's
+ * existing criteria, no new threshold), but the hero's two-hour minimum does not apply. When a storm leads the hero it
+ * is this same storm, so the two always agree; a lone transient burst gets no hero (the card reads as a rain day) and
+ * still gets its conditional guidance here.
+ */
+export function propertyStorm(s: Scenario): Storm | null {
+  return rankedFloodStorms(s).find(x => x.st.heavy)?.st ?? null;
 }
 /** Later storms that could lead in their own right (not transient bursts): named once in the detail, "Another round …",
  *  so a significant storm keeps its place when something more urgent or a similar earlier storm leads. */
@@ -1326,6 +1339,40 @@ function prepByFor(s: Scenario, st: Storm, lvl: TimingLevel): string | null {
   return `before ${lvl === 'about' ? 'about ' : ''}${atProse(s, st.prepareBy)}`;
 }
 
+/** The property preparation line for a storm, its caveat and evidence (the shield line; #51). Shared by the storm hero
+ *  and Street flood risk, so the two say the same thing. null without a flood site's alert or a heavy period. */
+export function stormAdvisory(s: Scenario, st: Storm): Advisory | null {
+  if (!s.alert || !st.heavy) return null;
+  const voice = stormVoice(s, st), lvl = timingLevel(s, st), heavy = st.heavy, ev = s.evidence;
+  const onsetNow = isNowAt(s, st.start), heavyNow = isNowAt(s, heavy.start);
+  const pr = s.peakRate && s.peakRate.hour >= heavy.start - 1 && s.peakRate.hour < heavy.end + 1 ? s.peakRate : undefined;
+  // the shield line: preparation only (the consequence is in the headline); caveat and evidence small, under it
+  const pot = floodPotentials(s).find(p => p.startHour < heavy.end && heavy.start < p.endHour);
+  const evidence: Advisory['evidence'] = [];
+  const hr = heavyRunsLine(s, st.start, st.end);
+  if (hr) evidence.push({ label: 'Heavy hour (0.20"+)', value: hr });
+  const rw = st.peaks[0] ? [st.peaks[0].startHour, st.peaks[0].endHour] : [heavy.start, heavy.end];
+  evidence.push({ label: 'Risk window', value: `${lvl === 'coarse' ? 'about ' : ''}${windowShort(s, rw[0], rw[1])}` });
+  if (pot) {
+    evidence.push({ label: 'Model agreement', value: `${pot.checks.agreement.systems} of ${pot.checks.agreement.of} model systems put 10%+ of their runs at the flood level` });
+    evidence.push({ label: 'Sustained', value: `${pot.checks.sustained.hours} hour${pot.checks.sustained.hours === 1 ? '' : 's'} with 10%+ of runs at the flood level` });
+  }
+  if (pr) evidence.push({ label: 'Peak hourly rate', value: `${fmtIn(pr.lo).slice(0, -1)}–${fmtIn(pr.hi)} an hour, from ${pr.systems.join(' and ')} (genuinely hourly models that agree)` });
+  else evidence.push({ label: 'Peak hourly rate', value: 'not shown: needs two genuinely hourly models that agree, within 48 hours' });
+  evidence.push({ label: 'Local flood level', value: ev?.floodValidated ? 'validated at this address' : 'not yet validated at this address' });
+  const prep = prepByFor(s, st, lvl);
+  // time-aware: within 3 h of the rain (or once it has started) the step is now, ahead of the heaviest rain
+  const soon = onsetNow || st.start - nowAt(s) <= 3 || !prep;
+  const ahead = `ahead of the heaviest rain ${partNamed(s, heavy.start, false, false, true)}`;
+  // an address-specific instruction only for validated local risk (action voice); otherwise conditional on the reader's
+  // own property (#51), whatever official product is in force (that is shown in the NWS module, on its own terms)
+  const action = heavyNow ? (voice === 'action' ? 'Keep your driveway protected; the heaviest rain is falling now.'
+      : 'If your flood barriers are up, keep them in place; the heaviest rain is falling now.')
+    : soon ? (voice === 'action' ? `Protect your driveway now, ${ahead}.` : `${IF_PRONE} now, ${ahead}.`)
+    : voice === 'action' ? `Protect your driveway ${prep}.` : `${IF_PRONE} ${prep}.`;
+  return { action, risk: voice === 'action', caveat: ev?.floodValidated ? undefined : s.alert.context, evidence };
+}
+
 export function eventHero(s: Scenario): EventHero | null {
   if (s.hazard === 'heat') return heatEvent(s);
   if (s.hazard !== 'flood' || !s.alert) return null;
@@ -1334,7 +1381,6 @@ export function eventHero(s: Scenario): EventHero | null {
   const voice = stormVoice(s, st), lvl = timingLevel(s, st), heavy = st.heavy;
   const onsetNow = isNowAt(s, st.start), heavyNow = isNowAt(s, heavy.start);
   const { end, open } = stormEnd(s, st);
-  const ev = s.evidence;
   // weather only (PR B, Today First): the flood consequence lives in the Property flooding row, never in the headline
   const headline = `${voice === 'awareness' ? 'Rain with heavy bursts' : 'Heavy rain'} ${heavyNow ? 'now' : partNamed(s, heavy.start, false, false, true)}`;
 
@@ -1369,34 +1415,7 @@ export function eventHero(s: Scenario): EventHero | null {
   const duration = open ? `${from} into ${partNamed(s, end - 1, true, true)}, past where the forecast ends; end not known yet`
     : `${from} through ${lvl === 'coarse' ? partNamed(s, end - 1, true, true) : `about ${atNamed(s, end)}`}`;
 
-  // the shield line: preparation only (the consequence is in the headline); caveat and evidence small, under it
-  const pot = floodPotentials(s).find(p => p.startHour < heavy.end && heavy.start < p.endHour);
-  const evidence: Advisory['evidence'] = [];
-  const hr = heavyRunsLine(s, st.start, st.end);
-  if (hr) evidence.push({ label: 'Heavy hour (0.20"+)', value: hr });
-  const rw = st.peaks[0] ? [st.peaks[0].startHour, st.peaks[0].endHour] : [heavy.start, heavy.end];
-  evidence.push({ label: 'Risk window', value: `${lvl === 'coarse' ? 'about ' : ''}${windowShort(s, rw[0], rw[1])}` });
-  if (pot) {
-    evidence.push({ label: 'Model agreement', value: `${pot.checks.agreement.systems} of ${pot.checks.agreement.of} model systems put 10%+ of their runs at the flood level` });
-    evidence.push({ label: 'Sustained', value: `${pot.checks.sustained.hours} hour${pot.checks.sustained.hours === 1 ? '' : 's'} with 10%+ of runs at the flood level` });
-  }
-  if (pr) evidence.push({ label: 'Peak hourly rate', value: `${fmtIn(pr.lo).slice(0, -1)}–${fmtIn(pr.hi)} an hour, from ${pr.systems.join(' and ')} (genuinely hourly models that agree)` });
-  else evidence.push({ label: 'Peak hourly rate', value: 'not shown: needs two genuinely hourly models that agree, within 48 hours' });
-  evidence.push({ label: 'Local flood level', value: ev?.floodValidated ? 'validated at this address' : 'not yet validated at this address' });
-  const prep = prepByFor(s, st, lvl);
-  // time-aware: within 3 h of the rain (or once it has started) the step is now, ahead of the heaviest rain
-  const soon = onsetNow || st.start - nowAt(s) <= 3 || !prep;
-  const ahead = `ahead of the heaviest rain ${partNamed(s, heavy.start, false, false, true)}`;
-  // an address-specific instruction only for validated local risk (action voice); otherwise conditional on the reader's
-  // own property (#51), whatever official product is in force (that is shown in the NWS module, on its own terms)
-  const action = heavyNow ? (voice === 'action' ? 'Keep your driveway protected; the heaviest rain is falling now.'
-      : 'If your flood barriers are up, keep them in place; the heaviest rain is falling now.')
-    : soon ? (voice === 'action' ? `Protect your driveway now, ${ahead}.` : `${IF_PRONE} now, ${ahead}.`)
-    : voice === 'action' ? `Protect your driveway ${prep}.` : `${IF_PRONE} ${prep}.`;
-  const advisory: Advisory = {
-    action,
-    risk: voice === 'action', caveat: ev?.floodValidated ? undefined : s.alert.context, evidence,
-  };
+  const advisory = stormAdvisory(s, st)!;
   return { kind: 'storm', label: onsetNow ? 'Now' : 'Next up', day: dayLabel(s, heavy.start),
            section: `${onsetNow ? 'Storm underway' : 'Upcoming storm'} · ${daySpan(s, st.start, end, open)}`, headline, amount, sentence, duration, advisory };
 }
