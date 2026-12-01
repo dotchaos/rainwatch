@@ -117,7 +117,9 @@ def runs_records(parts, det, w0: datetime, w1: datetime, since: datetime) -> tup
         # the run time the native schedule used (Nov 30) and where it came from; None when unknown
         init = getattr(p, "init", None)
         ens_ref[fam] = {"model": raw["model"], "members": len(vals), "interval_h": step,
-                        "init": init.isoformat() if init else None, "init_basis": getattr(p, "init_basis", None), "sha": sha}
+                        "init": init.isoformat() if init else None, "init_basis": getattr(p, "init_basis", None), "sha": sha,
+                        # values served past the run's documented end are archived (as served) but not pooled (PR #54)
+                        **({"used_until": p.trimmed["after"], "excluded_hours": p.trimmed["hours"]} if getattr(p, "trimmed", None) else {})}
         recs.append({"sha": sha, **body})
     for d in det or []:
         body = det_record(d.key, d.values)

@@ -13,7 +13,8 @@ export function validateScenario(s: Scenario): string[] {
   const errors: string[] = [];
   // Next hours: consecutive hours from the current one, none skipped, agreeing with the graph
   // v0.26: the hourly row may run on through the five-day rows' hours (at most five local days)
-  if (s.hourly.length < 12 || s.hourly.length > 120) errors.push('Next hours needs 12–120 consecutive hours');
+  const stripH = 24 * (s.stripDays ?? 5);
+  if (s.hourly.length < 12 || s.hourly.length > Math.max(120, stripH)) errors.push(`Next hours needs 12–${Math.max(120, stripH)} consecutive hours`);
   s.hourly.forEach((h, i) => { if (h.hour !== (s.nowOffset ?? 0) + i) errors.push(`Next hours must be consecutive from the current hour (item ${i} is hour ${h.hour})`); });
   const gearAt = (h: number) => (s.hazard === 'rain' || s.hazard === 'flood') && Boolean(s.timeline?.intervals.some(p => p.severity > 0 && p.startHour <= h && h < p.endHour));
   for (const h of s.hourly) {
@@ -33,9 +34,9 @@ export function validateScenario(s: Scenario): string[] {
   });
   // Daily rows: a day with gear shows precipitation; a fully forecast day without gear does not
   // With five-day rows, rain past the graph comes from rainHours (which must match the graph inside it, below)
-  const end5 = 120 - s.startHourLocal, rainAt = (h: number) => (s.rainHours ?? []).some(r => r.startHour <= h && h < r.endHour);
+  const nDays = s.stripDays ?? 5, end5 = 24 * nDays - s.startHourLocal, rainAt = (h: number) => (s.rainHours ?? []).some(r => r.startHour <= h && h < r.endHour);
   const wetAt = (h: number) => s.rainHours ? rainAt(h) : gearAt(h);
-  const dayList = s.rainHours ? [0, 1, 2, 3, 4].map(i => ({ start: i ? 24 - s.startHourLocal + (i - 1) * 24 : 0, end: 24 - s.startHourLocal + i * 24 })) : daysAt(s.startDay, s.startHourLocal).slice(0, 3);
+  const dayList = s.rainHours ? Array.from({ length: nDays }, (_, i) => i).map(i => ({ start: i ? 24 - s.startHourLocal + (i - 1) * 24 : 0, end: 24 - s.startHourLocal + i * 24 })) : daysAt(s.startDay, s.startHourLocal).slice(0, 3);
   dayList.forEach((d, k) => {
     const row = s.days[k]; if (!row) return;
     let wet = false, gap = false; for (let h = d.start; h < d.end; h++) { wet ||= wetAt(h); gap ||= isUnknown(s, h); }
@@ -45,7 +46,9 @@ export function validateScenario(s: Scenario): string[] {
     const agedToday = k === 0 && (s.nowOffset ?? 0) > 0;
     if (!wet && !gap && PRECIP.has(icon) && !agedToday) errors.push(`${row.label} shows "${icon}" but the graph has no rain that day`);
   });
-  if (s.days.length !== (s.rainHours ? 5 : 3)) errors.push(s.rainHours ? 'Five-day rows need exactly five daily rows' : 'Exactly three daily outlook rows required');
+  if (s.days.length !== (s.rainHours ? nDays : 3)) errors.push(s.rainHours ? `Daily rows need exactly ${nDays} rows (stripDays)` : 'Exactly three daily outlook rows required');
+  if (s.stripDays !== undefined && ![5, 8].includes(s.stripDays)) errors.push('stripDays must be 5 or 8 (today and seven future days)');
+  if (s.nextRainDays !== undefined && (s.nextRainDays < 1 || s.nextRainDays > nDays)) errors.push('nextRainDays must lie within the daily rows');
   if (s.rainHours) {
     const rh = [...s.rainHours].sort((a, b) => a.startHour - b.startHour);
     rh.forEach((r, k) => {
@@ -84,7 +87,7 @@ export function validateScenario(s: Scenario): string[] {
     if (!ok) errors.push(`Rain total ${t.startHour}–${t.endHour} does not match a rain stretch on the chart`);
   }
   for (const u of s.unknownHours ?? []) {
-    if (u.startHour < 0 || u.endHour > (s.rainHours ? 120 - s.startHourLocal : 72) || u.endHour <= u.startHour) errors.push('Invalid unknown-hours span');
+    if (u.startHour < 0 || u.endHour > (s.rainHours ? 24 * nDays - s.startHourLocal : 72) || u.endHour <= u.startHour) errors.push('Invalid unknown-hours span');
     if (s.timeline?.intervals.some(p => p.startHour < u.endHour && u.startHour < p.endHour)) errors.push('An interval overlaps hours with no forecast');
   }
   if (s.provenance.type !== 'illustrative' && s.provenance.type !== 'live') errors.push('Provenance must say illustrative or live');

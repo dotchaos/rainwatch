@@ -371,3 +371,31 @@ Ensemble members are pooled over common native-compatible intervals instead of h
   - **Archive:** calc version 0.29. Each record carries `defs` and the intervals with their occurrence. Hourly `p`/`pa`
     of 0.28 and 0.29 are not comparable hour by hour.
 
+## Seven-day coverage (Dec 1, 2026)
+- **Horizons.**
+  - Looking ahead: seven future local days, Tomorrow through the seventh. The card's daily rows run from today, not
+    shown, so `stripDays` is 8.
+  - Next rain: searches from now through the end of the seventh future day, the same endpoint as Looking ahead
+    (`nextRainDays` 8), and stops earlier only where contiguous forecast coverage stops (final review, Dec 1).
+  - Unchanged: current conditions (now), Going outside (6 h), the hourly forecast (72 h), and the gear and hazard
+    decision horizons.
+- **Sources.** Ensembles and conditions are fetched for 9 GMT days, enough to reach the end of the seventh future
+  local day.
+  - Native resolution is unchanged: the last days lie in the 6-hour common intervals, and ECMWF is 6-hourly past 144 h.
+  - Each model counts only where it covers an interval or a whole day.
+- **Coverage.** Differing source horizons and aging runs are explicit.
+  - A run that ends inside the week drops out of the intervals and days it no longer covers, and the day records it
+    (`coverage`). Examples: ECMWF 06/18 UTC at 144 h; ICON at 180 h.
+  - Hours no model covers are unknown, never dry. A partly covered final day has no amount and reads "Rain forecast
+    incomplete".
+- **ECMWF past 144 h (resolved Dec 1).** Open-Meteo reported the latest ECMWF ensemble run as 06 UTC.
+  - Its metadata's `data_end_time` is that run's end (+147 h). The served series nonetheless ran to 06 UTC + 354 h, in
+    6-hour steps, ending exactly where the 00 UTC run's 360 h would (tools/ecmwf_tail_probe.py).
+  - Open-Meteo documents run stitching for its Forecast API, not for the Ensemble API. The Ensemble API has no run
+    parameter, so the tail cannot be confirmed: its provenance is unresolved.
+  - Members past the reported run's documented end (06/18 UTC: 144 h) are therefore not pooled. An unknown run time
+    is cut at the short runs' 144 h.
+  - The archive keeps the served values. Provenance records `used_until` and `excluded_hours`, and the schedule notes
+    say why.
+  - Those intervals and days are pooled from GFS and ICON, as reduced coverage, never missing or dry.
+- **Calendar days.** Midnight to midnight, with native steps that cross midnight allocated per member (calc 0.29).

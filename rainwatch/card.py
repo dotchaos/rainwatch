@@ -34,7 +34,8 @@ HOURLY_EXT = True   # v0.26: ...extended through the five-day rows' hours, with 
 # config's heavy hour (0.20"), heavy above. Breakpoints provisional (John, Nov 15 2026). Shading: hybrid B, a
 # controlled trial (John, Nov 15 2026): the engine decides which hours are wet; how hard each is comes from the
 # probability-matched values of the runs over its wet stretch (rainwatch/shading.py), never lighter than light.
-STRIP_DAYS = 5
+STRIP_DAYS = 8      # daily rows: today (hidden on the card) and seven future local days (was 5)
+NEXT_RAIN_DAYS = STRIP_DAYS  # Next rain searches through the last visible day: the same endpoint as Looking ahead
 # Rainfall reconciliation (v0.16). Event totals take each event's own share of the runs' rain: its wet hours plus
 # the forecast-dry hours around it, up to halfway to the neighbouring event or the local day boundary, never into
 # missing data. The strip is shaded within each local day (not across a multi-day event), still scaled to the
@@ -411,12 +412,12 @@ def strip(report: dict, cond: Conditions, cfg, t0, tz, graph_rain: list[int], en
             "unknownHours": unknown_spans(classes)}
 
 
-def strip_check(st: dict, days5: list[dict], tz, heavy_in: float, parts=None) -> list[dict]:
+def strip_check(st: dict, strip_days: list[dict], tz, heavy_in: float, parts=None) -> list[dict]:
     """Do the day totals and the strip tell the same story, without the strip overstating the rain? Both come from
     the same model runs. Per day: the strip's amounts add up inside the runs' 10th–90th percentile day totals, and
     it shows no more heavy (or moderate-and-heavier) hours than three runs in four do. Flags; never changes either."""
     out = []
-    for d in days5:
+    for d in strip_days:
         idx = [k for k, t in enumerate(st["hours"]) if t.astimezone(tz).date().isoformat() == d["date"]]
         rs = [st["rows"][k] for k in idx]
         wet = [k for k in idx if st["wet"][k] and st["classes"][k] != "unknown"]
@@ -707,8 +708,10 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
     labels = ["Today", "Tomorrow"] + [(local0 + timedelta(days=k)).strftime("%A") for k in range(2, n_days)]
     if st:   # day rows 4–5 read the strip's hours; rows 1–3 lie inside the graph and are built exactly as before
         s_heat = [heat_level((cond.hourly.get(t) or {}).get("temp")) for t in st["hours"]]
-        day_totals.update({d["date"]: round(d["total"]["p50"], 2) for d in report.get("days5", [])
+        day_totals.update({d["date"]: round(d["total"]["p50"], 2) for d in report.get("strip_days", [])
                            if d.get("total") and d.get("complete") and d["date"] not in day_totals})
+    day_cov = {x["date"]: x["total"] for x in (report.get("days") or []) + (report.get("strip_days") or [])
+               if x.get("total") and x.get("complete")}
     for k in range(n_days):
         d = today + timedelta(days=k)
         if k < 3:
@@ -752,6 +755,13 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
         tot = day_totals.get(d.isoformat())
         if tot is not None and not gap:     # never an amount for a day with hours the forecast doesn't cover
             row["rainIn"] = tot
+            # seven-day coverage: which ensembles cover the whole local day (their runs make the total). Fewer than
+            # configured is reduced coverage (a run that ends inside the day, an older run), never missing or dry
+            dt = day_cov.get(d.isoformat())
+            if dt and parts:
+                names = [native.model_name("ens:" + m) for m in dt.get("models") or []]
+                row["coverage"] = {"models": names, "runs": dt.get("runs"), "configuredModels": len(parts),
+                                   "reducedCoverage": 0 < len(names) < len(parts)}
         day_rows.append(row)
 
     # Next hours: every hour from the current one, none skipped. `hour` is the offset from the card's start
@@ -787,7 +797,9 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
         **({"observedNow": {"rainingNow": report["now_obs"]["raining_now"], "recentRain": report["now_obs"]["recent_rain"]}}
            if report.get("now_obs") else {}),
         **({"unknownHours": unknown} if unknown else {}),
-        # five-day rows: rain through the end of the fifth local day, and every hour there without a forecast
+        # daily rows (seven, the card's `stripDays`): rain through the end of the last local day, and every hour there
+        # without a forecast
+        **({"stripDays": STRIP_DAYS, "nextRainDays": NEXT_RAIN_DAYS} if st else {}),
         **({"rainHours": st["rainHours"], "unknownHours": st["unknownHours"]} if st and st["unknownHours"]
            else {"rainHours": st["rainHours"]} if st else {}),
         "provenance": {"type": "live", "generated": now.isoformat(),
@@ -869,7 +881,7 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
         if " through " in head:   # never promise three dry days on partial data
             card["insight"]["detail"] = "No forecast after that yet."
     if st:
-        card["_strip_check"] = strip_check(st, report.get("days5", []), tz, cfg.heavy_in, parts)
+        card["_strip_check"] = strip_check(st, report.get("strip_days", []), tz, cfg.heavy_in, parts)
     card["_diagnostics"] = {"rain_periods": [{**d, "start_local": hours[d["start"]].astimezone(tz).strftime("%a %-I %p"),
                                               "end_local": hours[min(d["end"], HORIZON - 1)].astimezone(tz).strftime("%a %-I %p")}
                                              for d in rain_diag]}
