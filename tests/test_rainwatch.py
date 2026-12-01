@@ -119,6 +119,9 @@ def _full_report(cfg, s):
 def test_engine_and_alerts(tmp_path):
     cfg = Config(lat=LAT, lon=LON)
     s = FakeSession(NOW)
+    # heavy rain as the 3-hourly models deliver it (one 3-hour amount): the heavy test reads the interval's average
+    # rate (Nov 30), so a single spread-out hourly peak would no longer be a heavy hour
+    s.heavy_block = True
     rep, nb, nc, gs, det = _full_report(cfg, s)
     rows = {r["t"]: r for r in rep["rows"]}
     h0 = hour_floor(NOW)

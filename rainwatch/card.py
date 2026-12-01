@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 import numpy as np
 from zoneinfo import ZoneInfo
 
-from . import intervals, shading
+from . import intervals, native, shading
 from .sources.conditions import PRECIP_ICONS, Conditions, describe, precip_type
 
 HORIZON = 72
@@ -137,12 +137,15 @@ def rain_signals(rows_by_t: dict, hours: list, report: dict, cfg) -> dict:
     and per-signal figures for every hour. dryUntilHour is still found within the graph's HORIZON hours only."""
     now_obs = report.get("now_obs") or {}
     echo = bool(now_obs.get("raining_now"))
+    civ, cmap = card_intervals(report, hours, cfg)
     out_h, states = [], []
     for i, t in enumerate(hours):
         row = rows_by_t.get(t.isoformat())
         st, why = signal_state(row, echo and i == 0, cfg)
         states.append(st)
-        sig = {k: {"pMeasurable": v["p"], "medianIn": v["mid"]} for k, v in ((row or {}).get("sig") or {}).items()}
+        # radar is genuinely hourly; the ensemble's figures belong to its interval and are given there only (Nov 30)
+        sig = {k: ({"interval": cmap[v["iv"]]} if "iv" in v else {"pMeasurable": v["p"], "medianIn": v["mid"]})
+               for k, v in ((row or {}).get("sig") or {}).items() if "iv" not in v or v["iv"] in cmap}
         if "radar" in sig and i == 0:
             sig["radar"]["window"] = "latest frame to end of hour"
         nws = ((row or {}).get("sources") or {})
@@ -161,7 +164,80 @@ def rain_signals(rows_by_t: dict, hours: list, report: dict, cfg) -> dict:
     return {"measurableIn": cfg.any_in, "dryP": DRY_P, "wetP": RAIN_ANY_P,
             "radar": {"rainingNow": now_obs.get("raining_now"), "dbz": now_obs.get("dbz"), "frameTime": now_obs.get("radar_at"),
                       "minDbz": now_obs.get("echo_dbz"), "horizonHours": cfg.nowcast_max_h},
-            "hours": out_h, "dryUntilHour": dry_until}
+            "hours": out_h, "dryUntilHour": dry_until,
+            **({"intervals": civ} if civ else {})}
+
+
+def card_intervals(report: dict, hours: list, cfg) -> tuple[list[dict], dict[int, int]]:
+    """The ensemble's common intervals over the card's hours (rainwatch/native.py), as card hour offsets (the first
+    may start before hour 0), and the map from the engine's interval index to the card's. Each carries its own
+    occurrence probability, average-rate shares, amounts and coverage: interval figures, never hourly ones."""
+    if not hours or not report.get("intervals"):
+        return [], {}
+    t0, end = hours[0], hours[-1] + timedelta(hours=1)
+    off = lambda iso: int((datetime.fromisoformat(iso) - t0).total_seconds() // 3600)   # noqa: E731
+    out, cmap = [], {}
+    for i, v in enumerate(report["intervals"]):
+        a, b = datetime.fromisoformat(v["start"]), datetime.fromisoformat(v["end"])
+        if b <= t0 or a >= end:
+            continue
+        cmap[i] = len(out)
+        x = {"startHour": off(v["start"]), "endHour": off(v["end"]), "hours": v["hours"],
+             "members": v["members"], "configuredMembers": v["configuredMembers"], "models": v["models"],
+             "reducedCoverage": v["reducedCoverage"], "steps": v["steps"]}
+        if v["members"]:
+            x.update({"pMeasurable": v["pMeasurable"], "medianIn": v["medianIn"], "p10In": v["p10In"], "p90In": v["p90In"],
+                      "averageRate": {"measurable": v["pRate"][f"{cfg.any_in:.2f}"], "heavy": v["pRate"][f"{cfg.heavy_in:.2f}"],
+                                      "medianInPerHour": v["rate"][1]},
+                      "intensityBasis": "interval average" if v["hours"] > 1 else "hourly"})
+        out.append(x)
+    return out, cmap
+
+
+PROTECT_H = 6        # Going outside's decision window (card/src/lib/today.ts OUTSIDE_H)
+PROTECT_STARTS = 7   # the card on the device ages up to 6 hours (derive.ts AGE_MAX_H): one entry per starting hour
+
+
+def protection(report: dict, hours: list, by_t: dict, known_until: int, cfg) -> list[dict]:
+    """Rain jacket evidence for the six-hour Going outside window, one entry per starting hour (Nov 30 decision).
+    The chance of meeting measurable rain anywhere in the window: radar (and NWS-only) hours by the hour; model hours
+    through the ensemble's intervals, per member, as the share of members with measurable rain in at least one of them.
+      pInside    intervals wholly inside the window
+      pTouching  adds intervals only partly inside it, at either end (one began before the window, or runs past it)
+    rainJacket 'inside' when the hourly sources or pInside reach the existing threshold; 'touching' when only
+    pTouching does: still Rain jacket (protection under timing uncertainty), but the timing is not known, and no onset
+    is claimed from a partly overlapping interval. Not an extension of the six hours. Rain boots and the radar are
+    unchanged (the timeline's rungs)."""
+    ivs = report.get("_native") or []
+    if not ivs:
+        return []
+    t0 = hours[0]
+    off = lambda t: int((t - t0).total_seconds() // 3600)   # noqa: E731
+    out = []
+    for w in range(PROTECT_STARTS):
+        a, b = w, min(w + PROTECT_H, known_until)
+        if b <= a:
+            break
+        p_hour, touch = 0.0, []
+        for h in range(a, b):
+            r = by_t.get((t0 + timedelta(hours=h)).isoformat())
+            if not r or r.get("missing"):
+                continue
+            if r.get("primary") == "ens" and r.get("iv") is not None:
+                if r["iv"] not in touch:
+                    touch.append(r["iv"])
+            else:
+                p_hour = max(p_hour, r.get("p_any") or 0)
+        inside = [i for i in touch if off(ivs[i]["start"]) >= a and off(ivs[i]["end"]) <= b]
+        p_in, n_in, basis_in = native.union_share(ivs, inside, cfg.any_in)
+        p_t, n_t, basis_t = native.union_share(ivs, touch, cfg.any_in)
+        p_in, p_t = p_in or 0.0, p_t or 0.0
+        jacket = "inside" if max(p_hour, p_in) >= RAIN_ANY_P else "touching" if p_t >= RAIN_ANY_P else None
+        span = lambda xs: [[off(ivs[i]["start"]), off(ivs[i]["end"])] for i in xs]   # noqa: E731
+        out.append({"fromHour": a, "toHour": b, "pHourly": round(p_hour, 3), "pInside": round(p_in, 3),
+                    "pTouching": round(p_t, 3), "members": n_t, "basis": basis_t, "rainJacket": jacket,
+                    "insideIntervals": span(inside), "partialIntervals": span([i for i in touch if i not in inside])})
+    return out
 
 
 def none_headline(states: list[str], t0, tz) -> str:
@@ -719,7 +795,7 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
         if spans:
             card["rainTotals"] = spans
     if st and HOURLY_EXT and parts:
-        card["rainBlocks"] = intervals.blocks(st["hours"], st["rows"], parts)
+        card["rainBlocks"] = intervals.blocks(st["hours"], st["rows"], parts, report.get("_native"))
     if HOURLY_EXT and hazard in ("rain", "flood") and parts and card.get("rainTotals") and st:
         top = max(card["rainTotals"], key=lambda x: x["medianIn"])
         # the peak is looked for over the stretch's heavy hours (Rain boots or higher), else the whole stretch
@@ -745,6 +821,9 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
     # hourly states through the Looking ahead horizon (Nov 30); the graph's hours are the first HORIZON of them
     sigs = rain_signals(all_by_t, st["hours"] if st else hours, report, cfg)
     card["rainSignals"] = sigs
+    prot = protection(report, hours, all_by_t, known_until, cfg)
+    if prot:
+        card["protection"] = prot
     if hazard == "none":
         his = [d["highF"] for d in day_rows if d["highF"] is not None]
         states = [h["state"] for h in sigs["hours"][:HORIZON]]

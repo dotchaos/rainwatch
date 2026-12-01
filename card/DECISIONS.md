@@ -304,3 +304,50 @@ Forecast calculations, thresholds and the default selection are unchanged.
   - **Coverage:** a forecast that reaches its normal horizon reads "Dry through <day>" with no warning; coverage
     warnings only for gaps and shortened forecasts.
 
+## Native-resolution correction (Nov 30, 2026)
+Ensemble members are pooled over common native-compatible intervals instead of hour by hour (option A). Engine:
+`rainwatch/native.py`; rules and evidence status in its module notes.
+- **Schedules are fixed and source-specific.** They are never inferred from the values of an individual run.
+  - ECMWF: 3-hourly to 144 h, then 6-hourly. Verified.
+  - GFS: 3-hourly to 240 h. Confirmed in the data to 216 h; the documentation is indirect.
+  - ICON: 6-hourly from 30 h. The switch at 30 h is a conservative assumption: the actual switch is somewhere in
+    30–48 h.
+  - Run times come from Open-Meteo metadata. ICON's metadata is stale, so its run time is the end of its run minus
+    180 h. An unknown run time assumes the oldest plausible run, so coarser steps come earlier, never later.
+- **Common intervals:** an hour is a boundary only if it is a boundary of every model with data there. Member totals
+  are sums of native amounts: never split, never counted twice. In practice: 3 hours, then 6 hours from about 30 h.
+- **Occurrence sets the class.** P(measurable at some time in the interval), with the existing thresholds. Intensity
+  and Rain boots use the interval's average rate, with the existing rate thresholds; it is never a peak hourly rate.
+- **Interval figures stay with their intervals.**
+  - Data contract: `rainSignals.intervals`. An hour's ensemble signal is `{ interval: k }`.
+  - The figures appear in the accessible descriptions and the Forecast evidence, never as an hourly probability.
+  - The hourly presentation is unchanged: no visible period boundaries.
+- **Coverage:**
+  - Members count only when their model covers the whole interval, or for days, the whole day.
+  - Contributing models and member counts are recorded.
+  - Reduced coverage is not missing data; no contributing model is unknown.
+  - On a radar-led hour, an interval already under way is not an ensemble signal (some of its rain may have fallen),
+    so the near-term radar treatment is unchanged.
+- **Going outside: Rain jacket follows the chance of meeting measurable rain anywhere in the six hours** (per member,
+  over the window's intervals), not one hour's chance.
+  - pInside counts intervals wholly inside the window; pTouching adds intervals only partly inside it, at either end.
+  - Both reach the threshold, or the hourly sources do: the usual timing.
+  - Only pTouching reaches it: Rain jacket, "Timing uncertain". This is conservative protection under timing
+    uncertainty, not a longer horizon.
+  - No onset is taken from a partly overlapping interval, and no end time from the end of a model period.
+  - Rain boots thresholds and the radar are unchanged.
+- **Next rain:** model-derived edges are windows.
+  - Near: "Possible rain overnight · Between 7 PM and 4 AM"; rain under way "ending by 1 PM".
+  - Far: parts of days, never "from" ("Rain Thursday morning"; "Possible rain, then light rain Tuesday afternoon to
+    early Wednesday").
+  - Windows over 12 hours are named by where they start and end.
+  - Far dry stretches are named by the whole parts of days they cover ("Dry from 4 AM tomorrow through Wednesday
+    night").
+  - Radar edges keep their clock times.
+- **Looking ahead: local calendar days, midnight to midnight.** No source provides independent local-day totals:
+  Open-Meteo's daily sums add its hourly values, and the models' steps fall on UTC hours.
+  - Each member's day total takes whole native steps, plus the share of hours of a step that crosses midnight, at
+    that model's own step. This is a documented approximation for day totals only, never for timing.
+  - The split steps are recorded in the day's `allocation`. The numbers equal the previous day totals.
+- **Not in this change:** the seven-day extension, gear, flood and heat thresholds, and the module architecture.
+

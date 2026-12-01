@@ -35,7 +35,9 @@ def test_saved_forecast_carries_provenance(tmp_path, monkeypatch):
     assert p["calc"] == {"version": "0.28", "git": "abc1234"}
     assert set(p["ensembles"]) == {"ECMWF", "GFS", "ICON"}
     for ref in p["ensembles"].values():
-        assert ref["init"] is None and ref["members"] == 10 and len(ref["sha"]) == 64
+        # the run time the native schedule used (Nov 30): the fake serves ensemble metadata
+        assert ref["init"] == "2026-11-14T12:00:00+00:00" and ref["init_basis"].startswith("Open-Meteo metadata")
+        assert ref["members"] == 10 and len(ref["sha"]) == 64
     assert set(p["families"]) == {"pooled", "ECMWF", "GFS", "ICON"}
     assert set(p["families"]["pooled"]["exceed"]) == {"0.10", "0.20", "0.30"}
     assert p["families"]["pooled"]["n"] == 30

@@ -10,8 +10,8 @@
  "startDate": "2026-11-14",
  "current": {
   "temperatureF": 55,
-  "condition": "Cloudy",
-  "icon": "overcast",
+  "condition": "Rain",
+  "icon": "rain",
   "highF": 64,
   "lowF": 52
  },
@@ -19,7 +19,7 @@
   {
    "hour": 0,
    "temperatureF": 55,
-   "icon": "overcast"
+   "icon": "rain"
   },
   {
    "hour": 1,
@@ -34,7 +34,7 @@
   {
    "hour": 3,
    "temperatureF": 59,
-   "icon": "heavy-rain"
+   "icon": "rain"
   },
   {
    "hour": 4,
@@ -64,12 +64,12 @@
   {
    "hour": 9,
    "temperatureF": 59,
-   "icon": "overcast"
+   "icon": "rain"
   },
   {
    "hour": 10,
    "temperatureF": 58,
-   "icon": "overcast"
+   "icon": "rain"
   },
   {
    "hour": 11,
@@ -550,16 +550,16 @@
  "days": [
   {
    "label": "Today",
-   "description": "Heavy rain at times",
-   "icon": "heavy-rain",
+   "description": "Rain at times",
+   "icon": "rain",
    "lowF": 52,
    "highF": 64,
    "rainIn": 0.65
   },
   {
    "label": "Tomorrow",
-   "description": "Cloudy",
-   "icon": "overcast",
+   "description": "Rain at times",
+   "icon": "rain",
    "lowF": 50,
    "highF": 61,
    "rainIn": 0.0
@@ -595,7 +595,7 @@
  },
  "rainHours": [
   {
-   "startHour": 1,
+   "startHour": 0,
    "endHour": 3,
    "intensity": 1
   },
@@ -606,7 +606,7 @@
   },
   {
    "startHour": 4,
-   "endHour": 9,
+   "endHour": 11,
    "intensity": 1
   }
  ],
@@ -619,22 +619,8 @@
   "title": "Rain outlook",
   "intervals": [
    {
-    "startHour": 1,
-    "endHour": 3,
-    "severity": 1,
-    "confidence": "unknown",
-    "pattern": "steady"
-   },
-   {
-    "startHour": 3,
-    "endHour": 4,
-    "severity": 2,
-    "confidence": "unknown",
-    "pattern": "steady"
-   },
-   {
-    "startHour": 4,
-    "endHour": 9,
+    "startHour": 0,
+    "endHour": 11,
     "severity": 1,
     "confidence": "unknown",
     "pattern": "steady"
@@ -643,11 +629,11 @@
  },
  "rainTotals": [
   {
-   "startHour": 1,
-   "endHour": 9,
+   "startHour": 0,
+   "endHour": 11,
    "medianIn": 0.65,
    "fromHour": 0,
-   "toHour": 10
+   "toHour": 34
   }
  ],
  "rainBlocks": [
@@ -712,252 +698,111 @@
   },
   {
    "startHour": 23,
-   "endHour": 26,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 26,
    "endHour": 29,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 29,
-   "endHour": 32,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 32,
    "endHour": 35,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 35,
-   "endHour": 38,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 38,
    "endHour": 41,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 41,
-   "endHour": 44,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 44,
    "endHour": 47,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 47,
-   "endHour": 50,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 50,
    "endHour": 53,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 53,
-   "endHour": 56,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 56,
    "endHour": 59,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 59,
-   "endHour": 62,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 62,
    "endHour": 65,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 65,
-   "endHour": 68,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 68,
    "endHour": 71,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 71,
-   "endHour": 74,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 74,
    "endHour": 77,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 77,
-   "endHour": 80,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 80,
    "endHour": 83,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 83,
-   "endHour": 86,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 86,
    "endHour": 89,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 89,
-   "endHour": 92,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 92,
    "endHour": 95,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 95,
-   "endHour": 98,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 98,
    "endHour": 101,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model"
   },
   {
    "startHour": 101,
-   "endHour": 104,
-   "in": 0.0,
-   "res": 3,
-   "src": "model"
-  },
-  {
-   "startHour": 104,
    "endHour": 106,
    "in": 0.0,
-   "res": 3,
+   "res": 6,
    "src": "model",
-   "blockStartHour": 104,
+   "blockStartHour": 101,
    "blockEndHour": 107,
    "partial": true
   }
  ],
  "_peak_check": {
-  "ok": true,
-  "systems": [
-   {
-    "system": "ICON ensemble",
-    "family": "ens:icon_seamless",
-    "in": 0.3,
-    "hour": 3,
-    "kind": "ensemble median of run peaks"
-   },
-   {
-    "system": "HRRR",
-    "family": "NCEP high-resolution (HRRR/NBM)",
-    "in": 0.22,
-    "hour": 3,
-    "kind": "heaviest hour"
-   },
-   {
-    "system": "NBM",
-    "family": "NCEP high-resolution (HRRR/NBM)",
-    "in": 0.22,
-    "hour": 3,
-    "kind": "heaviest hour"
-   },
-   {
-    "system": "ECMWF",
-    "family": "ecmwf",
-    "in": 0.22,
-    "hour": 3,
-    "kind": "heaviest hour"
-   }
-  ],
-  "why": [],
-  "lo": 0.2,
-  "hi": 0.3,
-  "hour": 3,
-  "hourEnd": 3
- },
- "peakRate": {
-  "lo": 0.2,
-  "hi": 0.3,
-  "hour": 3,
-  "hourEnd": 3,
-  "systems": [
-   "ICON ensemble",
-   "HRRR",
-   "NBM",
-   "ECMWF"
+  "ok": false,
+  "systems": [],
+  "why": [
+   "0 genuinely hourly system(s) from 0 independent family(ies) cover the stretch (needs 2 families)"
   ]
  },
  "evidence": {
@@ -965,7 +810,7 @@
    0,
    0,
    0,
-   0.6,
+   0,
    0,
    0,
    0,
@@ -1358,13 +1203,14 @@
   "hours": [
    {
     "hour": 0,
-    "state": "dry",
-    "reasons": [],
+    "state": "measurable",
+    "reasons": [
+     "ensemble"
+    ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 0
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1385,8 +1231,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 0
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1407,8 +1252,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 1
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1427,8 +1271,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.3
+      "interval": 1
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1447,8 +1290,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 1
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1467,8 +1309,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 2
      },
      "nws": {
       "qpfIn": 0.039,
@@ -1487,8 +1328,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 2
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1507,8 +1347,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 2
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1527,8 +1366,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 1.0,
-      "medianIn": 0.05
+      "interval": 3
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1540,13 +1378,14 @@
    },
    {
     "hour": 9,
-    "state": "dry",
-    "reasons": [],
+    "state": "measurable",
+    "reasons": [
+     "ensemble"
+    ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 3
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1558,13 +1397,14 @@
    },
    {
     "hour": 10,
-    "state": "dry",
-    "reasons": [],
+    "state": "measurable",
+    "reasons": [
+     "ensemble"
+    ],
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 3
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1581,8 +1421,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 4
      },
      "nws": {
       "qpfIn": 0.079,
@@ -1599,8 +1438,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 4
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1617,8 +1455,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 4
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1635,8 +1472,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 5
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1653,8 +1489,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 5
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1671,8 +1506,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 5
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1689,8 +1523,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 6
      },
      "nws": {
       "qpfIn": 0.02,
@@ -1707,8 +1540,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 6
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1725,8 +1557,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 6
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1743,8 +1574,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 7
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1761,8 +1591,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 7
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1779,8 +1608,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 7
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1797,8 +1625,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1815,8 +1642,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1833,8 +1659,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1851,8 +1676,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1869,8 +1693,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1887,8 +1710,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 8
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1905,8 +1727,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1923,8 +1744,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1941,8 +1761,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1959,8 +1778,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1977,8 +1795,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -1995,8 +1812,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 9
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2013,8 +1829,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      },
      "nws": {
       "qpfIn": 0.0,
@@ -2031,8 +1846,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2044,8 +1858,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2057,8 +1870,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2070,8 +1882,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2083,8 +1894,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 10
      }
     },
     "unavailable": []
@@ -2096,8 +1906,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2109,8 +1918,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2122,8 +1930,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2135,8 +1942,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2148,8 +1954,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2161,8 +1966,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 11
      }
     },
     "unavailable": []
@@ -2174,8 +1978,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2187,8 +1990,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2200,8 +2002,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2213,8 +2014,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2226,8 +2026,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2239,8 +2038,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 12
      }
     },
     "unavailable": []
@@ -2252,8 +2050,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2265,8 +2062,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2278,8 +2074,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2291,8 +2086,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2304,8 +2098,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2317,8 +2110,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 13
      }
     },
     "unavailable": []
@@ -2330,8 +2122,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2343,8 +2134,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2356,8 +2146,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2369,8 +2158,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2382,8 +2170,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2395,8 +2182,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 14
      }
     },
     "unavailable": []
@@ -2408,8 +2194,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2421,8 +2206,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2434,8 +2218,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2447,8 +2230,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2460,8 +2242,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2473,8 +2254,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 15
      }
     },
     "unavailable": []
@@ -2486,8 +2266,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2499,8 +2278,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2512,8 +2290,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2525,8 +2302,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2538,8 +2314,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2551,8 +2326,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 16
      }
     },
     "unavailable": []
@@ -2564,8 +2338,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2577,8 +2350,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2590,8 +2362,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2603,8 +2374,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2616,8 +2386,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2629,8 +2398,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 17
      }
     },
     "unavailable": []
@@ -2642,8 +2410,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2655,8 +2422,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2668,8 +2434,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2681,8 +2446,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2694,8 +2458,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2707,8 +2470,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 18
      }
     },
     "unavailable": []
@@ -2720,8 +2482,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -2733,8 +2494,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -2746,8 +2506,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -2759,8 +2518,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -2772,8 +2530,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -2785,8 +2542,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 19
      }
     },
     "unavailable": []
@@ -2798,8 +2554,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -2811,8 +2566,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -2824,8 +2578,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -2837,8 +2590,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -2850,8 +2602,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -2863,8 +2614,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 20
      }
     },
     "unavailable": []
@@ -2876,8 +2626,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -2889,8 +2638,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -2902,8 +2650,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -2915,8 +2662,7 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
@@ -2928,25 +2674,816 @@
     "primary": "ens",
     "signals": {
      "ensemble": {
-      "pMeasurable": 0.0,
-      "medianIn": 0.0
+      "interval": 21
      }
     },
     "unavailable": []
    }
   ],
-  "dryUntilHour": 1
+  "dryUntilHour": null,
+  "intervals": [
+   {
+    "startHour": -1,
+    "endHour": 2,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 1.0,
+    "medianIn": 0.05,
+    "p10In": 0.05,
+    "p90In": 0.05,
+    "averageRate": {
+     "measurable": 1.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.017
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 2,
+    "endHour": 5,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 1.0,
+    "medianIn": 0.4,
+    "p10In": 0.2,
+    "p90In": 0.4,
+    "averageRate": {
+     "measurable": 1.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.133
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 5,
+    "endHour": 8,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 1.0,
+    "medianIn": 0.15,
+    "p10In": 0.15,
+    "p90In": 0.15,
+    "averageRate": {
+     "measurable": 1.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.05
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 8,
+    "endHour": 11,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 1.0,
+    "medianIn": 0.05,
+    "p10In": 0.05,
+    "p90In": 0.05,
+    "averageRate": {
+     "measurable": 1.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.017
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 11,
+    "endHour": 14,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 14,
+    "endHour": 17,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 17,
+    "endHour": 20,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 20,
+    "endHour": 23,
+    "hours": 3,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 1
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 23,
+    "endHour": 29,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 29,
+    "endHour": 35,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 35,
+    "endHour": 41,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 41,
+    "endHour": 47,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 47,
+    "endHour": 53,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 53,
+    "endHour": 59,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 59,
+    "endHour": 65,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 65,
+    "endHour": 71,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 71,
+    "endHour": 77,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 77,
+    "endHour": 83,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 83,
+    "endHour": 89,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 89,
+    "endHour": 95,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 95,
+    "endHour": 101,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   },
+   {
+    "startHour": 101,
+    "endHour": 107,
+    "hours": 6,
+    "members": 30,
+    "configuredMembers": 30,
+    "models": {
+     "ECMWF": 10,
+     "GFS": 10,
+     "ICON": 10
+    },
+    "reducedCoverage": false,
+    "steps": {
+     "ECMWF": 3,
+     "GFS": 3,
+     "ICON": 6
+    },
+    "pMeasurable": 0.0,
+    "medianIn": 0.0,
+    "p10In": 0.0,
+    "p90In": 0.0,
+    "averageRate": {
+     "measurable": 0.0,
+     "heavy": 0.0,
+     "medianInPerHour": 0.0
+    },
+    "intensityBasis": "interval average"
+   }
+  ]
  },
+ "protection": [
+  {
+   "fromHour": 0,
+   "toHour": 6,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     2,
+     5
+    ]
+   ],
+   "partialIntervals": [
+    [
+     -1,
+     2
+    ],
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  {
+   "fromHour": 1,
+   "toHour": 7,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     2,
+     5
+    ]
+   ],
+   "partialIntervals": [
+    [
+     -1,
+     2
+    ],
+    [
+     5,
+     8
+    ]
+   ]
+  },
+  {
+   "fromHour": 2,
+   "toHour": 8,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     2,
+     5
+    ],
+    [
+     5,
+     8
+    ]
+   ],
+   "partialIntervals": []
+  },
+  {
+   "fromHour": 3,
+   "toHour": 9,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     5,
+     8
+    ]
+   ],
+   "partialIntervals": [
+    [
+     2,
+     5
+    ],
+    [
+     8,
+     11
+    ]
+   ]
+  },
+  {
+   "fromHour": 4,
+   "toHour": 10,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     5,
+     8
+    ]
+   ],
+   "partialIntervals": [
+    [
+     2,
+     5
+    ],
+    [
+     8,
+     11
+    ]
+   ]
+  },
+  {
+   "fromHour": 5,
+   "toHour": 11,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     5,
+     8
+    ],
+    [
+     8,
+     11
+    ]
+   ],
+   "partialIntervals": []
+  },
+  {
+   "fromHour": 6,
+   "toHour": 12,
+   "pHourly": 0.0,
+   "pInside": 1.0,
+   "pTouching": 1.0,
+   "members": 30,
+   "basis": "members",
+   "rainJacket": "inside",
+   "insideIntervals": [
+    [
+     8,
+     11
+    ]
+   ],
+   "partialIntervals": [
+    [
+     5,
+     8
+    ],
+    [
+     11,
+     14
+    ]
+   ]
+  }
+ ],
  "_strip_check": [
   {
    "date": "2026-11-14",
    "complete": true,
-   "wet_hours": 8,
+   "wet_hours": 10,
    "top_intensity": 3,
    "total_p10": 0.45,
    "total_p50": 0.65,
    "total_p90": 0.65,
-   "sum_hourly_medians": 0.65,
+   "sum_hourly_medians": 0.62,
    "strip_sum": 0.65,
    "runs_in_wet_hours": 0.65,
    "outside_wet_hours": 0.0,
@@ -2968,15 +3505,15 @@
   {
    "date": "2026-11-15",
    "complete": true,
-   "wet_hours": 0,
-   "top_intensity": 0,
+   "wet_hours": 1,
+   "top_intensity": 1,
    "total_p10": 0.0,
    "total_p50": 0.0,
    "total_p90": 0.0,
-   "sum_hourly_medians": 0,
+   "sum_hourly_medians": 0.02,
    "strip_sum": 0,
-   "runs_in_wet_hours": null,
-   "outside_wet_hours": null,
+   "runs_in_wet_hours": 0.0,
+   "outside_wet_hours": 0.0,
    "strip_heavy_hours": 0,
    "strip_moderate_plus_hours": 0,
    "runs_heavy_hours_p50_p75": [
@@ -2990,7 +3527,9 @@
    "primary": [
     "ens"
    ],
-   "flags": []
+   "flags": [
+    "rain hours on the strip with no measurable day total"
+   ]
   },
   {
    "date": "2026-11-16",
@@ -3077,13 +3616,13 @@
  "_diagnostics": {
   "rain_periods": [
    {
-    "start": 1,
-    "end": 9,
+    "start": 0,
+    "end": 11,
     "bridged": false,
     "runs_with_break": 0.0,
     "pattern": "steady",
-    "start_local": "Sat 3 PM",
-    "end_local": "Sat 11 PM"
+    "start_local": "Sat 2 PM",
+    "end_local": "Sun 1 AM"
    }
   ]
  }

@@ -17,6 +17,7 @@ import numpy as np
 from . import totals as tl
 
 from . import escalation
+from . import native
 from . import levels as lv
 from . import outlook as ol
 from .model import Series, hour_floor, hours
@@ -87,7 +88,11 @@ def daily_totals(cfg, tz, now, hrs, rows, parts, radar, nws_s) -> list[dict]:
                     "complete": end <= last and len(known) == len(span),
                     "total": w, "nws": nws_day,
                     "p_heavy_hour": tl.share_with_heavy_hour(parts, [t for t in known if not (radar and t in radar.members)],
-                                                             cfg.heavy_in)})
+                                                             cfg.heavy_in),
+                    # calendar day, local midnight to midnight (Nov 30): each member's own total, at its model's native
+                    # step; a step crossing midnight gives the day its share of hours (documented approximation, never
+                    # used for timing). Members count only when their model covers the whole day.
+                    "allocation": native.crossing(parts, start, min(end, last), now)})
         d += timedelta(days=1)
     return out
 
@@ -144,17 +149,28 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
     nws_s = nws.qpf if nws else None
 
     gauge_in = escalation.gauge_level(gauges, cfg, now) if cfg.site else None
+    # the ensemble is pooled over common native-compatible intervals, never hour by hour (rainwatch/native.py)
+    ivs = native.intervals(ens_parts, hrs, cfg, now, rates=THRESHOLDS)
+    iv_at = native.index(ivs)
+
+    def ens_iv(t):
+        """The interval covering hour t when at least one model covers all of it, else None (unknown, never dry)."""
+        i = iv_at.get(t)
+        return i if i is not None and ivs[i]["members"] else None
+
     rows = []
     for t in hrs:
         prim: Series | None = None
         basis = ""
+        ii = ens_iv(t)
         if radar and t in radar.members:
             prim, basis = radar, nc.basis.get(t, "Radar nowcast")
-        elif ens and t in ens.members:
+        elif ens and t in ens.members and ii is not None:
             prim = ens
-            m = ens.members[t]
-            k = sum(1 for x in m if x >= cfg.heavy_in)
-            bits = [f"Ensemble {k}/{len(m)} members ≥{cfg.heavy_in:.2f}\""]
+            v = ivs[ii]
+            k = round(v["pRate"][f"{cfg.heavy_in:.2f}"] * v["members"])
+            bits = [f"Ensemble {k}/{v['members']} members average ≥{cfg.heavy_in:.2f}\"/h over the {v['hours']}-hour interval "
+                    f"{v['start'].astimezone(tz):%-I %p}–{v['end'].astimezone(tz):%-I %p}"]
             for d in det:
                 if t in d.values:
                     bits.append(f"{d.label} {d.values[t]:.2f}\"")
@@ -164,10 +180,18 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
         if prim is None:
             rows.append({"t": t.isoformat(), "label": fmt_hour(t, tz, now), "missing": True})
             continue
-        rng = _range(prim.members.get(t), prim.values.get(t))
-        p_heavy = prim.p_exceed(t, cfg.heavy_in)
-        p_any = prim.p_exceed(t, cfg.any_in)
-        p_thr = {f"{x:.2f}": prim.p_exceed(t, x) for x in THRESHOLDS}
+        if prim is ens:
+            # the hour's interval: occurrence sets the class, the interval's average rate sets intensity and heavy
+            v = ivs[ii]
+            rng = tuple(v["rate"])
+            p_heavy = v["pRate"][f"{cfg.heavy_in:.2f}"]
+            p_any = v["pMeasurable"]
+            p_thr = {f"{x:.2f}": v["pRate"][f"{x:.2f}"] for x in THRESHOLDS}
+        else:
+            rng = _range(prim.members.get(t), prim.values.get(t))
+            p_heavy = prim.p_exceed(t, cfg.heavy_in)
+            p_any = prim.p_exceed(t, cfg.any_in)
+            p_thr = {f"{x:.2f}": prim.p_exceed(t, x) for x in THRESHOLDS}
         # raw member counts (v0.28, evidence only): how many of the model ensemble's own runs reach the heavy level in
         # this hour, before any floor. A probability is not a count: radar hours are floored at 2% below.
         em = (ens.members.get(t) if ens else None) or []
@@ -198,9 +222,13 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
         # each probabilistic signal on its own (v0.27): radar and the ensemble, never combined. Used only to say
         # whether an hour can be called dry (card.py rain_signals); amounts, gear and levels still follow `primary`.
         sig = {}
-        for key, ser in (("radar", radar), ("ensemble", ens)):
-            if ser and t in ser.members and ser.members[t]:
-                sig[key] = {"p": round(ser.p_exceed(t, cfg.any_in), 3), "mid": round(ser.values.get(t, 0.0), 3)}
+        if radar and t in radar.members and radar.members[t]:
+            sig["radar"] = {"p": round(radar.p_exceed(t, cfg.any_in), 3), "mid": round(radar.values.get(t, 0.0), 3)}
+        # the interval's occurrence and median total, by reference: an interval probability, not an hourly one. On a
+        # radar-led hour, an interval already in progress (begun before this hour) is not used: its members' totals
+        # include rain that may already have fallen, and the radar sees the present (near-term treatment unchanged)
+        if ens and ii is not None and not (prim is radar and ivs[ii]["start"] < h0):
+            sig["ensemble"] = {"p": round(ivs[ii]["pMeasurable"], 3), "mid": round(ivs[ii]["medianIn"], 3), "iv": ii}
         sig_expected = ["ensemble"] + (["radar"] if radar_expected(t, now, cfg) else [])
         rows.append({
             "t": t.isoformat(), "label": fmt_hour(t, tz, now), "primary": prim.key,
@@ -212,6 +240,7 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
             "tier": tier(rng[1]), "basis": basis, "sources": srcs,
             "gust_mph": round(nws.gust_mph[t]) if nws and t in nws.gust_mph else None,
             "levels": lev, "model_flags": flags,
+            **({"iv": ii, "basis_kind": "interval"} if prim is ens else {}),
         })
         if prim is radar:   # who backs up a radar heavy hour (push wording, 0–1 h scoring); the probability stands
             rows[-1]["radar_heavy"] = {"corroborated": escalation.heavy_corroboration(
@@ -351,6 +380,8 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
                   "through": end_label, "method": "runs" if storm else "hourly medians"},
         "days": days,
         "strip_rows": rows_all[n_hours:], "days5": days5,
+        "intervals": [native.public(v) for v in ivs], "schedules": native.schedule_notes(ens_parts, now),
+        "_native": ivs,     # with the members' interval totals, for the card's window statistics; not written out
         "radar": {
             "status": nc.status if nc else "unavailable",
             "dbz_now": nc.dbz_now if nc else None,

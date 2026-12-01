@@ -4,54 +4,65 @@
  "lat": 37.761,
  "lon": -122.415,
  "heavy_in": 0.2,
- "bottom_line": "Heaviest hour most likely Sat 2 PM\u20133 PM \u2014 likely to reach 0.20\" that hour (heavy, ~0.30\"/hr); about 0.79\" total through Tue 12 PM.",
+ "bottom_line": "Heaviest hour most likely Sat 12 PM\u20131 PM \u2014 possible to reach 0.20\" that hour (moderate, ~0.18\"/hr); about 0.79\" total through Tue 12 PM.",
  "peak": {
-  "t": "2026-11-14T22:00:00+00:00",
-  "label": "Sat 2 PM\u20133 PM",
-  "primary": "ens",
+  "t": "2026-11-14T20:00:00+00:00",
+  "label": "Sat 12 PM\u20131 PM",
+  "primary": "radar",
   "sig": {
-   "ensemble": {
-    "p": 1.0,
-    "mid": 0.3
+   "radar": {
+    "p": 0.986,
+    "mid": 0.176
    }
   },
-  "sig_missing": [],
-  "p_heavy": 0.6,
-  "p_any": 1.0,
+  "sig_missing": [
+   "ensemble"
+  ],
+  "p_heavy": 0.3986394557823129,
+  "p_any": 0.95,
   "heavy_runs": {
-   "k": 18,
+   "k": 0,
    "n": 30
   },
   "p": {
-   "0.10": 1.0,
-   "0.20": 0.6,
-   "0.30": 0.6,
-   "0.50": 0.0
+   "0.10": 0.818,
+   "0.20": 0.399,
+   "0.30": 0.056,
+   "0.50": 0.02
   },
-  "lo": 0.1,
-  "mid": 0.3,
-  "hi": 0.3,
-  "tier": "Heavy",
-  "basis": "Ensemble 18/30 members \u22650.20\"; HRRR 0.22\"; NBM 0.22\"; ECMWF 0.22\"",
+  "lo": 0.12,
+  "mid": 0.18,
+  "hi": 0.23,
+  "tier": "Moderate",
+  "basis": "Radar: 13\u201343 dBZ upstream, moving toward E at 40 km/h (25 mph)",
   "sources": {
-   "ens": 0.3,
-   "hrrr": 0.22,
-   "nbm": 0.22,
-   "ecmwf": 0.22,
+   "radar": 0.176,
+   "ens": 0.05,
+   "hrrr": 0.02,
+   "nbm": 0.02,
+   "ecmwf": 0.02,
    "nws": 0.039,
    "nws_pop": 0.8
   },
   "gust_mph": 31,
   "levels": {
-   "feel": 0.6,
+   "feel": 0.399,
    "behind": 0.0,
    "driveway": 0.0,
-   "window_h": 3
+   "window_h": 1,
+   "radar_raw": {
+    "behind": 0.0,
+    "driveway": 0.0
+   },
+   "corroborated": {
+    "behind": [],
+    "driveway": []
+   },
+   "gated": false
   },
-  "model_flags": {
-   "HRRR": "feel",
-   "NBM": "feel",
-   "ECMWF": "feel"
+  "model_flags": {},
+  "radar_heavy": {
+   "corroborated": []
   }
  },
  "rows": [
@@ -63,13 +74,11 @@
     "radar": {
      "p": 0.498,
      "mid": 0.01
-    },
-    "ensemble": {
-     "p": 0.0,
-     "mid": 0.0
     }
    },
-   "sig_missing": [],
+   "sig_missing": [
+    "ensemble"
+   ],
    "p_heavy": 0.03537414965986395,
    "p_any": 0.49795918367346936,
    "heavy_runs": {
@@ -125,13 +134,11 @@
     "radar": {
      "p": 0.986,
      "mid": 0.176
-    },
-    "ensemble": {
-     "p": 1.0,
-     "mid": 0.05
     }
    },
-   "sig_missing": [],
+   "sig_missing": [
+    "ensemble"
+   ],
    "p_heavy": 0.3986394557823129,
    "p_any": 0.95,
    "heavy_runs": {
@@ -186,7 +193,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.4,
+     "iv": 1
     }
    },
    "sig_missing": [],
@@ -197,16 +205,16 @@
     "n": 30
    },
    "p": {
-    "0.10": 0.0,
+    "0.10": 0.6,
     "0.20": 0.0,
     "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.05,
-   "mid": 0.05,
-   "hi": 0.05,
-   "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "lo": 0.07,
+   "mid": 0.13,
+   "hi": 0.13,
+   "tier": "Moderate",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 1 PM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -222,7 +230,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 1,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-14T22:00:00+00:00",
@@ -231,27 +241,28 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.3
+     "mid": 0.4,
+     "iv": 1
     }
    },
    "sig_missing": [],
-   "p_heavy": 0.6,
+   "p_heavy": 0.0,
    "p_any": 1.0,
    "heavy_runs": {
     "k": 18,
     "n": 30
    },
    "p": {
-    "0.10": 1.0,
-    "0.20": 0.6,
-    "0.30": 0.6,
+    "0.10": 0.6,
+    "0.20": 0.0,
+    "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.1,
-   "mid": 0.3,
-   "hi": 0.3,
-   "tier": "Heavy",
-   "basis": "Ensemble 18/30 members \u22650.20\"; HRRR 0.22\"; NBM 0.22\"; ECMWF 0.22\"",
+   "lo": 0.07,
+   "mid": 0.13,
+   "hi": 0.13,
+   "tier": "Moderate",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 1 PM\u20134 PM; HRRR 0.22\"; NBM 0.22\"; ECMWF 0.22\"",
    "sources": {
     "ens": 0.3,
     "hrrr": 0.22,
@@ -271,7 +282,9 @@
     "HRRR": "feel",
     "NBM": "feel",
     "ECMWF": "feel"
-   }
+   },
+   "iv": 1,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-14T23:00:00+00:00",
@@ -280,7 +293,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.4,
+     "iv": 1
     }
    },
    "sig_missing": [],
@@ -291,16 +305,16 @@
     "n": 30
    },
    "p": {
-    "0.10": 0.0,
+    "0.10": 0.6,
     "0.20": 0.0,
     "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.05,
-   "mid": 0.05,
-   "hi": 0.05,
-   "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "lo": 0.07,
+   "mid": 0.13,
+   "hi": 0.13,
+   "tier": "Moderate",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 1 PM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -316,7 +330,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 1,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T00:00:00+00:00",
@@ -325,7 +341,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.15,
+     "iv": 2
     }
    },
    "sig_missing": [],
@@ -345,7 +362,7 @@
    "mid": 0.05,
    "hi": 0.05,
    "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 4 PM\u20137 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -361,7 +378,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 2,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T01:00:00+00:00",
@@ -370,7 +389,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.15,
+     "iv": 2
     }
    },
    "sig_missing": [],
@@ -390,7 +410,7 @@
    "mid": 0.05,
    "hi": 0.05,
    "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 4 PM\u20137 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -406,7 +426,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 2,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T02:00:00+00:00",
@@ -415,7 +437,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.15,
+     "iv": 2
     }
    },
    "sig_missing": [],
@@ -435,7 +458,7 @@
    "mid": 0.05,
    "hi": 0.05,
    "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 4 PM\u20137 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -451,7 +474,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 2,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T03:00:00+00:00",
@@ -460,7 +485,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.05,
+     "iv": 3
     }
    },
    "sig_missing": [],
@@ -476,11 +502,11 @@
     "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.05,
-   "mid": 0.05,
-   "hi": 0.05,
+   "lo": 0.02,
+   "mid": 0.02,
+   "hi": 0.02,
    "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 7 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -496,7 +522,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 3,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T04:00:00+00:00",
@@ -504,13 +532,14 @@
    "primary": "ens",
    "sig": {
     "ensemble": {
-     "p": 0.0,
-     "mid": 0.0
+     "p": 1.0,
+     "mid": 0.05,
+     "iv": 3
     }
    },
    "sig_missing": [],
    "p_heavy": 0.0,
-   "p_any": 0.0,
+   "p_any": 1.0,
    "heavy_runs": {
     "k": 0,
     "n": 30
@@ -521,11 +550,11 @@
     "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.0,
-   "mid": 0.0,
-   "hi": 0.0,
-   "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "lo": 0.02,
+   "mid": 0.02,
+   "hi": 0.02,
+   "tier": "Light",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 7 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -541,7 +570,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 3,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T05:00:00+00:00",
@@ -549,13 +580,14 @@
    "primary": "ens",
    "sig": {
     "ensemble": {
-     "p": 0.0,
-     "mid": 0.0
+     "p": 1.0,
+     "mid": 0.05,
+     "iv": 3
     }
    },
    "sig_missing": [],
    "p_heavy": 0.0,
-   "p_any": 0.0,
+   "p_any": 1.0,
    "heavy_runs": {
     "k": 0,
     "n": 30
@@ -566,11 +598,11 @@
     "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.0,
-   "mid": 0.0,
-   "hi": 0.0,
-   "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "lo": 0.02,
+   "mid": 0.02,
+   "hi": 0.02,
+   "tier": "Light",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 7 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -586,7 +618,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 3,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T06:00:00+00:00",
@@ -595,7 +629,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 4
     }
    },
    "sig_missing": [],
@@ -615,7 +650,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 10 PM\u20131 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -631,7 +666,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 4,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T07:00:00+00:00",
@@ -640,7 +677,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 4
     }
    },
    "sig_missing": [],
@@ -660,7 +698,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 10 PM\u20131 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -676,7 +714,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 4,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T08:00:00+00:00",
@@ -685,7 +725,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 4
     }
    },
    "sig_missing": [],
@@ -705,7 +746,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 10 PM\u20131 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -721,7 +762,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 4,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T09:00:00+00:00",
@@ -730,7 +773,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 5
     }
    },
    "sig_missing": [],
@@ -750,7 +794,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 1 AM\u20134 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -766,7 +810,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 5,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T10:00:00+00:00",
@@ -775,7 +821,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 5
     }
    },
    "sig_missing": [],
@@ -795,7 +842,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 1 AM\u20134 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -811,7 +858,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 5,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T11:00:00+00:00",
@@ -820,7 +869,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 5
     }
    },
    "sig_missing": [],
@@ -840,7 +890,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 1 AM\u20134 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -856,7 +906,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 5,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T12:00:00+00:00",
@@ -865,7 +917,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 6
     }
    },
    "sig_missing": [],
@@ -885,7 +938,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 4 AM\u20137 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -901,7 +954,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 6,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T13:00:00+00:00",
@@ -910,7 +965,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 6
     }
    },
    "sig_missing": [],
@@ -930,7 +986,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 4 AM\u20137 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -946,7 +1002,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 6,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T14:00:00+00:00",
@@ -955,7 +1013,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 6
     }
    },
    "sig_missing": [],
@@ -975,7 +1034,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 4 AM\u20137 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -991,7 +1050,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 6,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T15:00:00+00:00",
@@ -1000,7 +1061,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 7
     }
    },
    "sig_missing": [],
@@ -1020,7 +1082,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 7 AM\u201310 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1036,7 +1098,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 7,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T16:00:00+00:00",
@@ -1045,7 +1109,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 7
     }
    },
    "sig_missing": [],
@@ -1065,7 +1130,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 7 AM\u201310 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1081,7 +1146,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 7,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T17:00:00+00:00",
@@ -1090,7 +1157,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 7
     }
    },
    "sig_missing": [],
@@ -1110,7 +1178,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 7 AM\u201310 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1126,7 +1194,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 7,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T18:00:00+00:00",
@@ -1135,7 +1205,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 8
     }
    },
    "sig_missing": [],
@@ -1155,7 +1226,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1171,7 +1242,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 8,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T19:00:00+00:00",
@@ -1180,7 +1253,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 8
     }
    },
    "sig_missing": [],
@@ -1200,7 +1274,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1216,7 +1290,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 8,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T20:00:00+00:00",
@@ -1225,7 +1301,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 8
     }
    },
    "sig_missing": [],
@@ -1245,7 +1322,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1261,7 +1338,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 8,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T21:00:00+00:00",
@@ -1270,7 +1349,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 8
     }
    },
    "sig_missing": [],
@@ -1290,7 +1370,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1306,7 +1386,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 8,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T22:00:00+00:00",
@@ -1315,7 +1397,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 8
     }
    },
    "sig_missing": [],
@@ -1335,7 +1418,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1351,7 +1434,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 8,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T23:00:00+00:00",
@@ -1360,7 +1445,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 8
     }
    },
    "sig_missing": [],
@@ -1380,7 +1466,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1396,7 +1482,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 8,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T00:00:00+00:00",
@@ -1405,7 +1493,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 9
     }
    },
    "sig_missing": [],
@@ -1425,7 +1514,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1441,7 +1530,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 9,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T01:00:00+00:00",
@@ -1450,7 +1541,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 9
     }
    },
    "sig_missing": [],
@@ -1470,7 +1562,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1486,7 +1578,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 9,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T02:00:00+00:00",
@@ -1495,7 +1589,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 9
     }
    },
    "sig_missing": [],
@@ -1515,7 +1610,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1531,7 +1626,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 9,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T03:00:00+00:00",
@@ -1540,7 +1637,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 9
     }
    },
    "sig_missing": [],
@@ -1560,7 +1658,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1576,7 +1674,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 9,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T04:00:00+00:00",
@@ -1585,7 +1685,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 9
     }
    },
    "sig_missing": [],
@@ -1605,7 +1706,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1621,7 +1722,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 9,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T05:00:00+00:00",
@@ -1630,7 +1733,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 9
     }
    },
    "sig_missing": [],
@@ -1650,7 +1754,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1666,7 +1770,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 9,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T06:00:00+00:00",
@@ -1675,7 +1781,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 10
     }
    },
    "sig_missing": [],
@@ -1695,7 +1802,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1711,7 +1818,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 10,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T07:00:00+00:00",
@@ -1720,7 +1829,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 10
     }
    },
    "sig_missing": [],
@@ -1740,7 +1850,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1754,7 +1864,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 10,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T08:00:00+00:00",
@@ -1763,7 +1875,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 10
     }
    },
    "sig_missing": [],
@@ -1783,7 +1896,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1797,7 +1910,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 10,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T09:00:00+00:00",
@@ -1806,7 +1921,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 10
     }
    },
    "sig_missing": [],
@@ -1826,7 +1942,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1840,7 +1956,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 10,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T10:00:00+00:00",
@@ -1849,7 +1967,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 10
     }
    },
    "sig_missing": [],
@@ -1869,7 +1988,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1883,7 +2002,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 10,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T11:00:00+00:00",
@@ -1892,7 +2013,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 10
     }
    },
    "sig_missing": [],
@@ -1912,7 +2034,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1926,7 +2048,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 10,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T12:00:00+00:00",
@@ -1935,7 +2059,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 11
     }
    },
    "sig_missing": [],
@@ -1955,7 +2080,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -1969,7 +2094,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 11,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T13:00:00+00:00",
@@ -1978,7 +2105,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 11
     }
    },
    "sig_missing": [],
@@ -1998,7 +2126,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -2012,7 +2140,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 11,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T14:00:00+00:00",
@@ -2021,7 +2151,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 11
     }
    },
    "sig_missing": [],
@@ -2041,7 +2172,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -2055,7 +2186,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 11,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T15:00:00+00:00",
@@ -2064,7 +2197,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 11
     }
    },
    "sig_missing": [],
@@ -2084,7 +2218,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -2098,7 +2232,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 11,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T16:00:00+00:00",
@@ -2107,7 +2243,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 11
     }
    },
    "sig_missing": [],
@@ -2127,7 +2264,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -2141,7 +2278,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 11,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T17:00:00+00:00",
@@ -2150,7 +2289,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 11
     }
    },
    "sig_missing": [],
@@ -2170,7 +2310,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -2184,7 +2324,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 11,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T18:00:00+00:00",
@@ -2193,7 +2335,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 12
     }
    },
    "sig_missing": [],
@@ -2213,7 +2356,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.0,
     "hrrr": 0.02,
@@ -2227,7 +2370,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 12,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T19:00:00+00:00",
@@ -2236,7 +2381,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 12
     }
    },
    "sig_missing": [],
@@ -2256,7 +2402,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2267,7 +2413,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 12,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T20:00:00+00:00",
@@ -2276,7 +2424,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 12
     }
    },
    "sig_missing": [],
@@ -2296,7 +2445,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2307,7 +2456,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 12,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T21:00:00+00:00",
@@ -2316,7 +2467,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 12
     }
    },
    "sig_missing": [],
@@ -2336,7 +2488,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2347,7 +2499,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 12,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T22:00:00+00:00",
@@ -2356,7 +2510,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 12
     }
    },
    "sig_missing": [],
@@ -2376,7 +2531,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2387,7 +2542,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 12,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-16T23:00:00+00:00",
@@ -2396,7 +2553,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 12
     }
    },
    "sig_missing": [],
@@ -2416,7 +2574,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2427,7 +2585,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 12,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T00:00:00+00:00",
@@ -2436,7 +2596,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 13
     }
    },
    "sig_missing": [],
@@ -2456,7 +2617,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2467,7 +2628,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 13,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T01:00:00+00:00",
@@ -2476,7 +2639,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 13
     }
    },
    "sig_missing": [],
@@ -2496,7 +2660,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2507,7 +2671,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 13,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T02:00:00+00:00",
@@ -2516,7 +2682,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 13
     }
    },
    "sig_missing": [],
@@ -2536,7 +2703,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2547,7 +2714,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 13,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T03:00:00+00:00",
@@ -2556,7 +2725,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 13
     }
    },
    "sig_missing": [],
@@ -2576,7 +2746,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2587,7 +2757,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 13,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T04:00:00+00:00",
@@ -2596,7 +2768,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 13
     }
    },
    "sig_missing": [],
@@ -2616,7 +2789,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2627,7 +2800,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 13,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T05:00:00+00:00",
@@ -2636,7 +2811,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 13
     }
    },
    "sig_missing": [],
@@ -2656,7 +2832,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -2667,7 +2843,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 13,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T06:00:00+00:00",
@@ -2676,7 +2854,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 14
     }
    },
    "sig_missing": [],
@@ -2696,7 +2875,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -2707,7 +2886,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 14,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T07:00:00+00:00",
@@ -2716,7 +2897,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 14
     }
    },
    "sig_missing": [],
@@ -2736,7 +2918,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -2747,7 +2929,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 14,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T08:00:00+00:00",
@@ -2756,7 +2940,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 14
     }
    },
    "sig_missing": [],
@@ -2776,7 +2961,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -2787,7 +2972,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 14,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T09:00:00+00:00",
@@ -2796,7 +2983,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 14
     }
    },
    "sig_missing": [],
@@ -2816,7 +3004,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -2827,7 +3015,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 14,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T10:00:00+00:00",
@@ -2836,7 +3026,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 14
     }
    },
    "sig_missing": [],
@@ -2856,7 +3047,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -2867,7 +3058,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 14,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T11:00:00+00:00",
@@ -2876,7 +3069,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 14
     }
    },
    "sig_missing": [],
@@ -2896,7 +3090,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -2907,7 +3101,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 14,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T12:00:00+00:00",
@@ -2916,7 +3112,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 15
     }
    },
    "sig_missing": [],
@@ -2936,7 +3133,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -2947,7 +3144,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 15,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T13:00:00+00:00",
@@ -2956,7 +3155,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 15
     }
    },
    "sig_missing": [],
@@ -2976,7 +3176,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -2987,7 +3187,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 15,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T14:00:00+00:00",
@@ -2996,7 +3198,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 15
     }
    },
    "sig_missing": [],
@@ -3016,7 +3219,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -3027,7 +3230,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 15,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T15:00:00+00:00",
@@ -3036,7 +3241,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 15
     }
    },
    "sig_missing": [],
@@ -3056,7 +3262,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -3067,7 +3273,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 15,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T16:00:00+00:00",
@@ -3076,7 +3284,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 15
     }
    },
    "sig_missing": [],
@@ -3096,7 +3305,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -3107,7 +3316,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 15,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T17:00:00+00:00",
@@ -3116,7 +3327,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 15
     }
    },
    "sig_missing": [],
@@ -3136,7 +3348,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -3147,7 +3359,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 15,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T18:00:00+00:00",
@@ -3156,7 +3370,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 16
     }
    },
    "sig_missing": [],
@@ -3176,7 +3391,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -3187,7 +3402,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 16,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T19:00:00+00:00",
@@ -3196,7 +3413,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 16
     }
    },
    "sig_missing": [],
@@ -3216,7 +3434,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -3227,7 +3445,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 16,
+   "basis_kind": "interval"
   }
  ],
  "wet_rows": [
@@ -3239,13 +3459,11 @@
     "radar": {
      "p": 0.498,
      "mid": 0.01
-    },
-    "ensemble": {
-     "p": 0.0,
-     "mid": 0.0
     }
    },
-   "sig_missing": [],
+   "sig_missing": [
+    "ensemble"
+   ],
    "p_heavy": 0.03537414965986395,
    "p_any": 0.49795918367346936,
    "heavy_runs": {
@@ -3301,13 +3519,11 @@
     "radar": {
      "p": 0.986,
      "mid": 0.176
-    },
-    "ensemble": {
-     "p": 1.0,
-     "mid": 0.05
     }
    },
-   "sig_missing": [],
+   "sig_missing": [
+    "ensemble"
+   ],
    "p_heavy": 0.3986394557823129,
    "p_any": 0.95,
    "heavy_runs": {
@@ -3362,7 +3578,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.4,
+     "iv": 1
     }
    },
    "sig_missing": [],
@@ -3373,16 +3590,16 @@
     "n": 30
    },
    "p": {
-    "0.10": 0.0,
+    "0.10": 0.6,
     "0.20": 0.0,
     "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.05,
-   "mid": 0.05,
-   "hi": 0.05,
-   "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "lo": 0.07,
+   "mid": 0.13,
+   "hi": 0.13,
+   "tier": "Moderate",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 1 PM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -3398,7 +3615,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 1,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-14T22:00:00+00:00",
@@ -3407,27 +3626,28 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.3
+     "mid": 0.4,
+     "iv": 1
     }
    },
    "sig_missing": [],
-   "p_heavy": 0.6,
+   "p_heavy": 0.0,
    "p_any": 1.0,
    "heavy_runs": {
     "k": 18,
     "n": 30
    },
    "p": {
-    "0.10": 1.0,
-    "0.20": 0.6,
-    "0.30": 0.6,
+    "0.10": 0.6,
+    "0.20": 0.0,
+    "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.1,
-   "mid": 0.3,
-   "hi": 0.3,
-   "tier": "Heavy",
-   "basis": "Ensemble 18/30 members \u22650.20\"; HRRR 0.22\"; NBM 0.22\"; ECMWF 0.22\"",
+   "lo": 0.07,
+   "mid": 0.13,
+   "hi": 0.13,
+   "tier": "Moderate",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 1 PM\u20134 PM; HRRR 0.22\"; NBM 0.22\"; ECMWF 0.22\"",
    "sources": {
     "ens": 0.3,
     "hrrr": 0.22,
@@ -3447,7 +3667,9 @@
     "HRRR": "feel",
     "NBM": "feel",
     "ECMWF": "feel"
-   }
+   },
+   "iv": 1,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-14T23:00:00+00:00",
@@ -3456,7 +3678,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.4,
+     "iv": 1
     }
    },
    "sig_missing": [],
@@ -3467,16 +3690,16 @@
     "n": 30
    },
    "p": {
-    "0.10": 0.0,
+    "0.10": 0.6,
     "0.20": 0.0,
     "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.05,
-   "mid": 0.05,
-   "hi": 0.05,
-   "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "lo": 0.07,
+   "mid": 0.13,
+   "hi": 0.13,
+   "tier": "Moderate",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 1 PM\u20134 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -3492,7 +3715,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 1,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T00:00:00+00:00",
@@ -3501,7 +3726,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.15,
+     "iv": 2
     }
    },
    "sig_missing": [],
@@ -3521,7 +3747,7 @@
    "mid": 0.05,
    "hi": 0.05,
    "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 4 PM\u20137 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -3537,7 +3763,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 2,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T01:00:00+00:00",
@@ -3546,7 +3774,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.15,
+     "iv": 2
     }
    },
    "sig_missing": [],
@@ -3566,7 +3795,7 @@
    "mid": 0.05,
    "hi": 0.05,
    "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 4 PM\u20137 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -3582,7 +3811,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 2,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T02:00:00+00:00",
@@ -3591,7 +3822,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.15,
+     "iv": 2
     }
    },
    "sig_missing": [],
@@ -3611,7 +3843,7 @@
    "mid": 0.05,
    "hi": 0.05,
    "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 4 PM\u20137 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -3627,7 +3859,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 2,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-15T03:00:00+00:00",
@@ -3636,7 +3870,8 @@
    "sig": {
     "ensemble": {
      "p": 1.0,
-     "mid": 0.05
+     "mid": 0.05,
+     "iv": 3
     }
    },
    "sig_missing": [],
@@ -3652,11 +3887,11 @@
     "0.30": 0.0,
     "0.50": 0.0
    },
-   "lo": 0.05,
-   "mid": 0.05,
-   "hi": 0.05,
+   "lo": 0.02,
+   "mid": 0.02,
+   "hi": 0.02,
    "tier": "Light",
-   "basis": "Ensemble 0/30 members \u22650.20\"; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 7 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
    "sources": {
     "ens": 0.05,
     "hrrr": 0.02,
@@ -3672,7 +3907,105 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 3,
+   "basis_kind": "interval"
+  },
+  {
+   "t": "2026-11-15T04:00:00+00:00",
+   "label": "Sat 8 PM\u20139 PM",
+   "primary": "ens",
+   "sig": {
+    "ensemble": {
+     "p": 1.0,
+     "mid": 0.05,
+     "iv": 3
+    }
+   },
+   "sig_missing": [],
+   "p_heavy": 0.0,
+   "p_any": 1.0,
+   "heavy_runs": {
+    "k": 0,
+    "n": 30
+   },
+   "p": {
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "lo": 0.02,
+   "mid": 0.02,
+   "hi": 0.02,
+   "tier": "Light",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 7 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "sources": {
+    "ens": 0.0,
+    "hrrr": 0.02,
+    "nbm": 0.02,
+    "ecmwf": 0.02,
+    "nws": 0.079,
+    "nws_pop": 0.8
+   },
+   "gust_mph": 31,
+   "levels": {
+    "feel": 0.0,
+    "behind": 0.0,
+    "driveway": 0.0,
+    "window_h": 3
+   },
+   "model_flags": {},
+   "iv": 3,
+   "basis_kind": "interval"
+  },
+  {
+   "t": "2026-11-15T05:00:00+00:00",
+   "label": "Sat 9 PM\u201310 PM",
+   "primary": "ens",
+   "sig": {
+    "ensemble": {
+     "p": 1.0,
+     "mid": 0.05,
+     "iv": 3
+    }
+   },
+   "sig_missing": [],
+   "p_heavy": 0.0,
+   "p_any": 1.0,
+   "heavy_runs": {
+    "k": 0,
+    "n": 30
+   },
+   "p": {
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "lo": 0.02,
+   "mid": 0.02,
+   "hi": 0.02,
+   "tier": "Light",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 3-hour interval 7 PM\u201310 PM; HRRR 0.02\"; NBM 0.02\"; ECMWF 0.02\"",
+   "sources": {
+    "ens": 0.0,
+    "hrrr": 0.02,
+    "nbm": 0.02,
+    "ecmwf": 0.02,
+    "nws": 0.079,
+    "nws_pop": 0.8
+   },
+   "gust_mph": 31,
+   "levels": {
+    "feel": 0.0,
+    "behind": 0.0,
+    "driveway": 0.0,
+    "window_h": 3
+   },
+   "model_flags": {},
+   "iv": 3,
+   "basis_kind": "interval"
   }
  ],
  "outlook": {
@@ -3790,7 +4123,33 @@
     ]
    },
    "nws": 0.73,
-   "p_heavy_hour": 0.6
+   "p_heavy_hour": 0.6,
+   "allocation": [
+    {
+     "model": "ECMWF",
+     "start": "2026-11-14T18:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ECMWF",
+     "start": "2026-11-15T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-14T18:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-15T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    }
+   ]
   },
   {
    "date": "2026-11-15",
@@ -3813,7 +4172,39 @@
     ]
    },
    "nws": 0.1,
-   "p_heavy_hour": 0.0
+   "p_heavy_hour": 0.0,
+   "allocation": [
+    {
+     "model": "ECMWF",
+     "start": "2026-11-15T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "ECMWF",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-15T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.333
+    }
+   ]
   },
   {
    "date": "2026-11-16",
@@ -3836,7 +4227,45 @@
     ]
    },
    "nws": null,
-   "p_heavy_hour": 0.0
+   "p_heavy_hour": 0.0,
+   "allocation": [
+    {
+     "model": "ECMWF",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "ECMWF",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.333
+    }
+   ]
   },
   {
    "date": "2026-11-17",
@@ -3859,7 +4288,45 @@
     ]
    },
    "nws": null,
-   "p_heavy_hour": 0.0
+   "p_heavy_hour": 0.0,
+   "allocation": [
+    {
+     "model": "ECMWF",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "ECMWF",
+     "start": "2026-11-17T18:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-17T18:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-17T18:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.333
+    }
+   ]
   }
  ],
  "strip_rows": [
@@ -3870,7 +4337,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 16
     }
    },
    "sig_missing": [],
@@ -3890,7 +4358,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -3901,7 +4369,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 16,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T21:00:00+00:00",
@@ -3910,7 +4380,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 16
     }
    },
    "sig_missing": [],
@@ -3930,7 +4401,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -3941,7 +4412,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 16,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T22:00:00+00:00",
@@ -3950,7 +4423,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 16
     }
    },
    "sig_missing": [],
@@ -3970,7 +4444,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -3981,7 +4455,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 16,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-17T23:00:00+00:00",
@@ -3990,7 +4466,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 16
     }
    },
    "sig_missing": [],
@@ -4010,7 +4487,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4021,7 +4498,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 16,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T00:00:00+00:00",
@@ -4030,7 +4509,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 17
     }
    },
    "sig_missing": [],
@@ -4050,7 +4530,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4061,7 +4541,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 17,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T01:00:00+00:00",
@@ -4070,7 +4552,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 17
     }
    },
    "sig_missing": [],
@@ -4090,7 +4573,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4101,7 +4584,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 17,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T02:00:00+00:00",
@@ -4110,7 +4595,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 17
     }
    },
    "sig_missing": [],
@@ -4130,7 +4616,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4141,7 +4627,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 17,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T03:00:00+00:00",
@@ -4150,7 +4638,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 17
     }
    },
    "sig_missing": [],
@@ -4170,7 +4659,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4181,7 +4670,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 17,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T04:00:00+00:00",
@@ -4190,7 +4681,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 17
     }
    },
    "sig_missing": [],
@@ -4210,7 +4702,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4221,7 +4713,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 17,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T05:00:00+00:00",
@@ -4230,7 +4724,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 17
     }
    },
    "sig_missing": [],
@@ -4250,7 +4745,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4261,7 +4756,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 17,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T06:00:00+00:00",
@@ -4270,7 +4767,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 18
     }
    },
    "sig_missing": [],
@@ -4290,7 +4788,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4301,7 +4799,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 18,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T07:00:00+00:00",
@@ -4310,7 +4810,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 18
     }
    },
    "sig_missing": [],
@@ -4330,7 +4831,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4341,7 +4842,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 18,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T08:00:00+00:00",
@@ -4350,7 +4853,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 18
     }
    },
    "sig_missing": [],
@@ -4370,7 +4874,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4381,7 +4885,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 18,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T09:00:00+00:00",
@@ -4390,7 +4896,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 18
     }
    },
    "sig_missing": [],
@@ -4410,7 +4917,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4421,7 +4928,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 18,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T10:00:00+00:00",
@@ -4430,7 +4939,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 18
     }
    },
    "sig_missing": [],
@@ -4450,7 +4960,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4461,7 +4971,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 18,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T11:00:00+00:00",
@@ -4470,7 +4982,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 18
     }
    },
    "sig_missing": [],
@@ -4490,7 +5003,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4501,7 +5014,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 18,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T12:00:00+00:00",
@@ -4510,7 +5025,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 19
     }
    },
    "sig_missing": [],
@@ -4530,7 +5046,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4541,7 +5057,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 19,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T13:00:00+00:00",
@@ -4550,7 +5068,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 19
     }
    },
    "sig_missing": [],
@@ -4570,7 +5089,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4581,7 +5100,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 19,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T14:00:00+00:00",
@@ -4590,7 +5111,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 19
     }
    },
    "sig_missing": [],
@@ -4610,7 +5132,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4621,7 +5143,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 19,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T15:00:00+00:00",
@@ -4630,7 +5154,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 19
     }
    },
    "sig_missing": [],
@@ -4650,7 +5175,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4661,7 +5186,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 19,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T16:00:00+00:00",
@@ -4670,7 +5197,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 19
     }
    },
    "sig_missing": [],
@@ -4690,7 +5218,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4701,7 +5229,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 19,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T17:00:00+00:00",
@@ -4710,7 +5240,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 19
     }
    },
    "sig_missing": [],
@@ -4730,7 +5261,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 AM\u201310 AM",
    "sources": {
     "ens": 0.0
    },
@@ -4741,7 +5272,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 19,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T18:00:00+00:00",
@@ -4750,7 +5283,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 20
     }
    },
    "sig_missing": [],
@@ -4770,7 +5304,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4781,7 +5315,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 20,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T19:00:00+00:00",
@@ -4790,7 +5326,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 20
     }
    },
    "sig_missing": [],
@@ -4810,7 +5347,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4821,7 +5358,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 20,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T20:00:00+00:00",
@@ -4830,7 +5369,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 20
     }
    },
    "sig_missing": [],
@@ -4850,7 +5390,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4861,7 +5401,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 20,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T21:00:00+00:00",
@@ -4870,7 +5412,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 20
     }
    },
    "sig_missing": [],
@@ -4890,7 +5433,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4901,7 +5444,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 20,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T22:00:00+00:00",
@@ -4910,7 +5455,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 20
     }
    },
    "sig_missing": [],
@@ -4930,7 +5476,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4941,7 +5487,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 20,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-18T23:00:00+00:00",
@@ -4950,7 +5498,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 20
     }
    },
    "sig_missing": [],
@@ -4970,7 +5519,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 AM\u20134 PM",
    "sources": {
     "ens": 0.0
    },
@@ -4981,7 +5530,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 20,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-19T00:00:00+00:00",
@@ -4990,7 +5541,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 21
     }
    },
    "sig_missing": [],
@@ -5010,7 +5562,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -5021,7 +5573,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 21,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-19T01:00:00+00:00",
@@ -5030,7 +5584,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 21
     }
    },
    "sig_missing": [],
@@ -5050,7 +5605,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -5061,7 +5616,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 21,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-19T02:00:00+00:00",
@@ -5070,7 +5627,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 21
     }
    },
    "sig_missing": [],
@@ -5090,7 +5648,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -5101,7 +5659,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 21,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-19T03:00:00+00:00",
@@ -5110,7 +5670,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 21
     }
    },
    "sig_missing": [],
@@ -5130,7 +5691,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -5141,7 +5702,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 21,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-19T04:00:00+00:00",
@@ -5150,7 +5713,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 21
     }
    },
    "sig_missing": [],
@@ -5170,7 +5734,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -5181,7 +5745,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 21,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-19T05:00:00+00:00",
@@ -5190,7 +5756,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 21
     }
    },
    "sig_missing": [],
@@ -5210,7 +5777,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 4 PM\u201310 PM",
    "sources": {
     "ens": 0.0
    },
@@ -5221,7 +5788,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 21,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-19T06:00:00+00:00",
@@ -5230,7 +5799,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 22
     }
    },
    "sig_missing": [],
@@ -5250,7 +5820,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -5261,7 +5831,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 22,
+   "basis_kind": "interval"
   },
   {
    "t": "2026-11-19T07:00:00+00:00",
@@ -5270,7 +5842,8 @@
    "sig": {
     "ensemble": {
      "p": 0.0,
-     "mid": 0.0
+     "mid": 0.0,
+     "iv": 22
     }
    },
    "sig_missing": [],
@@ -5290,7 +5863,7 @@
    "mid": 0.0,
    "hi": 0.0,
    "tier": "Dry",
-   "basis": "Ensemble 0/30 members \u22650.20\"",
+   "basis": "Ensemble 0/30 members average \u22650.20\"/h over the 6-hour interval 10 PM\u20134 AM",
    "sources": {
     "ens": 0.0
    },
@@ -5301,7 +5874,9 @@
     "driveway": 0.0,
     "window_h": 3
    },
-   "model_flags": {}
+   "model_flags": {},
+   "iv": 22,
+   "basis_kind": "interval"
   }
  ],
  "days5": [
@@ -5326,7 +5901,33 @@
     ]
    },
    "nws": 0.73,
-   "p_heavy_hour": 0.6
+   "p_heavy_hour": 0.6,
+   "allocation": [
+    {
+     "model": "ECMWF",
+     "start": "2026-11-14T18:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ECMWF",
+     "start": "2026-11-15T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-14T18:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-15T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    }
+   ]
   },
   {
    "date": "2026-11-15",
@@ -5349,7 +5950,39 @@
     ]
    },
    "nws": 0.1,
-   "p_heavy_hour": 0.0
+   "p_heavy_hour": 0.0,
+   "allocation": [
+    {
+     "model": "ECMWF",
+     "start": "2026-11-15T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "ECMWF",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-15T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.333
+    }
+   ]
   },
   {
    "date": "2026-11-16",
@@ -5372,7 +6005,45 @@
     ]
    },
    "nws": null,
-   "p_heavy_hour": 0.0
+   "p_heavy_hour": 0.0,
+   "allocation": [
+    {
+     "model": "ECMWF",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "ECMWF",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-16T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.333
+    }
+   ]
   },
   {
    "date": "2026-11-17",
@@ -5395,7 +6066,45 @@
     ]
    },
    "nws": null,
-   "p_heavy_hour": 0.0
+   "p_heavy_hour": 0.0,
+   "allocation": [
+    {
+     "model": "ECMWF",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "ECMWF",
+     "start": "2026-11-18T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-18T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-17T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-18T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.333
+    }
+   ]
   },
   {
    "date": "2026-11-18",
@@ -5418,7 +6127,905 @@
     ]
    },
    "nws": null,
-   "p_heavy_hour": 0.0
+   "p_heavy_hour": 0.0,
+   "allocation": [
+    {
+     "model": "ECMWF",
+     "start": "2026-11-18T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "ECMWF",
+     "start": "2026-11-19T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-18T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.333
+    },
+    {
+     "model": "GFS",
+     "start": "2026-11-19T06:00:00+00:00",
+     "hours": 3,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-18T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.667
+    },
+    {
+     "model": "ICON",
+     "start": "2026-11-19T06:00:00+00:00",
+     "hours": 6,
+     "shareInDay": 0.333
+    }
+   ]
+  }
+ ],
+ "intervals": [
+  {
+   "start": "2026-11-14T18:00:00+00:00",
+   "end": "2026-11-14T21:00:00+00:00",
+   "hours": 3,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 1
+   },
+   "pMeasurable": 1.0,
+   "pRate": {
+    "0.01": 1.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.05,
+   "p10In": 0.05,
+   "p90In": 0.05,
+   "rate": [
+    0.017,
+    0.017,
+    0.017
+   ]
+  },
+  {
+   "start": "2026-11-14T21:00:00+00:00",
+   "end": "2026-11-15T00:00:00+00:00",
+   "hours": 3,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 1
+   },
+   "pMeasurable": 1.0,
+   "pRate": {
+    "0.01": 1.0,
+    "0.10": 0.6,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.4,
+   "p10In": 0.2,
+   "p90In": 0.4,
+   "rate": [
+    0.067,
+    0.133,
+    0.133
+   ]
+  },
+  {
+   "start": "2026-11-15T00:00:00+00:00",
+   "end": "2026-11-15T03:00:00+00:00",
+   "hours": 3,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 1
+   },
+   "pMeasurable": 1.0,
+   "pRate": {
+    "0.01": 1.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.15,
+   "p10In": 0.15,
+   "p90In": 0.15,
+   "rate": [
+    0.05,
+    0.05,
+    0.05
+   ]
+  },
+  {
+   "start": "2026-11-15T03:00:00+00:00",
+   "end": "2026-11-15T06:00:00+00:00",
+   "hours": 3,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 1
+   },
+   "pMeasurable": 1.0,
+   "pRate": {
+    "0.01": 1.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.05,
+   "p10In": 0.05,
+   "p90In": 0.05,
+   "rate": [
+    0.017,
+    0.017,
+    0.017
+   ]
+  },
+  {
+   "start": "2026-11-15T06:00:00+00:00",
+   "end": "2026-11-15T09:00:00+00:00",
+   "hours": 3,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 1
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-15T09:00:00+00:00",
+   "end": "2026-11-15T12:00:00+00:00",
+   "hours": 3,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 1
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-15T12:00:00+00:00",
+   "end": "2026-11-15T15:00:00+00:00",
+   "hours": 3,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 1
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-15T15:00:00+00:00",
+   "end": "2026-11-15T18:00:00+00:00",
+   "hours": 3,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 1
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-15T18:00:00+00:00",
+   "end": "2026-11-16T00:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-16T00:00:00+00:00",
+   "end": "2026-11-16T06:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-16T06:00:00+00:00",
+   "end": "2026-11-16T12:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-16T12:00:00+00:00",
+   "end": "2026-11-16T18:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-16T18:00:00+00:00",
+   "end": "2026-11-17T00:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-17T00:00:00+00:00",
+   "end": "2026-11-17T06:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-17T06:00:00+00:00",
+   "end": "2026-11-17T12:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-17T12:00:00+00:00",
+   "end": "2026-11-17T18:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-17T18:00:00+00:00",
+   "end": "2026-11-18T00:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-18T00:00:00+00:00",
+   "end": "2026-11-18T06:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-18T06:00:00+00:00",
+   "end": "2026-11-18T12:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-18T12:00:00+00:00",
+   "end": "2026-11-18T18:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-18T18:00:00+00:00",
+   "end": "2026-11-19T00:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-19T00:00:00+00:00",
+   "end": "2026-11-19T06:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "start": "2026-11-19T06:00:00+00:00",
+   "end": "2026-11-19T12:00:00+00:00",
+   "hours": 6,
+   "models": {
+    "ECMWF": 10,
+    "GFS": 10,
+    "ICON": 10
+   },
+   "members": 30,
+   "configuredMembers": 30,
+   "configuredModels": 3,
+   "reducedCoverage": false,
+   "steps": {
+    "ECMWF": 3,
+    "GFS": 3,
+    "ICON": 6
+   },
+   "pMeasurable": 0.0,
+   "pRate": {
+    "0.01": 0.0,
+    "0.10": 0.0,
+    "0.20": 0.0,
+    "0.30": 0.0,
+    "0.50": 0.0
+   },
+   "medianIn": 0.0,
+   "p10In": 0.0,
+   "p90In": 0.0,
+   "rate": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "schedules": [
+  {
+   "model": "ECMWF",
+   "segments": [
+    [
+     0,
+     3
+    ],
+    [
+     144,
+     6
+    ]
+   ],
+   "status": "verified",
+   "note": "ECMWF: 0-144 h by 3, 150-360 h by 6 (00/12 UTC runs); 06/18 UTC runs end at 144 h",
+   "run": "2026-11-14T12:00:00+00:00",
+   "runBasis": "Open-Meteo metadata (ecmwf_ifs025_ensemble)"
+  },
+  {
+   "model": "GFS",
+   "segments": [
+    [
+     0,
+     3
+    ],
+    [
+     240,
+     6
+    ]
+   ],
+   "status": "empirical",
+   "note": "3-hourly confirmed in the data to 216 h; documentary support indirect",
+   "run": "2026-11-14T12:00:00+00:00",
+   "runBasis": "Open-Meteo metadata (ncep_gefs025)"
+  },
+  {
+   "model": "ICON",
+   "segments": [
+    [
+     0,
+     1
+    ],
+    [
+     30,
+     6
+    ]
+   ],
+   "status": "assumed-switch",
+   "note": "6-hourly from 30 h assumed (actual switch 30-48 h); 6-hourly product documented by DWD",
+   "run": "2026-11-14T12:00:00+00:00",
+   "runBasis": "Open-Meteo metadata (dwd_icon_eps)"
   }
  ],
  "radar": {

@@ -8,7 +8,7 @@ import { WeatherIcon } from './WeatherIcon';
 import { NextRain } from './NextRain';
 import { isStale, type Burst } from '../lib/nextrain';
 import type { GraphStyle, PotentialStyle } from './Timeline';
-import { hourlyGrid, alertSummary, coastalFloodActive, firstVisibleTile, hourlyDayHeading, clockRange, dayClock, dayCoverage, dayInStormTotal, stormTotalWindow, nearDisagreement, officialAlerts, goingOutside, propertyFlood } from '../lib/today';
+import { hourlyGrid, alertSummary, coastalFloodActive, firstVisibleTile, hourlyDayHeading, clockRange, dayClock, dayCoverage, dayInStormTotal, stormTotalWindow, nearDisagreement, officialAlerts, goingOutside, periodNote, propertyFlood } from '../lib/today';
 
 /**
  * The integrated card (v0.12). One composition for every scenario:
@@ -172,7 +172,7 @@ function HourlyGrid({ s }: { s: Scenario }) {
       <div className="hgrid" style={{ width: at(g.hours - g.from) }}>
         <div className="hgrid-cells" role="list" aria-label="Hourly forecast">{g.cells.map(c =>
           <div key={c.at} className={`hcell${c.day ? ' hcell-midnight' : ''}`} role="listitem" data-from={c.at} data-to={c.at + 1}
-            aria-label={`${c.day ? `${c.day} ` : ''}${c.text}, ${c.unknown ? 'no forecast' : deg(c.temp)}`}>
+            aria-label={`${c.day ? `${c.day} ` : ''}${c.text}, ${c.unknown ? 'no forecast' : deg(c.temp)}${periodNote(s, c.at) ? `, ${periodNote(s, c.at)}` : ''}`}>
             <span className="hcell-time">{c.text}</span>
             <WeatherIcon name={c.icon} size={22} label /><strong>{c.unknown ? '—' : deg(c.temp)}</strong>
           </div>)}</div>

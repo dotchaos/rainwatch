@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { timeAt } from './rules';
-import { CLASS_NAME, clockOf, criticalWindows, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, sevAt, type PeriodClass } from './derive';
+import { CLASS_NAME, clockOf, coarseAt, criticalWindows, intervalAt, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, sevAt, type PeriodClass } from './derive';
 // the hourly classification lives in derive.ts, shared with Looking ahead (Nov 30); re-exported for existing imports
 export { CLASS_NAME, hourClass, type PeriodClass };
 import { absHour } from './today';
@@ -31,8 +31,12 @@ export interface Period {
   amountIn: number | null;
   /** The native intervals overlapping the period, as the engine gave them (amounts never split). */
   intervals: NativeInterval[];
-  /** The engine's hourly chance of measurable rain for each whole hour in the period (primary source). */
+  /** The engine's hourly chance of measurable rain for each whole hour in the period, from an hourly source (radar)
+   *  only; null for hours whose chance belongs to a multi-hour interval (see `chances`). */
   hourly: { hour: number; p: number | null }[];
+  /** The ensemble intervals overlapping the period, each with its own chance of measurable rain at some time in the
+   *  interval (Nov 30): interval figures, never per hour. */
+  chances: { start: number; end: number; p: number | null; members: number; reduced: boolean }[];
 }
 export interface NextRain {
   from: number; to: number;
@@ -116,7 +120,7 @@ export function nextRain(s: Scenario, nowMs?: number): NextRain | null {
     const last = periods[periods.length - 1];
     const strong = x.cls === 'moderate' || x.cls === 'heavy';
     const brk = !last || last.cls !== x.cls || last.gear !== x.gear || edges.has(Math.floor(x.a)) || (strong && native.has(Math.floor(x.a)));
-    if (brk) periods.push({ start: x.a, end: x.b, cls: x.cls, gear: x.gear, amountIn: null, intervals: [], hourly: [] });
+    if (brk) periods.push({ start: x.a, end: x.b, cls: x.cls, gear: x.gear, amountIn: null, intervals: [], hourly: [], chances: [] });
     else last.end = x.b;
   }
   for (const p of periods) {
@@ -126,6 +130,9 @@ export function nextRain(s: Scenario, nowMs?: number): NextRain | null {
       const hr = s.rainSignals.hours.find(q => q.hour === h);
       const sig = hr && hr.primary ? (hr.signals[hr.primary === 'ens' ? 'ensemble' : hr.primary] as { pMeasurable?: number } | undefined) : undefined;
       p.hourly.push({ hour: h, p: typeof sig?.pMeasurable === 'number' ? sig.pMeasurable : null });
+      const iv = intervalAt(s, h);
+      if (iv && !p.chances.some(c => c.start === iv.startHour))
+        p.chances.push({ start: iv.startHour, end: iv.endHour, p: iv.pMeasurable ?? null, members: iv.members, reduced: iv.reducedCoverage });
     }
   }
   const dryDay = periods.every(p => p.cls === 'dry');
@@ -176,6 +183,30 @@ export function rangeText(s: Scenario, a: number, b: number, ref = nowAt(s)): st
   const endDay = today && !sameCal && b - a >= 12 ? ` ${dayName(s, Math.floor(b))}` : '';
   const out = today ? `${r}${endDay}` : sameCal ? `${r} ${dayName(s, Math.floor(a))}` : `${x} ${dayName(s, Math.floor(a))}–${y} ${dayName(s, b)}`;
   return out[0].toUpperCase() + out.slice(1);
+}
+/** A window rather than an onset and end (Nov 30): "between 7 PM and 4 AM", for times that come from multi-hour
+ *  forecast periods, where rain may fall at some time in the window, not throughout it. */
+export function betweenText(s: Scenario, a: number, b: number, ref = nowAt(s)): string {
+  const r = rangeText(s, a, b, ref), k = r.indexOf('–'), x = r.slice(0, k);
+  return `between ${x === 'Noon' ? 'noon' : x === 'Midnight' ? 'midnight' : x} and ${r.slice(k + 1)}`;
+}
+/** A window far ahead in parts of days, never an onset (Nov 30): "Thursday morning" when it lies in one part of a day,
+ *  the main part when it is short, else "Thursday morning to early Friday". */
+export function partWindow(s: Scenario, a: number, b: number, ref = nowAt(s)): string {
+  const pa = partPhrase(s, a, a + 1, ref), pb = partPhrase(s, Math.ceil(b) - 1, Math.ceil(b), ref);
+  if (pa === pb) return pa;
+  return b - a <= 6 ? partPhrase(s, a, b, ref) : `${pa} to ${pb}`;
+}
+const PART_BOUNDS: [number, number][] = PARTS.map(([x, y]) => [x, y]);
+/** The first and last whole parts of day inside [a, b) (card offsets), or null. */
+function wholeParts(s: Scenario, a: number, b: number): { first: [number, number]; last: [number, number] } | null {
+  const xs: [number, number][] = [];
+  for (let h = Math.ceil(a); h < b; h++) {
+    const L = localHour(s, h), [x, y] = PART_BOUNDS.find(([p, q]) => L >= p && L < q)!;
+    const hs = h - (L - x), he = hs + (y - x);
+    if (hs >= a && he <= b && !xs.some(([p]) => p === hs)) xs.push([hs, he]);
+  }
+  return xs.length ? { first: xs[0], last: xs[xs.length - 1] } : null;
 }
 /** "About 0.2″" (tenths from 0.05″), "About 0.02″" below that. */
 /** The amount as shown, or null: a supported amount that would read "About 0.00″" (under 0.005″) is not shown anywhere
@@ -243,16 +274,32 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   // far ahead the start carries the timing: the part of day it begins in ("from Tuesday night"), as the upcoming-event
   // rule's "beginning …" did; never a majority part that could name a later day than the rain starts
   const fromPart = (h: number) => `from ${partPhrase(s, h, h + 1, n.from)}`;
+  // native resolution (Nov 30): an edge that comes from a multi-hour forecast period is not an onset or an end time.
+  // Near: the window ("between 7 PM and 4 AM", "ending by 4 PM"); far: the parts of days it covers ("Rain Thursday
+  // morning"), never "from Thursday morning". Radar (hourly) edges keep their clock times.
+  const coarseA = (h: number) => coarseAt(s, Math.floor(h)), coarseB = (h: number) => coarseAt(s, Math.ceil(h) - 1);
+  const win = (x: number, y: number) => coarseA(x) || coarseB(y) ? betweenText(s, x, y, n.from) : rangeText(s, x, y, n.from);
+  const farText = (x: number, y: number) => coarseA(x) ? partWindow(s, x, y, n.from) : fromPart(x);
   let text: string, range: string;
   if (m < 0) {
-    text = `${name} ${!now ? (far(a) ? fromPart(a) : partPhrase(s, a, b, n.from)) : observed ? 'continuing' : `until ${end}`}`;
-    range = !now ? (far(a) ? '' : rangeText(s, a, b, n.from)) : observed ? `Until ${end}` : '';
+    const til = coarseB(b) ? 'ending by' : 'until';
+    // a model-derived window over 12 hours is named by where it starts and ends, not by its majority part ("Light rain this
+    // afternoon to tomorrow afternoon", never "Light rain overnight" for rain from 1 PM to 4 PM tomorrow)
+    const near = coarseA(a) && b - a > 12 ? partWindow(s, a, b, n.from) : partPhrase(s, a, b, n.from);
+    text = `${name} ${!now ? (far(a) ? farText(a, b) : near) : observed ? 'continuing' : `${til} ${end}`}`;
+    const w = win(a, b);
+    range = !now ? (far(a) ? '' : w[0].toUpperCase() + w.slice(1)) : observed ? `${til[0].toUpperCase()}${til.slice(1)} ${end}` : '';
   } else {
     const ma = ps[m].start;
-    const onset = now ? (observed ? 'continuing' : 'now') : far(a) ? fromPart(a) : `from ${clockAtFrac(s, a)}`;
+    const onset = now ? (observed ? 'continuing' : 'now') : far(a) ? farText(a, ma)
+      : coarseA(a) ? betweenText(s, a, ma, n.from) : `from ${clockAtFrac(s, a)}`;
     // mid-sentence: rangeText capitalises for standalone use ("Noon–8 PM"), here it reads "Rain noon–8 PM"
-    const r = rangeText(s, ma, b, n.from), mid = r[0].toLowerCase() + r.slice(1);
-    text = `Possible rain ${onset} · ${name} ${far(ma) ? fromPart(ma) : mid}`;
+    const r = win(ma, b), mid = r[0].toLowerCase() + r.slice(1);
+    const wetText = far(ma) ? farText(ma, b) : mid;
+    // far ahead, an onset window in the same part of day as the rain is not a separate time ("Possible rain, then
+    // light rain Tuesday afternoon to early Wednesday", not "Possible rain Tuesday afternoon · Light rain Tuesday …")
+    text = far(a) && coarseA(a) && wetText.startsWith(onset) ? `Possible rain, then ${name.toLowerCase()} ${wetText}`
+      : `Possible rain ${onset} · ${name} ${wetText}`;
     range = '';
   }
   const shown = shownAmount(amount);
@@ -278,6 +325,12 @@ export function dryStretch(s: Scenario, n: NextRain): string | null {
       if (!far(a) && !far(b - 1e-9)) return `Dry stretch ${partPhrase(s, a, b, n.from)} · ${rangeText(s, a, b, n.from)}`;
       const at = (h: number) => far(h) ? partPhrase(s, h, h + 1, n.from)
         : `${clockAtFrac(s, h)}${calDay(s, Math.floor(h)) === calDay(s, Math.floor(n.from)) ? '' : ' tomorrow'}`;
+      // an edge from a multi-hour forecast period far ahead is not when rain stops or starts (Nov 30): the stretch is
+      // named by the whole parts of days it covers ("Dry from 4 AM tomorrow through Wednesday night")
+      const wp = wholeParts(s, a, b);
+      if (wp && ((far(a) && coarseAt(s, Math.floor(a) - 1)) || (far(b - 1e-9) && coarseAt(s, Math.ceil(b)))))
+        return `Dry from ${far(a) && coarseAt(s, Math.floor(a) - 1) ? partPhrase(s, wp.first[0], wp.first[1], n.from) : at(a)}`
+          + (far(b - 1e-9) && coarseAt(s, Math.ceil(b)) ? ` through ${partPhrase(s, wp.last[0], wp.last[1], n.from)}` : ` until ${at(b)}`);
       return `Dry from ${at(a)} until ${at(b)}`;
     }
     i = j;

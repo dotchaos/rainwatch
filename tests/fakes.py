@@ -48,15 +48,23 @@ def nws_grid(now: datetime):
     }}
 
 
-def om_ensemble(now: datetime, members=10, heavy_hour=3, hours=110):
+def om_ensemble(now: datetime, members=10, heavy_hour=3, hours=110, heavy_block=False):
+    """Hours from the start of the GMT day, like the real API (index i below is still hours from now's hour).
+    `heavy_block`: the heavy hour comes as a 3-hour model amount spread evenly over its UTC block, as Open-Meteo serves
+    ECMWF and GFS (Nov 30), so its interval average is heavy; otherwise one heavy hour (an hourly peak)."""
     h0 = now.replace(minute=0, second=0, microsecond=0)
-    times = [int((h0 + timedelta(hours=i + 1)).timestamp()) for i in range(hours)]  # value at T = hour before T
+    d0 = h0.replace(hour=0)
+    lead = int((h0 - d0).total_seconds() // 3600)
+    times = [int((d0 + timedelta(hours=i + 1)).timestamp()) for i in range(lead + hours)]  # value at T = hour before T
     hourly = {"time": times}
+    hb = (h0 + timedelta(hours=heavy_hour)).hour // 3
+    heavy = ({i for i in range(hours) if (h0 + timedelta(hours=i)).hour // 3 == hb and abs(i - heavy_hour) < 3}
+             if heavy_block else {heavy_hour})
     for m in range(members):
-        vals = []
+        vals = [0.0] * lead
         for i in range(hours):
-            if i == heavy_hour:
-                vals.append(0.30 if m < 6 else 0.10)
+            if i in heavy:
+                vals.append((0.21 if heavy_block else 0.30) if m < 6 else 0.10)
             elif 1 <= i <= 8:
                 vals.append(0.05)
             else:
@@ -134,11 +142,16 @@ class FakeSession:
             text = "station,utc_valid,PCIRGZ\n" + "\n".join(
                 f"SFOC1,{(h + timedelta(minutes=15 * k)).strftime('%Y-%m-%d %H:%M')},{10 + 0.03 * k:.2f}" for k in range(9))
             return Resp(text=text)
+        if "meta.json" in url and "ensemble-api" in url:
+            # model metadata: the latest run, 6 hours before the hour, on a 6-hour cycle
+            r = (n - timedelta(hours=6)).astimezone(UTC)
+            return Resp({"last_run_initialisation_time": int(r.replace(hour=r.hour - r.hour % 6, minute=0, second=0, microsecond=0).timestamp())})
         if "ensemble-api" in url:
             # like the real API: data through the end of the last GMT day asked for
             end = datetime.combine(n.astimezone(UTC).date() + timedelta(days=int(params.get("forecast_days", 5))),
                                    datetime.min.time(), UTC)
-            return Resp(om_ensemble(n, hours=int((end - n.replace(minute=0, second=0, microsecond=0)).total_seconds() // 3600)))
+            return Resp(om_ensemble(n, hours=int((end - n.replace(minute=0, second=0, microsecond=0)).total_seconds() // 3600),
+                                    heavy_block=getattr(self, "heavy_block", False)))
         if "api.open-meteo.com" in url and "wind_speed_700hPa" in params.get("hourly", ""):
             h0 = n.replace(minute=0, second=0, microsecond=0)
             ts = [int((h0 + timedelta(hours=i - 2)).timestamp()) for i in range(26)]

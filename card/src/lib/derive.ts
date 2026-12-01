@@ -3,7 +3,7 @@
  * timeline, hourly snapshots and daily rows). Fixtures supply forecast data and non-timing advice;
  * they never type a time, a window, a "hottest period" or an "outdoor window" by hand.
  */
-import type { Scenario } from '../types';
+import type { RainInterval, Scenario } from '../types';
 import { ICON_WORDS, PRECIP, resolveIcon } from './icons';
 import { clockAt, clockText, daysAt, isUnknown, knownUntil, levelLabels, timeAt, windowLabel } from './rules';
 
@@ -549,6 +549,21 @@ export const CLASS_NAME: Record<PeriodClass, string> = {
 };
 /** The engine's state for hour h (rainSignals), or undefined when the card has none for that hour. */
 const stateAt = (s: Scenario, h: number) => s.rainSignals?.hours.find(x => x.hour === h)?.state;
+
+/** The ensemble interval an hour belongs to (Nov 30, native resolution): its figures are the interval's, never the
+ *  hour's. Null for cards without intervals, and for hours the ensemble does not cover. */
+export function intervalAt(s: Scenario, h: number): RainInterval | null {
+  const k = (s.rainSignals?.hours.find(x => x.hour === h)?.signals?.ensemble as { interval?: number } | undefined)?.interval;
+  return typeof k === 'number' ? s.rainSignals?.intervals?.[k] ?? null : null;
+}
+/** True when an hour's state comes from a multi-hour forecast period (a 3- or 6-hour model interval, an NWS 6-hour
+ *  period): the forecast says rain may fall at some time in that period, not at this hour. Radar hours are hourly. */
+export function coarseAt(s: Scenario, h: number): boolean {
+  const hr = s.rainSignals?.hours.find(x => x.hour === h);
+  if (!hr || !s.rainSignals?.intervals) return false;
+  if (hr.primary === 'nws') return true;
+  return hr.primary === 'ens' && (intervalAt(s, h)?.hours ?? 1) > 1;
+}
 
 /**
  * The display class of one whole hour, shared by Next rain and Looking ahead (one rule for both, Nov 30):

@@ -66,8 +66,10 @@ def hourly_at(series, t: datetime, ff: datetime | None) -> bool:
     return ff is None or t < ff
 
 
-def blocks(hours: list[datetime], rows: list[dict | None], parts: list) -> list[dict]:
-    """Amount intervals over `hours` (offsets from hours[0]); see the module notes."""
+def blocks(hours: list[datetime], rows: list[dict | None], parts: list, ivs: list[dict] | None = None) -> list[dict]:
+    """Amount intervals over `hours` (offsets from hours[0]); see the module notes. With `ivs` (the engine's common
+    intervals, Nov 30) a model hour's amount is its interval's: the median of the members' totals over the whole
+    interval, 3 or 6 hours, never split."""
     ff = {p.key: first_flat(p) for p in parts}
     n, out, i = len(hours), [], 0
     while i < n:
@@ -79,6 +81,18 @@ def blocks(hours: list[datetime], rows: list[dict | None], parts: list) -> list[
         if src == "radar":
             out.append({"startHour": i, "endHour": i + 1, "in": round(float(r.get("mid") or 0.0), 3), "res": 1, "src": "radar"})
             i += 1
+            continue
+        if src == "ens" and ivs is not None and r.get("iv") is not None:
+            v = ivs[r["iv"]]
+            j = i
+            while j < n and rows[j] and rows[j].get("primary") == "ens" and rows[j].get("iv") == r["iv"]:
+                j += 1
+            k0 = i - int((hours[i] - v["start"]).total_seconds() // 3600)
+            d = {"startHour": i, "endHour": j, "in": round(float(v["medianIn"]), 3), "res": v["hours"], "src": "model"}
+            if j - i < v["hours"]:
+                d.update(blockStartHour=k0, blockEndHour=k0 + v["hours"], partial=True)
+            out.append(d)
+            i = j
             continue
         size = 6 if src == "nws" else 3
         t = hours[i]

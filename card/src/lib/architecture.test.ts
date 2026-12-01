@@ -368,8 +368,10 @@ describe('long Next rain lines can wrap at 320 px', () => {
 });
 
 describe('onset wording mid-sentence', () => {
-  it('live Nov 14 card: "Possible rain now · Rain noon–8 PM" (lower-case clock word)', () => {
+  // since the native-resolution correction (Nov 30) the model hours are pooled over 3-hour intervals and worded as a
+  // window ("between noon and 10 PM"); the clock word is still lower-case mid-sentence
+  it('live Nov 14 card: "Possible rain now · Rain between noon and 10 PM" (lower-case clock word)', () => {
     const s = JSON.parse(readFileSync(new URL('../../../tests/golden/live.json', import.meta.url), 'utf8')) as Scenario;
-    expect(headline(s, nextRain(s)!)!.text).toBe('Possible rain now · Rain noon–8 PM');
+    expect(headline(s, nextRain(s)!)!.text).toBe('Possible rain now · Rain between noon and 10 PM');
   });
 });

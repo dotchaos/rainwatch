@@ -52,11 +52,22 @@ Conditional modules: official alerts (NWS products, as before), significant weat
   - needed later in the window: "From 3 PM today", or "3–5 PM today" when it also ends inside it;
   - nothing is said past the window's end.
 - Heat is unchanged.
+- Native resolution (Nov 30):
+  - Rain jacket reads the engine's `protection` entry for the current hour: the chance of meeting measurable rain
+    anywhere in the six hours (existing threshold).
+  - When only intervals partly inside the window reach it (`rainJacket: 'touching'`), or several intervals together
+    but no single one, the call is Rain jacket with "Timing uncertain". It reads "Timing uncertain, not before 4 PM"
+    when rain cannot begin earlier.
+  - Timing never comes from a partly overlapping interval, and an end time never from the end of a model period.
+  - Cards without `protection` keep the hour-by-hour rule.
 
 ## Hourly forecast (Nov 30)
 - The next 72 hours (`HOURLY_MAX_H`), ending on a source interval boundary. Missing hours stay No data.
 - Icons follow the shared hourly class, not the gear rung (WEATHER-ICONS.md rule 7). Possible rain is the cloud with
   one outlined raindrop, labelled "Possible rain". The engine's icon is kept as data.
+- Native resolution (Nov 30): an hour inside a 3- or 6-hour model period takes the period's class. The presentation
+  is unchanged (no visible period boundaries). Its accessible description names the period: "rain likely at some time
+  10 AM–4 PM". An interval probability is never shown as an hourly probability.
 
 ## Now & next (integrated design, v0.12)
 Since Nov 30 ordinary rain days and calm days show none of the headline, detail or label below (see Responsibilities
@@ -210,6 +221,16 @@ Implementation: select the event and its consequence first (Upcoming event, belo
   daily rows: "The hourly rain forecast ends there." Never an unlimited dry period.
 - Evidence lists the event's own forecast intervals at their native resolution; the per-period list is gone (it
   fragmented storms).
+- Native resolution (Nov 30): an edge from a multi-hour model period is not an onset or an end.
+  - Near: "Between 7 PM and 4 AM"; rain under way: "ending by 1 PM".
+  - Far: parts of days, never "from" ("Light rain Thursday morning"; "Possible rain, then light rain Tuesday afternoon
+    to early Wednesday").
+  - A model window over 12 hours is named by where it starts and ends ("Light rain this afternoon to tomorrow
+    afternoon").
+  - Far dry stretches: the whole parts of days they cover ("Dry from 4 AM tomorrow through Wednesday night").
+  - Evidence adds each model period's chance as a count of forecast runs ("7–10 PM: 37 of 122 forecast runs"),
+    labelled as rain at some time in the period.
+  - Radar edges keep their clock times.
 
 ## Missing data
 **Missing forecast data is unknown, never dry.** An hour with no rain forecast (past the end of the model data, or a gap in it) is listed in `unknownHours` and:

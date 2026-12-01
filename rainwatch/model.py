@@ -29,6 +29,8 @@ class Series:
     note: str = ""
     smoothed: bool = False        # True when hourly values are spread from multi-hour totals
     raw: dict | None = None       # provenance only (v0.28): member ids and per-member values as served
+    init: datetime | None = None  # ensembles (Nov 30): the run time the native schedule counts leads from (native.py)
+    init_basis: str | None = None # where `init` came from (metadata, or inferred from the end of the run)
 
     def p_exceed(self, t: datetime, thresh: float) -> float | None:
         m = self.members.get(t)
