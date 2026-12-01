@@ -35,7 +35,7 @@ HOURLY_EXT = True   # v0.26: ...extended through the five-day rows' hours, with 
 # controlled trial (John, Nov 15 2026): the engine decides which hours are wet; how hard each is comes from the
 # probability-matched values of the runs over its wet stretch (rainwatch/shading.py), never lighter than light.
 STRIP_DAYS = 8      # daily rows: today (hidden on the card) and seven future local days (was 5)
-NEXT_RAIN_DAYS = 7  # Next rain's search horizon: seven local days from today (the card's `nextRainDays`)
+NEXT_RAIN_DAYS = STRIP_DAYS  # Next rain searches through the last visible day: the same endpoint as Looking ahead
 # Rainfall reconciliation (v0.16). Event totals take each event's own share of the runs' rain: its wet hours plus
 # the forecast-dry hours around it, up to halfway to the neighbouring event or the local day boundary, never into
 # missing data. The strip is shaded within each local day (not across a multi-day event), still scaled to the

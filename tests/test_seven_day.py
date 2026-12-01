@@ -1,6 +1,6 @@
 """Seven-day coverage (PR #54): Looking ahead shows seven future local days (the card's daily rows run from today,
-hidden on the card, through the seventh future day: `stripDays` 8); Next rain searches seven local days from today
-(`nextRainDays` 7). Native resolution, explicit source coverage and calendar-day boundaries as before; the hourly
+hidden on the card, through the seventh future day: `stripDays` 8); Next rain searches to the same endpoint
+(`nextRainDays` 8). Native resolution, explicit source coverage and calendar-day boundaries as before; the hourly
 (72 h), protection (6 h) and hazard horizons unchanged. ECMWF values past the reported run's documented end are not
 pooled (their provenance is unresolved)."""
 from __future__ import annotations
@@ -27,7 +27,7 @@ def _three(amount, hours=220):
 
 def test_seven_future_days():
     rep, c = _card(_three(_rain_on(7)))
-    assert c["stripDays"] == 8 and c["nextRainDays"] == 7 and len(c["days"]) == 8
+    assert c["stripDays"] == 8 and c["nextRainDays"] == 8 and len(c["days"]) == 8
     assert [d["label"] for d in c["days"]] == ["Today", "Tomorrow", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Monday"]
     end = int((DAY8_END - H0).total_seconds() // 3600)
     assert max(r["endHour"] for r in c["rainHours"]) <= end and c["rainHours"]

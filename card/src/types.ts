@@ -129,7 +129,8 @@ export interface Scenario {
    *  and seven future days); absent on older cards (5). The hourly forecast, Going outside and hazard horizons do not
    *  change with it. */
   stripDays?: number;
-  /** Next rain's search horizon in local days from today (7); absent on older cards (the daily rows' end). */
+  /** Next rain's search horizon in local days from today: 8, the end of the seventh future day, the same endpoint as
+   *  Looking ahead; absent on older cards (the daily rows' end). */
   nextRainDays?: number;
   protection?: Protection[];
   rainBlocks?: { startHour: number; endHour: number; in: number; res: 1 | 3 | 6; partial?: boolean;

@@ -633,8 +633,9 @@ export const STRIP_DAYS = 5;
 export const stripDayCount = (s: Scenario) => s.stripDays ?? STRIP_DAYS;
 /** Hour offset where the last local day ends: the end of the daily rows. */
 export const stripEnd = (s: Scenario) => 24 * stripDayCount(s) - s.startHourLocal;
-/** Hour offset where Next rain's search ends: seven local days from today (`nextRainDays`); older cards: the end of the
- *  daily rows. Looking ahead shows today plus seven future days, so its last row lies past Next rain's search. */
+/** Hour offset where Next rain's search ends (`nextRainDays`, local days from today): the end of the seventh future
+ *  day, the same endpoint as Looking ahead; older cards: the end of the daily rows. Within it, the search stops where
+ *  contiguous forecast coverage stops (coverageEnd). */
 export const nextRainEnd = (s: Scenario) => s.nextRainDays ? 24 * s.nextRainDays - s.startHourLocal : stripEnd(s);
 /** The local days as hour-offset spans (today starts now). Unlike daysAt, not clipped to the graph's 72 hours. */
 export function stripDays(s: Scenario) {

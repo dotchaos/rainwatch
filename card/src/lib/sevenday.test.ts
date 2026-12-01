@@ -1,6 +1,6 @@
 /**
  * Seven-day coverage (PR #54): Looking ahead shows seven future local days (`stripDays` 8: today, hidden on the card,
- * and seven more); Next rain searches seven local days from today (`nextRainDays` 7). The hourly forecast (72 h),
+ * and seven more); Next rain searches to the same endpoint (`nextRainDays` 8), within contiguous coverage. The hourly forecast (72 h),
  * Going outside (6 h) and hazard horizons do not change. Fixtures: tests/test_seven_day.py builders.
  */
 import { readFileSync } from 'node:fs';
@@ -17,8 +17,8 @@ const ALL = [RAIN7, RAIN6, REDUCED, INCOMPLETE, DRY];
 const FUTURE = ['Tomorrow', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday'];
 
 describe('seven future days', () => {
-  it('cards carry stripDays 8 and nextRainDays 7, and pass the card rules', () => {
-    for (const s of ALL) { expect([stripDayCount(s), s.nextRainDays]).toEqual([8, 7]); expect(validateScenario(s)).toEqual([]); }
+  it('cards carry stripDays 8 and nextRainDays 8, and pass the card rules', () => {
+    for (const s of ALL) { expect([stripDayCount(s), s.nextRainDays]).toEqual([8, 8]); expect(validateScenario(s)).toEqual([]); }
   });
   it('Looking ahead: seven future day rows, Tomorrow through Monday (Today stays hidden)', () => {
     const rows = fiveDays(RAIN7)!;
@@ -26,23 +26,26 @@ describe('seven future days', () => {
     expect(rows[7].total.text).toBe('~0.3"');
     expect(rows[7].description).toMatch(/^Rain/);
   });
-  it('Next rain searches seven local days: rain on the sixth future day is found', () => {
-    expect(coverageEnd(RAIN6)).toBe(nextRainEnd(RAIN6));
-    expect(nextRainEnd(RAIN6)).toBe(stripEnd(RAIN6) - 24);
+  it('Next rain and Looking ahead share one endpoint: the end of the seventh future day', () => {
+    for (const s of ALL) expect(nextRainEnd(s)).toBe(stripEnd(s));
+    expect(coverageEnd(RAIN7)).toBe(stripEnd(RAIN7));
+  });
+  it('Next rain finds rain on the seventh future day (Monday), the same rain Looking ahead shows', () => {
+    const h = headline(RAIN7, nextRain(RAIN7)!)!;
+    expect([h.text, h.summary]).toEqual(['Light rain Monday morning', 'About 0.3″']);
     expect(headline(RAIN6, nextRain(RAIN6)!)!.text).toBe('Light rain Sunday morning');
   });
-  it('rain on the seventh future day shows in Looking ahead, past Next rain’s seven-day search', () => {
-    expect(dryStatement(RAIN7, nextRain(RAIN7)!)).toEqual({ text: 'Dry through Sunday', note: null });
+  it('a dry week reads "Dry through Monday", the last visible day', () => {
+    expect(dryStatement(DRY, nextRain(DRY)!)).toEqual({ text: 'Dry through Monday', note: null });
   });
-  it('a dry week reads "Dry through Sunday" at the end of the search', () => {
-    expect(dryStatement(DRY, nextRain(DRY)!)).toEqual({ text: 'Dry through Sunday', note: null });
-  });
-  it('an incomplete final day is never dry: no amount, and its missing hours are named', () => {
+  it('an incomplete final day is never dry: dry-through stops at the last contiguous forecast hour', () => {
     const r = fiveDays(INCOMPLETE)![7];
     expect(INCOMPLETE.days[7].description).toBe('Rain forecast incomplete');
     expect(INCOMPLETE.days[7].rainIn).toBeUndefined();
     expect(r.total.text).not.toMatch(/Dry/);
-    expect(dryStatement(INCOMPLETE, nextRain(INCOMPLETE)!)).toEqual({ text: 'Dry through Sunday', note: null });
+    // the search reaches the shared endpoint; its last two hours are unknown, never dry
+    expect(nextRain(INCOMPLETE)!.periods.find(p => p.cls === 'unknown')).toMatchObject({ start: stripEnd(INCOMPLETE) - 2, end: stripEnd(INCOMPLETE) });
+    expect(dryStatement(INCOMPLETE, nextRain(INCOMPLETE)!)).toEqual({ text: 'Dry through Mon 9 PM', note: 'Forecast data is missing after that.' });
   });
   it('ECMWF past its run’s documented end: reduced coverage on the day, which keeps its forecast', () => {
     const mon = REDUCED.days[7];

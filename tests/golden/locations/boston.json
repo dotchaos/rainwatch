@@ -1058,7 +1058,7 @@
   "recentRain": null
  },
  "stripDays": 8,
- "nextRainDays": 7,
+ "nextRainDays": 8,
  "rainHours": [
   {
    "startHour": 0,

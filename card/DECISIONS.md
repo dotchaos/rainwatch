@@ -375,7 +375,8 @@ Ensemble members are pooled over common native-compatible intervals instead of h
 - **Horizons.**
   - Looking ahead: seven future local days, Tomorrow through the seventh. The card's daily rows run from today, not
     shown, so `stripDays` is 8.
-  - Next rain: searches seven local days from today (`nextRainDays` 7).
+  - Next rain: searches from now through the end of the seventh future day, the same endpoint as Looking ahead
+    (`nextRainDays` 8), and stops earlier only where contiguous forecast coverage stops (final review, Dec 1).
   - Unchanged: current conditions (now), Going outside (6 h), the hourly forecast (72 h), and the gear and hazard
     decision horizons.
 - **Sources.** Ensembles and conditions are fetched for 9 GMT days, enough to reach the end of the seventh future

@@ -101,7 +101,7 @@ export function periodAmount(xs: NativeInterval[], a: number, b: number): number
 export function coverageEnd(s: Scenario): number {
   const have = new Set((s.rainSignals?.hours ?? []).map(x => x.hour));
   let k = 0; while (have.has(k)) k++;
-  // never past Next rain's own horizon (seven local days, `nextRainDays`), though the daily rows run a day further
+  // never past Next rain's horizon (`nextRainDays`: the end of the seventh future day, as Looking ahead)
   return Math.min(k, nextRainEnd(s));
 }
 
@@ -341,7 +341,7 @@ export function dryStretch(s: Scenario, n: NextRain): string | null {
 }
 
 /** No rain event in the coverage (Nov 30): how far the forecast is dry. A forecast that reaches its normal horizon
- *  (the end of its search, seven local days; the end of the daily rows on older cards) is simply dry through its last day ("Dry through Friday"); only an actual gap or a
+ *  (the end of its search: the seventh future day, as Looking ahead) is simply dry through its last day ("Dry through Friday"); only an actual gap or a
  *  shortened forecast is called out, with the last hour known to be dry. */
 export function dryStatement(s: Scenario, n: NextRain): { text: string; note: string | null } {
   const gap = n.periods.find(p => p.cls !== 'dry');                  // only missing data can be left here

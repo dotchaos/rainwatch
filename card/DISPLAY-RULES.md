@@ -29,7 +29,7 @@ module says so; nothing is extrapolated.
 | Current conditions | What is happening outside? | now | unchanged; observation research is separate |
 | Going outside | What should I wear or bring? | next 6 hours | Rain jacket / Rain boots (unchanged thresholds), clipped to the window |
 | Hourly forecast | How will weather evolve hour by hour? | next 72 hours | 72 hours; icons from the hourly class |
-| Next rain ("next weather event") | When is the next weather event? | 7 days | seven local days from today (`nextRainDays`), within the available coverage |
+| Next rain ("next weather event") | When is the next weather event? | 7 days | from now through the end of the seventh future day, the same endpoint as Looking ahead (`nextRainDays` 8), within contiguous coverage |
 | Looking ahead (daily forecast) | What does a particular day look like? | 7 days | seven future local days, Tomorrow through the seventh (`stripDays` 8 includes today, not shown) |
 
 Conditional modules: official alerts (NWS products, as before), significant weather and property protection.
@@ -172,8 +172,8 @@ Implementation: select the event and its consequence first (Upcoming event, belo
 ## Daily rows (five from v0.13; seven with `stripDays`)
 - Today and seven future local days since the seven-day coverage (the card's `stripDays` 8; older cards: five), one
   row each, on one shared axis (local midnight to midnight). Today's row is not shown (Today First homepage), so seven
-  future days show. Today's hours before now are empty, not dry. The last row lies a day past Next rain's seven-day
-  search: rain there shows in Looking ahead while Next rain reads "Dry through" the day before.
+  future days show. Today's hours before now are empty, not dry. Next rain searches to the same endpoint, so rain on the
+  last row is Next rain's event when nothing comes sooner.
 - Source coverage: each day's total uses the ensembles whose runs cover the whole local day; fewer than configured
   (a run that ends inside the week, such as ECMWF's 06/18 UTC runs at 144 h) is recorded on the row (`coverage`,
   reduced coverage), never read as missing or dry. ECMWF values served past the reported run's documented end are
