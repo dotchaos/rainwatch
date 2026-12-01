@@ -1,25 +1,25 @@
 # Lead-time scorecards vs the Mint gauge
 
-Generated 2026-12-01T13:48 UTC · last 60 days · truth: SFOC1 (US Mint) only; hours from its raw accumulator readings, each increment in the clock hour holding most of its interval (v0.24) · heavy = an hour >= 0.20". One verdict per gauge hour per bucket (the latest forecast issued in it). Probabilistic sources say heavy at >= 20% of runs.
+Generated 2026-12-01T14:03 UTC · last 60 days · truth: SFOC1 (US Mint) only; hours from its raw accumulator readings, each increment in the clock hour holding most of its interval (v0.24) · heavy = an hour >= 0.20". One verdict per gauge hour per bucket (the latest forecast issued in it). Probabilistic sources say heavy at >= 20% of runs.
 
 
 ## 0–1 h (the hour in progress and the next)
 
 | source | hours | MAE | bias | heavy hits | misses | false alarms | POD | FAR | CSI |
 |---|---|---|---|---|---|---|---|---|---|
-| rainwatch | 427 | 0.012 | +0.001 | 5 | 1 | 10 | 0.83 | 0.67 | 0.31 |
-| ens | 427 | 0.011 | -0.004 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
-| radar | 421 | 0.013 | +0.001 | 5 | 1 | 10 | 0.83 | 0.67 | 0.31 |
-| hrrr | 417 | 0.018 | -0.005 | 1 | 5 | 4 | 0.17 | 0.8 | 0.1 |
-| nbm | 424 | 0.013 | -0.003 | 2 | 4 | 1 | 0.33 | 0.33 | 0.29 |
-| ecmwf | 426 | 0.013 | -0.002 | 1 | 5 | 3 | 0.17 | 0.75 | 0.11 |
-| nws | 427 | 0.016 | -0.001 | 0 | 6 | 0 | 0.0 | – | 0.0 |
+| rainwatch | 428 | 0.012 | +0.001 | 5 | 1 | 10 | 0.83 | 0.67 | 0.31 |
+| ens | 428 | 0.011 | -0.004 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
+| radar | 422 | 0.013 | +0.001 | 5 | 1 | 10 | 0.83 | 0.67 | 0.31 |
+| hrrr | 418 | 0.018 | -0.005 | 1 | 5 | 4 | 0.17 | 0.8 | 0.1 |
+| nbm | 425 | 0.013 | -0.003 | 2 | 4 | 1 | 0.33 | 0.33 | 0.29 |
+| ecmwf | 427 | 0.013 | -0.002 | 1 | 5 | 3 | 0.17 | 0.75 | 0.11 |
+| nws | 428 | 0.016 | -0.001 | 0 | 6 | 0 | 0.0 | – | 0.0 |
 
 Primary forecast by what carried the hour (heavy = the same rule as above):
 
 | carried by | hours | MAE | bias | heavy hits | misses | false alarms |
 |---|---|---|---|---|---|---|
-| radar-only | 380 | 0.007 | -0.000 | 0 | 1 | 4 |
+| radar-only | 381 | 0.007 | -0.000 | 0 | 1 | 4 |
 | radar-corroborated | 32 | 0.087 | +0.014 | 5 | 0 | 6 |
 | models | 15 | 0.000 | +0.000 | 0 | 0 | 0 |
 
@@ -31,69 +31,69 @@ Calibration, primary forecast (0–1 h); observed frequency only where a bin has
 
 | event | bin | hours | mean forecast | observed |
 |---|---|---|---|---|
-| heavy | 0.00–0.05 | 406 | 0.02 | 0.00 |
+| heavy | 0.00–0.05 | 407 | 0.02 | 0.00 |
 | heavy | 0.05–0.20 | 6 | 0.11 | too few |
 | heavy | 0.20–0.50 | 1 | 0.46 | too few |
 | heavy | 0.50–0.80 | 9 | 0.67 | too few |
 | heavy | 0.80–1.00 | 5 | 0.85 | too few |
-| any | 0.00–0.05 | 346 | 0.02 | 0.06 |
+| any | 0.00–0.05 | 347 | 0.02 | 0.06 |
 | any | 0.05–0.20 | 13 | 0.12 | 0.54 |
 | any | 0.20–0.50 | 13 | 0.35 | 0.61 |
 | any | 0.50–0.80 | 15 | 0.66 | 0.60 |
 | any | 0.80–1.00 | 40 | 0.88 | 0.93 |
 
-Card gear vs the gauge (0–1 h): 352 hours · exact 313 · over 12 · under 27 · heavy hours the card under-geared: 1 · Sandbags the gauge didn't support: 5
+Card gear vs the gauge (0–1 h): 353 hours · exact 314 · over 12 · under 27 · heavy hours the card under-geared: 1 · Sandbags the gauge didn't support: 5
 
 ## 1–3 h ahead
 
 | source | hours | MAE | bias | heavy hits | misses | false alarms | POD | FAR | CSI |
 |---|---|---|---|---|---|---|---|---|---|
-| rainwatch | 425 | 0.011 | -0.005 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
-| ens | 425 | 0.011 | -0.004 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
-| hrrr | 415 | 0.021 | +0.001 | 1 | 5 | 10 | 0.17 | 0.91 | 0.06 |
-| nbm | 422 | 0.012 | -0.002 | 2 | 4 | 1 | 0.33 | 0.33 | 0.29 |
-| ecmwf | 424 | 0.014 | -0.002 | 1 | 5 | 2 | 0.17 | 0.67 | 0.12 |
-| nws | 425 | 0.015 | -0.001 | 0 | 6 | 0 | 0.0 | – | 0.0 |
+| rainwatch | 426 | 0.011 | -0.005 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
+| ens | 426 | 0.011 | -0.004 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
+| hrrr | 416 | 0.021 | +0.001 | 1 | 5 | 10 | 0.17 | 0.91 | 0.06 |
+| nbm | 423 | 0.012 | -0.002 | 2 | 4 | 1 | 0.33 | 0.33 | 0.29 |
+| ecmwf | 425 | 0.013 | -0.002 | 1 | 5 | 2 | 0.17 | 0.67 | 0.12 |
+| nws | 426 | 0.015 | -0.001 | 0 | 6 | 0 | 0.0 | – | 0.0 |
 
 Calibration, primary forecast (1–3 h); observed frequency only where a bin has >= 10 hours:
 
 | event | bin | hours | mean forecast | observed |
 |---|---|---|---|---|
-| heavy | 0.00–0.05 | 414 | 0.00 | 0.01 |
+| heavy | 0.00–0.05 | 415 | 0.00 | 0.01 |
 | heavy | 0.05–0.20 | 4 | 0.09 | too few |
 | heavy | 0.20–0.50 | 2 | 0.34 | too few |
 | heavy | 0.50–0.80 | 5 | 0.64 | too few |
 | any | 0.00–0.05 | 271 | 0.00 | 0.02 |
-| any | 0.05–0.20 | 43 | 0.10 | 0.16 |
+| any | 0.05–0.20 | 44 | 0.10 | 0.16 |
 | any | 0.20–0.50 | 51 | 0.37 | 0.41 |
 | any | 0.50–0.80 | 28 | 0.62 | 0.57 |
 | any | 0.80–1.00 | 32 | 0.92 | 0.88 |
 
-Card gear vs the gauge (1–3 h): 350 hours · exact 309 · over 18 · under 23 · heavy hours the card under-geared: 2 · Sandbags the gauge didn't support: 4
+Card gear vs the gauge (1–3 h): 351 hours · exact 310 · over 18 · under 23 · heavy hours the card under-geared: 2 · Sandbags the gauge didn't support: 4
 
 ## 3–6 h ahead
 
 | source | hours | MAE | bias | heavy hits | misses | false alarms | POD | FAR | CSI |
 |---|---|---|---|---|---|---|---|---|---|
-| rainwatch | 423 | 0.012 | -0.005 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
-| ens | 423 | 0.012 | -0.004 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
-| hrrr | 420 | 0.017 | -0.002 | 2 | 4 | 4 | 0.33 | 0.67 | 0.2 |
-| nbm | 423 | 0.013 | -0.002 | 2 | 4 | 1 | 0.33 | 0.33 | 0.29 |
-| ecmwf | 423 | 0.013 | -0.001 | 1 | 5 | 2 | 0.17 | 0.67 | 0.12 |
-| nws | 423 | 0.016 | -0.001 | 0 | 6 | 0 | 0.0 | – | 0.0 |
+| rainwatch | 424 | 0.012 | -0.005 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
+| ens | 424 | 0.012 | -0.004 | 3 | 3 | 4 | 0.5 | 0.57 | 0.3 |
+| hrrr | 421 | 0.017 | -0.002 | 2 | 4 | 4 | 0.33 | 0.67 | 0.2 |
+| nbm | 424 | 0.013 | -0.002 | 2 | 4 | 1 | 0.33 | 0.33 | 0.29 |
+| ecmwf | 424 | 0.013 | -0.001 | 1 | 5 | 2 | 0.17 | 0.67 | 0.12 |
+| nws | 424 | 0.016 | -0.001 | 0 | 6 | 0 | 0.0 | – | 0.0 |
 
 Calibration, primary forecast (3–6 h); observed frequency only where a bin has >= 10 hours:
 
 | event | bin | hours | mean forecast | observed |
 |---|---|---|---|---|
-| heavy | 0.00–0.05 | 414 | 0.00 | 0.01 |
+| heavy | 0.00–0.05 | 415 | 0.00 | 0.01 |
 | heavy | 0.05–0.20 | 2 | 0.12 | too few |
 | heavy | 0.20–0.50 | 3 | 0.38 | too few |
 | heavy | 0.50–0.80 | 4 | 0.65 | too few |
 | any | 0.00–0.05 | 273 | 0.00 | 0.03 |
-| any | 0.05–0.20 | 43 | 0.11 | 0.12 |
+| any | 0.05–0.20 | 44 | 0.11 | 0.11 |
 | any | 0.20–0.50 | 50 | 0.38 | 0.42 |
 | any | 0.50–0.80 | 27 | 0.62 | 0.52 |
 | any | 0.80–1.00 | 30 | 0.91 | 0.90 |
 
-Card gear vs the gauge (3–6 h): 348 hours · exact 305 · over 20 · under 23 · heavy hours the card under-geared: 2 · Sandbags the gauge didn't support: 4
+Card gear vs the gauge (3–6 h): 349 hours · exact 306 · over 20 · under 23 · heavy hours the card under-geared: 2 · Sandbags the gauge didn't support: 4
