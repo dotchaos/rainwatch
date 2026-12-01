@@ -350,4 +350,24 @@ Ensemble members are pooled over common native-compatible intervals instead of h
     that model's own step. This is a documented approximation for day totals only, never for timing.
   - The split steps are recorded in the day's `allocation`. The numbers equal the previous day totals.
 - **Not in this change:** the seven-day extension, gear, flood and heat thresholds, and the module architecture.
+- **Revision (same day, after the replay review): two statistics, one evidence base (calc 0.29).** The 194-forecast
+  replay showed occurrence classes turning 789 measurable hours into 2,848. Unchanged daily totals mean the
+  difference is in interpretation: rain likely at some time in a period, not rain throughout it.
+  - **Interval-average rate.** Hourly `p_any`, `p_heavy` and `p` keep their meaning: the share of members at or above a
+    rate. For model hours this is now the native interval's average rate. Gear rungs, hazard selection, heat
+    guidance, rain periods and storms, flood-storm extent, heavy-push eligibility, the details page and the archive
+    read it as before.
+  - **Occurrence.** `p_occ` on rows, `occurrence` on card hours, `occurrenceClass` on intervals: measurable rain at
+    some time in the interval. Read only by Next rain (event selection and window wording), the daily descriptions
+    ("Rain at times"; heat words keep precedence) and Going outside's Rain jacket (`protection`).
+  - **Hourly forecast and strips** show the interval average. The icons are interval-average forecast conditions, not
+    independently resolved hourly predictions; their accessible description names the period and its occurrence.
+  - **Going outside timing:** clock times only from hourly-resolved hours. Model periods wholly inside the window read
+    "Sometime between 7 and 10 PM", or "Sometime before 10 AM" when the period starts now. Partial or combined
+    periods read "Timing uncertain".
+  - **Never a peak:** the heavy push and the bottom line name the model period and say "average"
+    ("to average 0.20"/hr or more over Mon 4 PM–7 PM"). `heavyRuns` counts the interval statistic, and `heavyBasis`
+    says what `pHeavy` is per hour. The details chart notes that model hours are period averages.
+  - **Archive:** calc version 0.29. Each record carries `defs` and the intervals with their occurrence. Hourly `p`/`pa`
+    of 0.28 and 0.29 are not comparable hour by hour.
 

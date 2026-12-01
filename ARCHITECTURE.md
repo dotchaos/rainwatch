@@ -108,8 +108,9 @@ Sources are never averaged together ([engine.py](rainwatch/engine.py)).
   - ECMWF, GFS and ICON members are pooled, not averaged, and are the primary source after the radar hours.
   - Since Nov 30 members are pooled over common native-compatible intervals, not hours ([native.py](rainwatch/native.py)):
     - fixed schedules: ECMWF 3 h, then 6 h from 144 h; GFS 3 h; ICON 6 h from 30 h (assumed switch);
-    - the class comes from occurrence (the share of members with measurable rain at some time in the interval);
-    - intensity and the heavy test come from the interval's average rate;
+    - two statistics per interval (calc 0.29): the average rate, behind the hourly `p_any`/`p_heavy`, gear, hazard,
+      alerts and the hourly icons; and occurrence (measurable rain at some time in it, `p_occ`), behind Next rain, the
+      daily descriptions and Going outside's Rain jacket only;
     - members count only where their model covers the whole interval.
     Hours refer to their interval; an interval's chance is never an hourly one.
   - Totals are computed per run, then summarised ([totals.py](rainwatch/totals.py)). A calendar day gives a native step

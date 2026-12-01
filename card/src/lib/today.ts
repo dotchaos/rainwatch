@@ -36,7 +36,7 @@ export const outsideRange = (s: Scenario) => {
  *  - Rain jacket follows the engine's `protection` entry for this hour: the chance of meeting measurable rain anywhere
  *    in the six hours (pInside / pTouching, existing threshold). Rain boots keeps its rate test (the timeline's rung).
  *  - Clock times come only from hourly-resolved hours (radar). A model period's boundary is not an onset or an end:
- *    a rung that rests on model periods wholly inside the window reads "Sometime between 1 and 4 PM today" ("Sometime
+ *    a rung that rests on model periods wholly inside the window reads "Sometime between 1 and 4 PM" ("Sometime
  *    before 4 PM" when the period starts now); one that rests on periods only partly inside the window, or on several
  *    together, reads "Timing uncertain" ("Timing uncertain, not before 4 PM" when rain cannot begin earlier). Nothing
  *    is claimed past the six hours.
@@ -82,8 +82,8 @@ export function goingOutside(s: Scenario): GoingOutside {
   }
   const A = Math.min(...est.map(([x]) => x)), B = Math.max(...est.map(([, y]) => y));
   if (A <= from) return { ...res, detail: `Sometime before ${clockOf(s, B)}` };
-  const w = windowPhrase(s, A, B), k = w.indexOf('–');
-  return { ...res, detail: k > 0 ? `Sometime between ${w.slice(0, k)} and ${w.slice(k + 1)}` : `Sometime ${w[0].toLowerCase()}${w.slice(1)}` };
+  const r = clockRange(s, A, B), k = r.indexOf('–');      // within six hours: clock times say which day
+  return { ...res, detail: `Sometime between ${r.slice(0, k)} and ${r.slice(k + 1)}` };
 }
 
 /* ---------- Property flooding: No elevated signal / Potential localized flooding / Validated preparation ---------- */

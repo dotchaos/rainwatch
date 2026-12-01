@@ -58,16 +58,19 @@ Conditional modules: official alerts (NWS products, as before), significant weat
   - When only intervals partly inside the window reach it (`rainJacket: 'touching'`), or several intervals together
     but no single one, the call is Rain jacket with "Timing uncertain". It reads "Timing uncertain, not before 4 PM"
     when rain cannot begin earlier.
-  - Timing never comes from a partly overlapping interval, and an end time never from the end of a model period.
+  - Clock times come only from hourly-resolved hours. A model period boundary is not an onset or an end: periods
+    wholly inside the window read "Sometime between 7 and 10 PM" ("Sometime before 10 AM" when the period starts now).
   - Cards without `protection` keep the hour-by-hour rule.
 
 ## Hourly forecast (Nov 30)
 - The next 72 hours (`HOURLY_MAX_H`), ending on a source interval boundary. Missing hours stay No data.
 - Icons follow the shared hourly class, not the gear rung (WEATHER-ICONS.md rule 7). Possible rain is the cloud with
   one outlined raindrop, labelled "Possible rain". The engine's icon is kept as data.
-- Native resolution (Nov 30): an hour inside a 3- or 6-hour model period takes the period's class. The presentation
-  is unchanged (no visible period boundaries). Its accessible description names the period: "rain likely at some time
-  10 AM–4 PM". An interval probability is never shown as an hourly probability.
+- Native resolution (calc 0.29): an hour inside a 3- or 6-hour model period shows the period's average rate (the
+  interval-average forecast condition, not an independently resolved hour). The presentation is unchanged (no visible
+  period boundaries). Its accessible description names the period and its occurrence: "forecast average for 7–10 PM;
+  rain possible at some time in that period". Strips in Looking ahead use the same hourly representation. An interval
+  probability is never shown as an hourly probability.
 
 ## Now & next (integrated design, v0.12)
 Since Nov 30 ordinary rain days and calm days show none of the headline, detail or label below (see Responsibilities

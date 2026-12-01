@@ -729,7 +729,9 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
         occ_wet = not dr and not dh and any(x.get("primary") == "ens" and (x.get("p_occ") or 0) >= RAIN_ANY_P
                                             for x in occ_rows)
         if dr or occ_wet:
-            icon, _ = wet_icon(max(dr, 1), dd.get("code"))
+            # a day whose rain is occurrence only has no rain hour on average: its icon is possible rain, the same as its
+            # hours and strip show (the card's rule: a precipitation icon needs rain hours), its words "Rain at times"
+            icon = wet_icon(dr, dd.get("code"))[0] if dr else "possible-rain"
             t = precip_type(dd.get("code"))
             # v0.19: the day's words describe the expected rain, not the upper end. "Heavy rain at times" only when
             # most runs have a heavy hour that day; otherwise heavy is a possibility, not the forecast.

@@ -246,3 +246,69 @@ def test_flood_levels_still_read_the_hourly_members():
             assert r["levels"] == lv.hour_levels(ens, datetime.fromisoformat(r["t"]), cfg)
             checked += 1
     assert checked > 20 and any((r["levels"] or {}).get("behind") for r in rep["rows"][:30])
+
+
+# ---------- downstream safeguards: heat, hazard, flood-storm extent, heavy push (calc 0.29)
+def _card(parts, temp=60.0, cfg=CFG):
+    from zoneinfo import ZoneInfo
+    from rainwatch.sources.conditions import Conditions
+    tz = ZoneInfo(cfg.tz)
+    ens = openmeteo.pooled(parts)
+    rep = engine.build(cfg, NOW, None, ens, parts, [], None, [], [])
+    cond = Conditions(hourly={H0 + timedelta(hours=i): {"temp": temp, "code": 3, "day": True} for i in range(-24, 200)},
+                      daily={(NOW.astimezone(tz).date() + timedelta(days=k)).isoformat(): {"hi": temp, "lo": temp - 10, "code": 3}
+                             for k in range(7)}, tz=cfg.tz)
+    c = card.build(rep, cond, cfg, NOW, ens, used=["Open-Meteo models"], total_of=lambda hs: totals.window(parts, None, hs),
+                   parts=parts, det=[], radar=None)
+    return rep, c
+
+
+def _occurrence_only(m, s0, d):
+    """Rain likely at some time (7 of 10 members, 0.02" in the 00-03 UTC interval = 4-7 PM PST), never 0.01"/h on average."""
+    return 0.02 if (m < 7 and s0.hour == 0 and s0.day == 1) else 0.0
+
+
+def test_heat_guidance_is_not_displaced_by_occurrence_only_rain():
+    parts = [model("ens:ecmwf_ifs025", 10, _occurrence_only), model("ens:gfs_seamless", 10, _occurrence_only)]
+    rep, c = _card(parts, temp=85.0)                       # heat level 1 all day (HEAT_F 80)
+    assert any(r.get("p_occ", 0) >= 0.5 for r in rep["rows"])                  # rain likely at some time...
+    assert max(card.rain_level(r, CFG) for r in rep["rows"][:72] if not r.get("missing")) == 0   # ...but no gear rung
+    assert c["hazard"] == "heat"                           # heat 1 with no rain rung: heat guidance, as before
+    assert c["days"][0]["icon"] == "heat"                  # heat words keep precedence over occurrence-only rain
+    st = c["rainSignals"]["hours"]
+    k = next(i for i, h in enumerate(st) if h.get("occurrence") == "measurable")
+    assert st[k]["state"] in ("dry", "possible")           # the hour (average) stays below measurable
+
+
+def test_hazard_and_day_words_from_occurrence_only_rain_without_heat():
+    parts = [model("ens:ecmwf_ifs025", 10, _occurrence_only), model("ens:gfs_seamless", 10, _occurrence_only)]
+    rep, c = _card(parts)
+    assert c["hazard"] == "none"                           # no gear rung: hazard selection unchanged
+    assert c["days"][0]["description"] == "Rain at times"  # the day's words follow occurrence
+    p = c["protection"][0]
+    assert p["pTouching"] <= 0.7 and set(p) >= {"pInside", "pTouching", "rainJacket"}
+
+
+def test_flood_storm_extent_and_heavy_push_follow_the_average_rate():
+    from rainwatch import alerts
+    def amt(m, s0, d):
+        if s0.hour == 0 and s0.day == 1:                   # 4-7 PM PST: 1.5" in 3 hours for every member (0.5"/h)
+            return 1.5
+        return _occurrence_only(m, s0 - timedelta(hours=3), d)   # 7-10 PM PST: occurrence-only rain after the storm
+    parts = [model("ens:ecmwf_ifs025", 10, amt), model("ens:gfs_seamless", 10, amt)]
+    rep, c = _card(parts)
+    rows = rep["rows"][:72]
+    lvl = [card.rain_level(r, CFG) if not r.get("missing") else 0 for r in rows]
+    storm = [i for i, v in enumerate(lvl) if v >= 1]
+    # 4-7 PM (and 3 PM, where the hourly flood levels look ahead to it: unchanged path); the occurrence-only 7-10 PM
+    # period is not a rung
+    assert set(storm) >= {4, 5, 6} and not set(storm) & {7, 8, 9}
+    assert all((rows[i].get("p_occ") or 0) >= 0.5 for i in (7, 8, 9))
+    tl = c["timeline"]["intervals"]
+    assert all(x["endHour"] <= 7 for x in tl if x["severity"] > 0)
+    # heavy push: eligibility reads p_heavy (the average rate), worded as the period, never a peak hour
+    msgs = alerts.decide({**rep, "alerts": []}, {}, NOW, CFG)
+    heavy = [m for m in msgs if m["kind"] == "heavy"]
+    assert len(heavy) == 1 and "Mon 4 PM–7 PM" in heavy[0]["title"] and "in that hour" not in heavy[0]["message"]
+    # flood levels are the hourly members' (unchanged path), and the card's evidence says what pHeavy is
+    assert c["evidence"]["heavyBasis"][4] == "interval average" and c["evidence"]["heavyRuns"][4] == [20, 20]
