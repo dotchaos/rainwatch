@@ -1,6 +1,7 @@
 """Five-day rows (v0.13): engine output for the card's strips.
 
-* the strips cover five calendar days, and every hour without a forecast is unknown, never dry;
+* the strips cover seven calendar days (five before the seven-day coverage), and every hour without a forecast is
+  unknown, never dry;
 * inside the graph's 72 hours the strips' wet hours are exactly the graph's rain hours;
 * strip intensity and day totals come from the same model runs (hour medians vs whole-run day sums);
 * everything the card showed before is unchanged (tests/test_equivalence.py, re-recorded with only additions).
@@ -26,13 +27,13 @@ def _live():
     return json.loads(out["live.json"]), json.loads(out["latest.json"])
 
 
-def test_five_calendar_days_and_unknown_never_dry():
+def test_seven_calendar_days_and_unknown_never_dry():
     c, rep = _live()
-    assert len(c["days"]) == 5 and [d["label"] for d in c["days"]][:2] == ["Today", "Tomorrow"]
+    assert len(c["days"]) == 7 and c["stripDays"] == 7 and [d["label"] for d in c["days"]][:2] == ["Today", "Tomorrow"]
     t0 = datetime.fromisoformat(rep["rows"][0]["t"]).astimezone(TZ)
-    end = datetime.combine(t0.date() + timedelta(days=5), datetime.min.time(), TZ)
+    end = datetime.combine(t0.date() + timedelta(days=7), datetime.min.time(), TZ)
     n = int((end - t0.replace(minute=0)).total_seconds() // 3600)
-    assert len(rep["rows"]) + len(rep["strip_rows"]) >= n                  # rows through the end of day five
+    assert len(rep["rows"]) + len(rep["strip_rows"]) >= n                  # rows through the end of day seven
     unknown = {h for u in c.get("unknownHours", []) for h in range(u["startHour"], u["endHour"])}
     wet = {h for r in c["rainHours"] for h in range(r["startHour"], r["endHour"])}
     assert not wet & unknown
@@ -71,7 +72,7 @@ def test_intensity_and_totals_come_from_the_same_runs():
         for h in g:
             v = B[h] if h in B else rows[(t0 + timedelta(hours=h)).isoformat()]["mid"]
             assert got[h] == max(1, shading.intensity(v, cfg.heavy_in)), h
-    for d in fc.report["days5"]:
+    for d in fc.report["strip_days"]:
         if d["complete"] and d["total"]:
             hrs = [datetime.fromisoformat(r["t"]) for r in rows.values()
                    if d["from"] <= r["t"] < d["to"] and not r.get("missing")]
@@ -87,7 +88,7 @@ def test_strip_never_draws_a_wet_hour_as_dry():
 def test_strip_check_flags_contradictions_only():
     c, _ = _live()
     chk = c["_strip_check"]
-    assert len(chk) == 5
+    assert len(chk) == 7
     for d in chk:
         assert d["flags"] == [], d                                   # the fake forecast tells one story
     # a typically-heavy hour on a day whose median total is below one heavy hour is flagged
@@ -96,8 +97,9 @@ def test_strip_check_flags_contradictions_only():
     assert card.strip_check(st, [day], TZ, 0.20)[0]["flags"] == ["a typically-heavy hour, but the day's median total is below one heavy hour"]
 
 
-def test_fetches_enough_days_for_five_calendar_days():
-    assert openmeteo.ENS_DAYS >= 6 and conditions.FORECAST_DAYS >= 6
+def test_fetches_enough_days_for_seven_calendar_days():
+    # GMT days from the start of today: the end of the seventh local day is at most 7 days and 13 hours later
+    assert openmeteo.ENS_DAYS >= 8 and conditions.FORECAST_DAYS >= 8
 
 
 def test_strip_check_catches_an_overstating_strip():

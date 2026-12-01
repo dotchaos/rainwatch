@@ -162,7 +162,7 @@ def test_calendar_day_totals_allocate_midnight_steps_by_hours():
     i = model("ens:icon_seamless", 2, lambda m, s0, d: 0.6 if s0.hour == 6 and s0 >= INIT + timedelta(hours=30) else 0.0)
     parts = [e, i]
     rep = engine.build(CFG, NOW, None, openmeteo.pooled(parts), parts, [], None, [], [])
-    d = {x["date"]: x for x in rep["days5"]}
+    d = {x["date"]: x for x in rep["strip_days"]}
     wed = d["2026-12-02"]                     # Wed local day: Wed 08 UTC to Thu 08 UTC
     assert wed["complete"]
     tots = totals.run_totals(parts, [datetime.fromisoformat(wed["from"]) + timedelta(hours=k) for k in range(24)])[0]
@@ -179,8 +179,8 @@ def test_day_members_need_the_whole_day():
     g = model("ens:gfs_seamless", 2, lambda m, s0, d: 0.1, hours=60)       # GFS stops part-way through Wednesday
     parts = [e, g]
     rep = engine.build(CFG, NOW, None, openmeteo.pooled(parts), parts, [], None, [], [])
-    tue = next(x for x in rep["days5"] if x["date"] == "2026-12-01")
-    wed = next(x for x in rep["days5"] if x["date"] == "2026-12-02")
+    tue = next(x for x in rep["strip_days"] if x["date"] == "2026-12-01")
+    wed = next(x for x in rep["strip_days"] if x["date"] == "2026-12-02")
     assert tue["total"]["models"] == ["ecmwf_ifs025", "gfs_seamless"] and tue["total"]["runs"] == 5
     assert wed["total"]["models"] == ["ecmwf_ifs025"] and wed["total"]["runs"] == 3    # never a partial GFS day
 

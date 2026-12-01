@@ -89,7 +89,7 @@ def main():
         (out / f"{stamp}.json").write_text(json.dumps(c))
         (out / f"{stamp}.engine.json").write_text(json.dumps({
             "rows": [{k: r.get(k) for k in ("t", "primary", "p_any", "p_heavy", "mid", "iv")} for r in rep["rows"] + rep.get("strip_rows", [])],
-            "days": [{k: d.get(k) for k in ("date", "complete", "total", "allocation")} for d in rep.get("days5") or rep["days"]],
+            "days": [{k: d.get(k) for k in ("date", "complete", "total", "allocation")} for d in rep.get("strip_days") or rep["days"]],
             "intervals": rep.get("intervals")}, default=str))
         print(f"{key}: {c['hazard']}, {len(c['rainSignals']['hours'])} hours")
 

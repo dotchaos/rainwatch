@@ -63,7 +63,8 @@ def _range(m: list[float] | None, v: float | None) -> tuple[float, float, float]
 
 
 MIN_HOURS = 73          # the card draws 72 hours from the current hour
-STRIP_DAYS = 5          # the card's five-day rows run to the end of the fifth local day (v0.13)
+STRIP_DAYS = 7          # the card's daily rows run to the end of the seventh local day (seven-day coverage;
+                        # five days from v0.13). Hourly (72 h), protection (6 h) and hazard horizons are unchanged.
 
 
 def daily_totals(cfg, tz, now, hrs, rows, parts, radar, nws_s) -> list[dict]:
@@ -143,10 +144,10 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
     end3 = (local_mid + timedelta(days=3)).astimezone(h0.tzinfo)
     # never shorter than the card's 72-hour chart (plus the current hour), whatever config says
     n_hours = max(cfg.horizon_hours, MIN_HOURS, int((end3 - h0).total_seconds() // 3600))
-    # the five-day rows need hours through the end of the fifth local day. Those extra hours are built the same
-    # way but kept apart (strip_rows, days5), so everything else in the report is computed exactly as before.
-    end5 = (local_mid + timedelta(days=STRIP_DAYS)).astimezone(h0.tzinfo)
-    n_strip = max(n_hours, int((end5 - h0).total_seconds() // 3600))
+    # the daily rows need hours through the end of the last local day (STRIP_DAYS). Those extra hours are built the
+    # same way but kept apart (strip_rows, strip_days), so everything else in the report is computed exactly as before.
+    end_strip = (local_mid + timedelta(days=STRIP_DAYS)).astimezone(h0.tzinfo)
+    n_strip = max(n_hours, int((end_strip - h0).total_seconds() // 3600))
     hrs = hours(h0, n_strip)
     radar = nc.series if nc else None
     nws_s = nws.qpf if nws else None
@@ -266,7 +267,7 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
 
     hrs_all, rows_all = hrs, rows
     hrs, rows = hrs[:n_hours], rows[:n_hours]
-    days5 = daily_totals(cfg, tz, now, hrs_all, rows_all, ens_parts, radar, nws_s)[:STRIP_DAYS]
+    strip_days = daily_totals(cfg, tz, now, hrs_all, rows_all, ens_parts, radar, nws_s)[:STRIP_DAYS]
 
     valid = [r for r in rows if not r.get("missing")]
     wet = [r for r in valid if (r["p_any"] or 0) >= 0.2 or r["hi"] >= 0.02 or (r["p_heavy"] or 0) >= 0.05]
@@ -409,7 +410,7 @@ def build(cfg, now: datetime, nws, ens: Series | None, ens_parts: list[Series],
                   "nws": round(nws_total, 2) if nws_s else None, "confidence": conf,
                   "through": end_label, "method": "runs" if storm else "hourly medians"},
         "days": days,
-        "strip_rows": rows_all[n_hours:], "days5": days5,
+        "strip_rows": rows_all[n_hours:], "strip_days": strip_days,
         "intervals": [native.public(v) for v in ivs], "schedules": native.schedule_notes(ens_parts, now),
         "_native": ivs,     # with the members' interval totals, for the card's window statistics; not written out
         "radar": {

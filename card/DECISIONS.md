@@ -371,3 +371,18 @@ Ensemble members are pooled over common native-compatible intervals instead of h
   - **Archive:** calc version 0.29. Each record carries `defs` and the intervals with their occurrence. Hourly `p`/`pa`
     of 0.28 and 0.29 are not comparable hour by hour.
 
+## Seven-day coverage (Dec 1, 2026)
+- **Horizons.** Next rain and Looking ahead cover seven local days, from today through the seventh day (card
+  `stripDays: 7`). Current conditions (now), Going outside (6 h), the hourly forecast (72 h), and the gear and hazard
+  decision horizons are unchanged. Today's row stays hidden on the card, so six rows show (Tomorrow through the
+  seventh day), as five days showed four.
+- **Sources.** Ensembles and conditions are fetched for 8 GMT days (enough to reach the end of the seventh local day).
+  - Native resolution is unchanged: days 6–7 lie in the 6-hour common intervals; ECMWF is 6-hourly past 144 h.
+  - Each model counts only where it covers an interval or a whole day.
+- **Coverage.** Differing source horizons and aging runs are explicit.
+  - A run that ends inside the week (ECMWF 06/18 UTC at 144 h; ICON at 180 h from an older run) drops out of the
+    intervals and days it no longer covers, and the day records it (`coverage`).
+  - Hours no model covers are unknown, never dry. A partly covered final day has no amount and reads "Rain forecast
+    incomplete".
+- **Calendar days.** Midnight to midnight, with native steps that cross midnight allocated per member (calc 0.29).
+

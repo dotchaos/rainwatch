@@ -78,8 +78,8 @@ def main():
     d = diff(legacy(b), legacy(a))
     print("No differences: hero, graph, Next hours, day rows 1–3, totals, alert and provenance are identical.\n" if not d
           else "Differences:\n" + "\n".join(f"- `{x}`" for x in d[:60]) + "\n")
-    rep_d = diff({k: v for k, v in before.report.items() if k not in ("strip_rows", "days5", "generated")},
-                 {k: v for k, v in after.report.items() if k not in ("strip_rows", "days5", "generated")})
+    rep_d = diff({k: v for k, v in before.report.items() if k not in ("strip_rows", "strip_days", "generated")},
+                 {k: v for k, v in after.report.items() if k not in ("strip_rows", "strip_days", "generated")})
     print(f"Report (details page input) differences: {len(rep_d)}" + ("" if not rep_d else ":\n" + "\n".join(f"- `{x}`" for x in rep_d[:30])) + "\n")
 
     print("## 2. Five-day rows\n")

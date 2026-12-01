@@ -624,17 +624,21 @@ export function hourlyIcon(s: Scenario, h: number, producer: string): string {
   return c === 'heavy' ? 'heavy-rain' : 'rain';
 }
 
-/* ---------- Five-day rows (lab, v0.13) ---------- */
+/* ---------- Daily rows (five from v0.13, seven with `stripDays`) ---------- */
 
+/** Daily rows on cards that don't say (`stripDays`): five, as before the seven-day coverage. */
 export const STRIP_DAYS = 5;
-/** Hour offset where the fifth local day ends: the end of the five-day rows. */
-export const stripEnd = (s: Scenario) => 24 * STRIP_DAYS - s.startHourLocal;
-/** The five local days as hour-offset spans (today starts now). Unlike daysAt, not clipped to the graph's 72 hours. */
+/** How many local days the daily rows (Looking ahead) and Next rain cover: the card's `stripDays` (seven since the
+ *  seven-day coverage), else five. The hourly forecast (72 h), Going outside (6 h) and hazards keep their horizons. */
+export const stripDayCount = (s: Scenario) => s.stripDays ?? STRIP_DAYS;
+/** Hour offset where the last local day ends: the end of the daily rows. */
+export const stripEnd = (s: Scenario) => 24 * stripDayCount(s) - s.startHourLocal;
+/** The local days as hour-offset spans (today starts now). Unlike daysAt, not clipped to the graph's 72 hours. */
 export function stripDays(s: Scenario) {
   const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   const first = names.findIndex(n => n.toLowerCase() === s.startDay.slice(0, 3).toLowerCase());
   const firstEnd = 24 - s.startHourLocal;
-  return Array.from({ length: STRIP_DAYS }, (_, i) => ({
+  return Array.from({ length: stripDayCount(s) }, (_, i) => ({
     name: names[(first + i) % 7], start: i === 0 ? 0 : firstEnd + (i - 1) * 24, end: firstEnd + i * 24,
     /** local clock hour at `start` */ localStart: i === 0 ? s.startHourLocal : 0,
   }));
@@ -1283,7 +1287,7 @@ function stormEnd(s: Scenario, st: Storm): { end: number; open: boolean } {
   let end = st.end;
   if (end >= 72 && s.rainHours?.length) {
     for (const r of [...s.rainHours].sort((x, y) => x.startHour - y.startHour)) if (r.startHour <= end + 2 && r.endHour > end) end = r.endHour;
-    const last = 120 - s.startHourLocal;                     // the five-day rows end at the end of the fifth local day
+    const last = stripEnd(s);                                // the daily rows end at the end of the last local day
     return { end, open: end >= last || isUnknown(s, end) };
   }
   return { end, open: openEnd(s, end) };

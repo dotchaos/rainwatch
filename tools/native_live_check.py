@@ -56,7 +56,7 @@ def main():
     print("\n## Six-hour protection (first entry)\n")
     print("```\n" + json.dumps((c.get("protection") or [None])[0]) + "\n```")
     print("\n## Calendar days\n\n| day | total p50 (10–90) | models | runs | split steps (share in day) |\n|---|---|---|---|---|")
-    for d in rep["days5"]:
+    for d in rep["strip_days"]:
         t = d.get("total") or {}
         split = "; ".join(f"{a['model']} {datetime.fromisoformat(a['start']).astimezone(tz):%a %-I %p}+{a['hours']}h ({a['shareInDay']})" for a in d.get("allocation") or [])
         print(f"| {d['date']} | {t.get('p50')} ({t.get('p10')}–{t.get('p90')}) | {t.get('models')} | {t.get('runs')} | {split} |")
