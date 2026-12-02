@@ -1,0 +1,272 @@
+{
+ "run": "20261202T050827Z",
+ "collector_version": "1.1",
+ "started": "2026-12-02T05:08:27.842118+00:00",
+ "sources": {
+  "nws_gridpoint": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 0.1,
+   "failures": 0
+  },
+  "wpc_ero": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 2.4,
+   "failures": 0
+  },
+  "refs": {
+   "execution": "ok with request failures",
+   "collection": "incomplete",
+   "incomplete_reason": "listing or retrieval failures",
+   "seconds": 49.3,
+   "failures": 30
+  },
+  "wpc_qpf": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 11.2,
+   "failures": 0
+  }
+ },
+ "failures": [
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/00/ensprod/refs.t00z.eas.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:3682090:d=2026120100:APCP:surface:0-1 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/00/ensprod/refs.t00z.ffri.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:607140:d=2026120100:APCP:surface:0-1 day acc fcst:prob >1:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/00/ensprod/refs.t00z.prob.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:7016604:d=2026120100:APCP:surface:0-1 day acc fcst:prob >12.7:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/00/ensprod/refs.t00z.eas.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:3799342:d=2026120100:APCP:surface:1-2 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/00/ensprod/refs.t00z.ffri.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:513386:d=2026120100:APCP:surface:1-2 day acc fcst:prob >1:prob fcst 0/13:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/00/ensprod/refs.t00z.prob.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:7183350:d=2026120100:APCP:surface:1-2 day acc fcst:prob >12.7:prob fcst 0/13:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/06/ensprod/refs.t06z.eas.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:3928951:d=2026120106:APCP:surface:0-1 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/06/ensprod/refs.t06z.ffri.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:595673:d=2026120106:APCP:surface:0-1 day acc fcst:prob >1:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/06/ensprod/refs.t06z.prob.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:9137387:d=2026120106:APCP:surface:0-1 day acc fcst:prob >12.7:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/06/ensprod/refs.t06z.eas.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:3684879:d=2026120106:APCP:surface:1-2 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/06/ensprod/refs.t06z.ffri.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:515253:d=2026120106:APCP:surface:1-2 day acc fcst:prob >1:prob fcst 0/13:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/06/ensprod/refs.t06z.prob.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:9624470:d=2026120106:APCP:surface:1-2 day acc fcst:prob >12.7:prob fcst 0/13:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/12/ensprod/refs.t12z.eas.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:4164853:d=2026120112:APCP:surface:0-1 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/12/ensprod/refs.t12z.ffri.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:594922:d=2026120112:APCP:surface:0-1 day acc fcst:prob >1:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/12/ensprod/refs.t12z.prob.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:10535581:d=2026120112:APCP:surface:0-1 day acc fcst:prob >12.7:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/12/ensprod/refs.t12z.eas.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:4062330:d=2026120112:APCP:surface:1-2 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/12/ensprod/refs.t12z.ffri.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:507881:d=2026120112:APCP:surface:1-2 day acc fcst:prob >1:prob fcst 0/13:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/12/ensprod/refs.t12z.prob.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:11389147:d=2026120112:APCP:surface:1-2 day acc fcst:prob >12.7:prob fcst 0/13:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/18/ensprod/refs.t18z.eas.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:3816123:d=2026120118:APCP:surface:0-1 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/18/ensprod/refs.t18z.ffri.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:553779:d=2026120118:APCP:surface:0-1 day acc fcst:prob >1:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/18/ensprod/refs.t18z.prob.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:6808611:d=2026120118:APCP:surface:0-1 day acc fcst:prob >12.7:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/18/ensprod/refs.t18z.eas.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:4285470:d=2026120118:APCP:surface:1-2 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/18/ensprod/refs.t18z.ffri.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:497683:d=2026120118:APCP:surface:1-2 day acc fcst:prob >1:prob fcst 0/13:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261201/18/ensprod/refs.t18z.prob.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:8386255:d=2026120118:APCP:surface:1-2 day acc fcst:prob >12.7:prob fcst 0/13:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261202/00/ensprod/refs.t00z.eas.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:3717132:d=2026120200:APCP:surface:0-1 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261202/00/ensprod/refs.t00z.ffri.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:521124:d=2026120200:APCP:surface:0-1 day acc fcst:prob >1:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261202/00/ensprod/refs.t00z.prob.f24.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:6709751:d=2026120200:APCP:surface:0-1 day acc fcst:prob >12.7:prob fcst 0/14:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261202/00/ensprod/refs.t00z.eas.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "30:4454374:d=2026120200:APCP:surface:1-2 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261202/00/ensprod/refs.t00z.ffri.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "11:531930:d=2026120200:APCP:surface:1-2 day acc fcst:prob >1:prob fcst 0/13:Neighborhood Probability"
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261202/00/ensprod/refs.t00z.prob.f48.conus.grib2",
+   "error": "accumulation window missing or inconsistent with the file's forecast hour",
+   "record": "56:8899004:d=2026120200:APCP:surface:1-2 day acc fcst:prob >12.7:prob fcst 0/13:Neighborhood Probability"
+  }
+ ],
+ "coverage": {
+  "nws_gridpoint": {
+   "complete": true,
+   "empty_products": []
+  },
+  "wpc_ero": {
+   "days_ok": 5,
+   "days_failed": 0,
+   "unknown": 0,
+   "complete": true
+  },
+  "refs": {
+   "listed_on_server": 2100,
+   "collected": 2070,
+   "outstanding": 30,
+   "collected_this_run": 0,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "oldest_outstanding_cycle": null,
+   "awaiting_publication": 0,
+   "awaiting_sample": [],
+   "expired_declared": 0,
+   "complete": false,
+   "reason": "listing or retrieval failures"
+  },
+  "wpc_qpf": {
+   "listed_on_server": 807,
+   "collected": 807,
+   "outstanding": 0,
+   "collected_this_run": 22,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "awaiting_publication": 0,
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  }
+ },
+ "nws_update_time": "2026-12-01T20:26:24+00:00",
+ "finished": "2026-12-02T05:09:30.987349+00:00",
+ "http_requests": 127,
+ "requests_skipped_at_deadline": 0,
+ "execution_ok": true,
+ "collection_complete": false,
+ "counts": {
+  "nws_gridpoint": {
+   "duplicate": 2
+  },
+  "wpc_ero": {
+   "duplicate": 5
+  },
+  "wpc_qpf": {
+   "new": 44
+  }
+ }
+}
