@@ -285,6 +285,18 @@ Implementation: select the event and its consequence first (Upcoming event, belo
   - Evidence adds each model period's chance as a count of forecast runs ("7–10 PM: 37 of 122 forecast runs"),
     labelled as rain at some time in the period.
   - Radar edges keep their clock times.
+- Naming days in part-of-day windows (Dec 1). Each day is named once; the rule is general, for any day and any part.
+  - Within one part of a day: that part only ("Light rain Thursday morning", "tomorrow morning").
+  - Within one calendar day, across parts: the day, a comma, then the first and last parts ("Light rain Thursday,
+    early morning to evening"; "tomorrow, morning to evening"; "today, morning to evening"). Never "early Thursday to
+    Thursday evening". The overnight part (midnight to 6 AM) of a named day reads "early morning".
+  - Across days: both days ("Thursday evening to Friday morning", "Thursday evening to early Friday", "this evening
+    to tomorrow evening").
+  - "tonight" and "overnight" (the night after today) already name their night and are kept ("this afternoon to
+    tonight", "overnight to tomorrow evening").
+  - A window of 6 hours or less keeps its main part, as before. Clock-time wording near term, possible vs measurable
+    wording ("Possible rain, then light rain …" is chosen exactly as before), event selection, amounts, classes and
+    horizons are unchanged.
 
 ## Missing data
 **Missing forecast data is unknown, never dry.** An hour with no rain forecast (past the end of the model data, or a gap in it) is listed in `unknownHours` and:

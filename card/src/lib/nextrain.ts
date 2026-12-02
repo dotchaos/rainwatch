@@ -194,10 +194,26 @@ export function betweenText(s: Scenario, a: number, b: number, ref = nowAt(s)): 
 }
 /** A window far ahead in parts of days, never an onset (Nov 30): "Thursday morning" when it lies in one part of a day,
  *  the main part when it is short, else "Thursday morning to early Friday". */
-export function partWindow(s: Scenario, a: number, b: number, ref = nowAt(s)): string {
+export function partWindow(s: Scenario, a: number, b: number, ref = nowAt(s), oneDay = true): string {
   const pa = partPhrase(s, a, a + 1, ref), pb = partPhrase(s, Math.ceil(b) - 1, Math.ceil(b), ref);
   if (pa === pb) return pa;
-  return b - a <= 6 ? partPhrase(s, a, b, ref) : `${pa} to ${pb}`;
+  if (b - a <= 6) return partPhrase(s, a, b, ref);
+  // a window within one calendar day names the day once (Dec 1): "Thursday, early morning to evening", "tomorrow,
+  // morning to night", "today, morning to evening"; never "early Thursday to Thursday evening". Across days both days
+  // stay ("Thursday evening to Friday morning"); "tonight" and "overnight" already name their night and are kept.
+  if (oneDay && calDay(s, Math.floor(a)) === calDay(s, Math.ceil(b) - 1)) {
+    const da = dayAndPart(pa), db = dayAndPart(pb);
+    if (da && db && da.day === db.day) return `${da.day === 'this' ? 'today' : da.day}, ${da.part} to ${db.part}`;
+  }
+  return `${pa} to ${pb}`;
+}
+/** A partPhrase split into its day and its part: "early Thursday" → Thursday, early morning; "tomorrow evening" →
+ *  tomorrow, evening; "this afternoon" → this, afternoon. null for "tonight" and "overnight" (no separate day word). */
+function dayAndPart(p: string): { day: string; part: string } | null {
+  const e = /^early (\S+)$/.exec(p);
+  if (e) return { day: e[1], part: 'early morning' };
+  const m = /^(\S+) (morning|afternoon|evening|night)$/.exec(p);
+  return m ? { day: m[1], part: m[2] } : null;
 }
 const PART_BOUNDS: [number, number][] = PARTS.map(([x, y]) => [x, y]);
 /** The first and last whole parts of day inside [a, b) (card offsets), or null. */
@@ -300,7 +316,9 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
     const wetText = far(ma) ? farText(ma, b) : mid;
     // far ahead, an onset window in the same part of day as the rain is not a separate time ("Possible rain, then
     // light rain Tuesday afternoon to early Wednesday", not "Possible rain Tuesday afternoon · Light rain Tuesday …")
-    text = far(a) && coarseA(a) && wetText.startsWith(onset) ? `Possible rain, then ${name.toLowerCase()} ${wetText}`
+    // (judged on the two-day form, so naming the day once does not change which wording is chosen)
+    const wetFull = far(ma) ? (coarseA(ma) ? partWindow(s, ma, b, n.from, false) : fromPart(ma)) : mid;
+    text = far(a) && coarseA(a) && wetFull.startsWith(onset) ? `Possible rain, then ${name.toLowerCase()} ${wetText}`
       : `Possible rain ${onset} · ${name} ${wetText}`;
     range = '';
   }
