@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { scenarios } from '../data/scenarios';
 import type { Scenario } from '../types';
 import { Timeline } from '../components/Timeline';
-import { stormCut, stormWed, stormWedNight } from './cases';
+import { stormCut, stormWed, stormWedNight, validatedLocal } from './cases';
 import { ageCard, amountsVsTotal, chartBlocks, deriveAlert, eventHero, fiveDays, hourAmounts, nowNext, storms } from './derive';
 import { validateScenario } from './rules';
 
@@ -50,7 +50,7 @@ describe('event-first hero ("Next up")', () => {
     expect(e).toEqual({ kind: 'storm', label: 'Next up', day: 'Wednesday, Nov 18', section: 'Upcoming storm · Wed–Thu', headline: 'Heavy rain Wednesday morning', amount: 'About 2.7"',
       sentence: 'About 2.7" of rain, starting late tonight and heaviest Wednesday morning.',
       duration: 'late Tuesday night through Thursday midday',
-      advisory: expect.objectContaining({ action: 'Prepare flood barriers before the rain arrives.', risk: false, caveat: "Local driveway risk isn't validated yet." }) });
+      advisory: expect.objectContaining({ action: 'If your property is prone to flooding, consider preparing flood barriers before the rain arrives.', risk: false, caveat: "Local driveway risk isn't validated yet." }) });
   });
   it('flood risk is said once (headline); the shield line is preparation only', () => {
     for (const s of [stormWed(), stormCut(40), byId('storm'), byId('storm-ahead')]) {
@@ -79,7 +79,7 @@ describe('event-first hero ("Next up")', () => {
   });
   it('Wed 12:51 AM: the step turns to now as the rain nears; the peak hour is one per model family', () => {
     const e = eventHero(stormWedNight())!;
-    expect(e.advisory!.action).toBe('Check flood barriers now, ahead of the heaviest rain this morning.');
+    expect(e.advisory!.action).toBe('If your property is prone to flooding, consider preparing flood barriers now, ahead of the heaviest rain this morning.');
     expect(e.sentence).toContain('up to about .45–.55" an hour between 8 AM and 10 AM');
   });
   it('the event day is spelled out; weekday alone without a date; "Today" for today', () => {
@@ -128,9 +128,12 @@ describe('flood advisory: one line, evidence behind a link; potential is never a
       hours: [{ hour: st.start, state: 'measurable', reasons: [], primary: 'radar', signals: {}, unavailable: [] }] } as Scenario['rainSignals'];
     expect(line(r)).toBe('17 of 122 ensemble model runs in the most likely hour; the radar estimate for the next hours is separate and not counted here');
   });
-  it('an official product is what makes it a driveway call', () => {
-    expect(eventHero(byId('storm'))!.advisory!).toMatchObject({ action: 'Protect your driveway now, ahead of the heaviest rain this afternoon.', risk: true });
+  it('a validated local level is what makes it a driveway call, never an official product alone (#51)', () => {
+    expect(eventHero(validatedLocal(byId('storm')))!.advisory!).toMatchObject({ action: 'Protect your driveway now, ahead of the heaviest rain this afternoon.', risk: true });
+    expect(eventHero(byId('storm'))!.advisory!).toMatchObject({                       // the Flood Watch fixture
+      action: 'If your property is prone to flooding, consider preparing flood barriers now, ahead of the heaviest rain this afternoon.', risk: false });
     expect(eventHero(stormWed())!.advisory!.risk).toBe(false);
+    expect(JSON.stringify(eventHero(byId('storm'))!.advisory!.evidence)).not.toContain('National Weather Service');
   });
 });
 

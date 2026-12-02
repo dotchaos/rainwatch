@@ -7,6 +7,7 @@ import { WeatherCard } from '../components/WeatherCard';
 import { Timeline } from '../components/Timeline';
 import { validateScenario } from './rules';
 import { chartBlocks, floodHero, floodPotentials, floodStorm, nowNext, peakWindows, sandbagsCallouts, stormVoice, storms } from './derive';
+import { validatedLocal, withOfficial } from './cases';
 
 const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) as Scenario;
 /** The live forecast of Mon Nov 16, 8 AM: dry until Wednesday's storm, heavy hours in 36% of runs, flood levels unvalidated. */
@@ -53,7 +54,7 @@ describe('voice follows consequence and confidence, not a clock (v0.19)', () => 
       headline: 'Keep an eye on Wednesday morning',
       detail: 'Rain arrives overnight, with heavy bursts possible. Around 1.5" could fall Wednesday, with localized flooding possible.',
       action: { icon: 'shield', text: 'Potential drainage flooding', risk: false },
-      note: "Consider checking flood barriers before the storm. Local driveway risk isn't validated yet.",
+      note: "If your property is prone to flooding, consider preparing flood barriers before the storm. Local driveway risk isn't validated yet.",
     });
     expect(validateScenario(s)).toEqual([]);
   });
@@ -73,24 +74,32 @@ describe('voice follows consequence and confidence, not a clock (v0.19)', () => 
       detail: 'Rain arrives overnight and is expected to be heaviest Wednesday morning. Around 1.5" could fall Wednesday, with localized flooding possible.',
       action: { text: 'Potential drainage flooding · Wednesday morning', risk: false },
     });
-    expect(nowNext(s)!.note).toMatch(/^Consider checking flood barriers before the storm\. Best done before the rain arrives\./);
+    expect(nowNext(s)!.note).toMatch(/^If your property is prone to flooding, consider preparing flood barriers before the rain arrives\./);
     // the same storm with its timing marked more certain: hours, hedged with "about"
     expect(nowNext(sure(lk()))).toMatchObject({
       headline: 'Heavy rain likely Wednesday morning',
       detail: 'Rain arrives about 1 AM Wednesday and is expected to be heaviest from about 4 AM. Around 1.5" could fall Wednesday, with localized flooding possible.',
       action: { text: 'Potential drainage flooding · Wed 4–8 AM', risk: false },
     });
-    expect(nowNext(sure(lk()))!.note).toMatch(/Best done before about 2 AM Wednesday\./);
+    expect(nowNext(sure(lk()))!.note).toMatch(/consider preparing flood barriers before about 2 AM Wednesday\./);
   });
-  it('an official flood product justifies action even two days out', () => {
-    const s = ahead(); s.evidence!.official = [{ event: 'Flood Watch', startHour: 38, endHour: 60 }];
+  it('an official flood product does not stand in for local validation (#51): the voice is the forecast\'s', () => {
+    for (const ev of ['Flood Watch', 'Flood Advisory', 'Flood Warning', 'Flash Flood Warning']) {
+      const s = withOfficial(ahead(), ev, 38, 60);
+      expect(stormVoice(s, floodStorm(s)!)).toBe('awareness');
+      expect(nowNext(s)).toEqual(nowNext(ahead()));
+    }
+  });
+  it('a validated, likely local flood level justifies action even two days out', () => {
+    const s = validatedLocal(ahead());
     expect(stormVoice(s, floodStorm(s)!)).toBe('action');
     const n = nowNext(s)!;
     expect(n.headline).toBe('Protect your driveway before the rain arrives');
-    expect(n.detail).toBe('Flood Watch from the National Weather Service. Rain arrives overnight and is expected to be heaviest Wednesday morning. '
-      + 'Around 1.5" is expected Wednesday, with localized flooding possible.');
+    expect(n.detail).toBe('Rain arrives overnight and is expected to be heaviest Wednesday morning. '
+      + 'Around 1.5" is expected Wednesday, with localized flooding likely.');
     expect(n.action).toEqual({ icon: 'shield', text: 'Sandbags · Wednesday morning', risk: true });
-    const o = sure(ahead()); o.evidence!.official = s.evidence!.official;
+    expect(n.note).not.toMatch(/validated/);
+    const o = validatedLocal(sure(ahead()));
     expect(nowNext(o)!.headline).toBe('Protect your driveway before about 2 AM Wednesday');
     expect(nowNext(o)!.action).toEqual({ icon: 'shield', text: 'Sandbags · Wed 4–8 AM', risk: true });
   });
@@ -132,15 +141,23 @@ describe('one level of urgency across hero, graph and five-day row (v0.19 review
     expect(top(s)).toBe(2);
     expect(sandbagsCallouts(s)).toEqual([]);
   });
-  it('an official flood product turns Sandbags back on, in all three views', () => {
-    const s = ahead(); s.evidence!.official = [{ event: 'Flood Watch', startHour: 38, endHour: 60 }];
+  it('an official flood product alone does not turn Sandbags on (#51)', () => {
+    const s = withOfficial(ahead(), 'Flood Watch', 38, 60);
+    expect(top(s)).toBe(2);
+    expect(sandbagsCallouts(s)).toEqual([]);
+    expect(html(s)).not.toMatch(/Sandbags|Protect your driveway/);
+  });
+  it('a validated, likely local flood level turns Sandbags back on, in all three views', () => {
+    const s = validatedLocal(ahead());
     expect(top(s)).toBe(3);
     expect(sandbagsCallouts(s).map(p => p.label)).toEqual(['Wed 4–8 AM']);
     expect(nowNext(s)!.action).toEqual({ icon: 'shield', text: 'Sandbags · Wednesday morning', risk: true });
   });
-  it('the Extreme storm fixture (official Flood Watch) keeps its Sandbags blocks and callouts', () => {
-    expect(top(byId('storm'))).toBe(3);
-    expect(sandbagsCallouts(byId('storm')).map(p => p.label)).toEqual(['Thu 4–9 PM', 'Fri 8 AM–4 PM']);
+  it('the Extreme storm fixture (official Flood Watch, local risk unvalidated): no Sandbags until the level is validated', () => {
+    expect(top(byId('storm'))).toBe(2);
+    expect(sandbagsCallouts(byId('storm'))).toEqual([]);
+    expect(top(validatedLocal(byId('storm')))).toBe(3);
+    expect(sandbagsCallouts(validatedLocal(byId('storm'))).map(p => p.label)).toEqual(['Thu 4–9 PM', 'Fri 8 AM–4 PM']);
   });
 });
 
@@ -177,9 +194,9 @@ describe('flood potential: between Boots and Sandbags (v0.19 exploration, lab on
     expect(stormVoice(near, floodStorm(near)!)).toBe('awareness');
     expect(sandbagsCallouts(near)).toEqual([]);
   });
-  it('replaced by Sandbags proper once the evidence is actionable', () => {
-    const s = ahead(); s.evidence!.official = [{ event: 'Flood Watch', startHour: 38, endHour: 60 }];
-    expect(floodPotentials(s)).toEqual([]);
+  it('replaced by Sandbags proper once the evidence is actionable (a validated local level, not an official product)', () => {
+    expect(floodPotentials(validatedLocal(ahead()))).toEqual([]);
+    expect(floodPotentials(withOfficial(ahead(), 'Flood Watch', 38, 60)).map(w => w.on)).toEqual([true]);
   });
 });
 
@@ -193,8 +210,9 @@ describe('Going out (v0.20)', () => {
     expect(h).toContain('class="chart-potential"');
     expect(h).toContain('Potential flooding · Not yet a sandbag recommendation');
   });
-  it('the top rung reads "Sandbags" when Sandbags is recommended (official flood product)', () => {
-    expect(axis(html(byId('storm')))).toEqual(['Usual clothes', 'Umbrella or jacket', 'Rain gear', 'Sandbags']);
+  it('the top rung reads "Sandbags" when Sandbags is recommended (validated local level)', () => {
+    expect(axis(html(validatedLocal(byId('storm'))))).toEqual(['Usual clothes', 'Umbrella or jacket', 'Rain gear', 'Sandbags']);
+    expect(axis(html(byId('storm')))).toEqual(['Usual clothes', 'Umbrella or jacket', 'Rain gear', 'Flood potential']);
   });
   it('dry forecast hours are the pale Usual clothes level; hours without a forecast keep the hatch', () => {
     const s = byId('incomplete'), h = html(s);

@@ -399,3 +399,40 @@ Ensemble members are pooled over common native-compatible intervals instead of h
     say why.
   - Those intervals and days are pooled from GFS and ICON, as reduced coverage, never missing or dry.
 - **Calendar days.** Midnight to midnight, with native steps that cross midnight allocated per member (calc 0.29).
+
+## Property protection guidance (#51, Dec 1 2026, PR under review)
+- **Principle.** Official alert authority, forecast rain severity and validated local property risk are independent
+  signals. An official flood product does not substitute for local risk validation.
+- **Before.** An NWS flood product overlapping a storm put it in action voice: "Protect your driveway now", Sandbags,
+  red styling and an official Street flood risk state, next to "Local driveway risk isn't validated yet." Seven
+  archived cards said this (Nov 18 9 AM–2 PM PT, Nov 18 10 PM, Nov 19 3 AM, Nov 24 11 PM–midnight PT), each under a
+  Flood Advisory.
+- **Now.**
+  - Action voice (driveway instruction, Sandbags, red) only for a validated local level reached in at least half the
+    runs: the existing action criteria, unchanged.
+  - Unvalidated potential: conditional preparation ("If your property is prone to flooding, consider preparing flood
+    barriers …"), with the caveat. The hero and Street flood risk show the same line.
+  - Flood products move to the NWS module, beside the other products, with their own source, times, link and the
+    warning/watch styling. Street flood risk loses its official state and no longer lists the product.
+  - Calm and heat cards carry the NWS alerts too (engine), so a Flood Warning with no model flood signal is shown;
+    before, it was dropped (flood products were left out of the module and only rain and flood cards carried alerts).
+  - An alert whose time has passed on an aged card is dropped from the module.
+  - Engine wording: `alert.prepare` is conditional; `alert.context` (the caveat) is sent only while unvalidated.
+- **Unchanged.** Forecast thresholds, rungs and flood-potential checks; escalation.py; local flood pushes only with
+  `flood_validated`; NWS pushes; the heavy push; module horizons; calc version (presentation only).
+- **Replay.** tools/property_guidance_replay.py rebuilds the seven archived cards' guidance inputs (gear, heavy and
+  flood shares, official products) and card/scripts/property-guidance.ts reads them under both versions. The old code
+  reproduces all seven published headlines and action lines. With the change:
+  - five lead with "Heavy rain now" (anticipation), Street flood risk shows the conditional line with the caveat, and
+    the Flood Advisory is in the NWS module;
+  - two (Nov 18 2:07 PM and 10:03 PM PT) were one-hour top-rung bursts (12% and 43% of runs at the flood level in
+    the current hour). Under the transient-burst rule they do not lead the hero, so the card reads as a rain day with
+    Going outside "Rain boots"; the Flood Advisory stays in the NWS module.
+- **Review correction (Dec 1).** The hero's two-hour minimum must not suppress otherwise qualifying property
+  guidance. Panel eligibility is now separate (`propertyStorm`: the ranked storms with top-rung hours and a heavy
+  period, without the hero's transient exclusion; the hero's storm whenever one leads, so the two agree). The two
+  bursts now show Street flood risk "Potential localized flooding", "If your flood barriers are up, keep them in
+  place; the heaviest rain is falling now.", with the caveat; removing the advisory leaves the panel identical. No new
+  threshold, no forecast change. The lab flood-potential checks are not met in either burst (0 of 3 systems, 1 hour)
+  and do not gate the panel, as before. Both replays are fixtures (card/scenarios/replay/) with regression tests.
+

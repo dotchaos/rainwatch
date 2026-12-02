@@ -13,8 +13,12 @@ import type { Scenario } from '../types';
 import { PRECIP, resolveIcon } from './icons';
 import { daysAt, isUnknown, validateScenario } from './rules';
 import { actionWindow, chartBlocks, deriveAlert, deriveInsight, edgeNote, halfDayLabels, hourLabel, labelledWindows, nowNext, sandbagsCallouts } from './derive';
+import { validatedLocal } from './cases';
 
 const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) as Scenario;
+/** The Extreme storm with its local flood level validated and likely: the action state (#51). The fixture itself has an
+ *  official Flood Watch and unvalidated local risk, which no longer gives a driveway instruction. */
+const stormValidated = () => validatedLocal(byId('storm'));
 /** A three-day card (no five-day rows), the shape older producers and today's live card send. */
 const threeDay = (s: Scenario) => { delete s.rainHours; s.days = s.days.slice(0, 3); return s; };
 const gear = (s: Scenario, h: number) => (s.hazard === 'rain' || s.hazard === 'flood')
@@ -43,7 +47,7 @@ describe('the five scenarios', () => {
     expect(say('october')).toBe('Great weather for getting outside | Dry skies and comfortable temperatures through the afternoon.');
     expect(say('rain')).toBe('Today: Rain gear, 11 AM–1 PM | Umbrella or jacket until 2 PM. Then dry 2–7 PM.');
     expect(say('rain-soon')).toBe('Today: Rain gear, 6–9 PM | About 0.6" of rain. Dry until then. Umbrella or jacket 4 PM–midnight. Then dry tomorrow 7 AM–7 PM.');
-    expect(say('storm')).toBe('Protect your driveway before this afternoon.');
+    expect(say('storm')).toBe('Heavy rain likely this afternoon.');
     expect(say('heat')).toBe('Plan to stay cool. 100°+ ahead. | Best outdoor window: Before 10 AM | On Friday and Saturday, mornings are the safer choice.');
   });
 
@@ -55,9 +59,10 @@ describe('the five scenarios', () => {
     }
   });
 
-  it('the extreme storm keeps its red Sandbags blocks and leads with the alert', () => {
+  it('the extreme storm leads with the alert; Sandbags only once the local level is validated (#51)', () => {
+    expect(deriveAlert(byId('storm'))!.level).toBe('POTENTIAL DRAINAGE FLOODING');
+    expect(deriveAlert(stormValidated())!.level).toMatch(/^SANDBAGS/);
     const s = byId('storm');
-    expect(deriveAlert(s)!.level).toMatch(/^SANDBAGS/);
     expect(labelledWindows(s).map(w => w.label)).toEqual(['Thu 4–9 PM', 'Fri 8 AM–4 PM']);
     expect(s.timeline!.intervals.filter(p => p.severity === 3)).toHaveLength(2);
   });
@@ -144,7 +149,8 @@ describe('Now & next (integrated design)', () => {
     expect(nn('october')).toEqual({ headline: 'Great weather for getting outside', detail: 'Dry skies and comfortable temperatures through the afternoon.' });
     expect(nn('rain')).toMatchObject({ headline: 'Rain until 2 PM', detail: 'Then dry 2–7 PM.', action: { text: 'Rain gear · 11 AM–1 PM', risk: false } });
     expect(nn('rain-soon')).toMatchObject({ headline: 'Rain from 4 PM–midnight', action: { text: 'Rain gear · 6–9 PM' } });
-    expect(nn('storm')).toMatchObject({ headline: 'Protect your driveway before this afternoon', action: { icon: 'shield', text: 'Sandbags · This afternoon', risk: true } });
+    expect(nn('storm')).toMatchObject({ headline: 'Heavy rain likely this afternoon', action: { icon: 'shield', text: 'Potential drainage flooding · This afternoon', risk: false } });
+    expect(nowNext(stormValidated())).toMatchObject({ headline: 'Protect your driveway before this afternoon', action: { icon: 'shield', text: 'Sandbags · This afternoon', risk: true } });
     expect(nn('heat')).toMatchObject({ headline: 'Dangerous heat tomorrow, about 1–6 PM', action: { icon: 'sun', text: 'Best outdoor window: before 10 AM', risk: false } });
     expect(nn('heat').detail).not.toContain('outdoor window');
   });
@@ -187,23 +193,25 @@ describe('the graph: rolling 72 hours of 3-hour blocks', () => {
     expect(chartBlocks(s).every(x => !(x.unknown && x.level > 0))).toBe(true);
   });
   it('the storm\'s Sandbags hours show as top-rung blocks', () => {
-    expect(chartBlocks(byId('storm')).filter(x => x.level === 3).length).toBeGreaterThanOrEqual(4);
+    expect(chartBlocks(stormValidated()).filter(x => x.level === 3).length).toBeGreaterThanOrEqual(4);
+    expect(chartBlocks(byId('storm')).filter(x => x.level === 3)).toHaveLength(0);      // unvalidated: Rain gear (#51)
   });
 });
 
 describe('Sandbags callouts on the graph', () => {
   it('flood days label each risk window with its day and hours, never the preparation deadline', () => {
-    const c = sandbagsCallouts(byId('storm'));
+    const c = sandbagsCallouts(stormValidated());
     expect(c.map(w => w.label)).toEqual(['Thu 4–9 PM', 'Fri 8 AM–4 PM']);
     expect(c.map(w => [w.startHour, w.endHour])).toEqual([[7, 12], [23, 31]]);  // exactly the Sandbags intervals
-    expect(nowNext(byId('storm'))!.headline).toBe('Protect your driveway before this afternoon');    // the deadline stays in the headline
+    expect(nowNext(stormValidated())!.headline).toBe('Protect your driveway before this afternoon');    // the deadline stays in the headline
   });
   it('no callouts for other rungs or for extreme heat', () => {
     for (const id of ['october', 'rain', 'rain-soon', 'heat']) expect(sandbagsCallouts(byId(id)), id).toEqual([]);
   });
   it('no callouts without a local flood assessment (no alert)', () => {
-    const s = byId('storm'); delete s.alert;
+    const s = stormValidated(); delete s.alert;
     expect(sandbagsCallouts(s)).toEqual([]);
+    expect(sandbagsCallouts(byId('storm'))).toEqual([]);                // an official Flood Watch is not an assessment
   });
 });
 
@@ -234,10 +242,10 @@ describe('events at the edge of the outlook', () => {
 
 describe('graph refinements (v0.12.3)', () => {
   it('Sandbags is drawn to the hour: its blocks cover exactly the Sandbags hours', () => {
-    const top = chartBlocks(byId('storm')).filter(b => b.level === 3);
+    const top = chartBlocks(stormValidated()).filter(b => b.level === 3);
     const hours = top.flatMap(b => Array.from({ length: b.end - b.start }, (_, i) => b.start + i));
     expect(hours).toEqual([...Array.from({ length: 5 }, (_, i) => 7 + i), ...Array.from({ length: 8 }, (_, i) => 23 + i)]);  // 4–9 PM, Fri 8 AM–4 PM
-    const split = chartBlocks(byId('storm')).filter(b => b.start === 6 || b.start === 7);
+    const split = chartBlocks(stormValidated()).filter(b => b.start === 6 || b.start === 7);
     expect(split.map(b => [b.start, b.end, b.level])).toEqual([[6, 7, 2], [7, 9, 3]]);        // the 3–6 PM block splits at 4 PM
   });
   it('other rungs and heat keep 3-hour blocks', () => {

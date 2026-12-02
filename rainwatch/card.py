@@ -857,12 +857,23 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
                                 "systems": [s["system"] for s in chk["systems"]]}
     if hazard in ("rain", "flood"):
         card["evidence"] = evidence(rows, hours, by_t, report, cfg, parts, rain)
+    else:
+        # #51 (Dec 1 2026): official NWS alerts are their own signal, so a calm or heat card still carries them (a Flood
+        # Warning with dry models was dropped before). Only the alert fields: no rain evidence on these cards.
+        al = alert_spans(report, hours[0], ZoneInfo(cfg.tz))
+        if al:
+            off = [{"event": a["event"], "startHour": a["startHour"], "endHour": a["endHour"]} for a in al if a["flood"]]
+            card["evidence"] = {"pHeavy": [], "floodValidated": bool(cfg.site and getattr(cfg.site, "flood_validated", False)),
+                                "alerts": al, **({"official": off} if off else {})}
     if hazard == "flood":
+        validated = bool(getattr(cfg.site, "flood_validated", False))
         card["alert"] = {"actionTitle": f"Driveway · {cfg.site.card_location}",
                          "action": "Consider flood barriers and moving your car to higher ground before heavy rain arrives.",
-                         "prepare": "Consider checking flood barriers before the storm.",
-                         # the calibration story lives on the details page; the card keeps one short qualification
-                         "context": "Local driveway risk isn't validated yet."}
+                         # #51: unvalidated preparation is conditional on the reader's property, never an instruction
+                         "prepare": "If your property is prone to flooding, consider preparing flood barriers before the storm.",
+                         # the calibration story lives on the details page; the card keeps one short qualification,
+                         # and only while the local levels are unvalidated
+                         **({} if validated else {"context": "Local driveway risk isn't validated yet."})}
     elif hazard == "heat" and hmax == 3:
         card["alert"] = {"actionTitle": "Avoid the hottest hours",
                          "action": "Plan outdoor activity for mornings, keep your home cool, and arrange access to "

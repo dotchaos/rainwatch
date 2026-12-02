@@ -8,6 +8,7 @@ import { Timeline } from '../components/Timeline';
 import { isUnknown } from './rules';
 import { floodPotentials, nowAt, sevAt, shownRungs } from './derive';
 import { segmentPath, segments, silhouetteRuns } from './silhouette';
+import { validatedLocal } from './cases';
 
 const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) as Scenario;
 const rainy = scenarios.filter(s => s.timeline && s.hazard !== 'heat').map(s => s.id);
@@ -77,7 +78,8 @@ describe('flood overlay', () => {
   it('is never part of the solid shape: no level-3 hour under the window, and Sandbags only when recommended', () => {
     const s = byId('storm-ahead'), runs = silhouetteRuns(s);
     expect(Math.max(...runs.map(r => r.level))).toBe(2);
-    expect(Math.max(...silhouetteRuns(byId('storm')).map(r => r.level))).toBe(3);   // official Flood Watch
+    expect(Math.max(...silhouetteRuns(validatedLocal(byId('storm'))).map(r => r.level))).toBe(3);   // validated local level
+    expect(Math.max(...silhouetteRuns(byId('storm')).map(r => r.level))).toBe(2);   // official Flood Watch alone (#51)
   });
 });
 
@@ -94,7 +96,7 @@ describe('the default graph (final pass)', () => {
     expect(Math.max(...levels)).toBe(2);
   });
   it('solid = actionable: one warm overlay per Sandbags window, exactly its hours, in the flood band only', () => {
-    const s = byId('storm'), h = html(s), x = (q: number) => 106 + (q / 72) * 254;
+    const s = validatedLocal(byId('storm')), h = html(s), x = (q: number) => 106 + (q / 72) * 254;
     const o = [...h.matchAll(/class="chart-actionable" data-x="([\d.]+)" data-w="([\d.]+)"/g)].map(m => [Number(m[1]), Number(m[2])]);
     expect(o).toHaveLength(2);
     for (const [k, w] of [[7, 12], [23, 31]].entries()) {

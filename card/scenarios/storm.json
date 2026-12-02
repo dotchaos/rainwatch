@@ -467,6 +467,14 @@
         "startHour": 3,
         "endHour": 40
       }
+    ],
+    "alerts": [
+      {
+        "event": "Flood Watch",
+        "startHour": 3,
+        "endHour": 40,
+        "flood": true
+      }
     ]
   },
   "rainSignals": {

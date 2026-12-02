@@ -17,6 +17,45 @@ The canonical scenario datasets are in `scenarios/*.json`; the typed contract is
 
 ## Flood semantics
 - The `Sandbags` level and driveway action require independent property-specific flood risk assessment. The upstream 17th & Folsom indicator has not been validated against driveway flooding at 18th & Shotwell.
+
+## Property protection guidance (#51, Dec 1 2026)
+Three independent signals, each in its own place, none standing in for another:
+
+| Signal | Source | Where | Urgency |
+|---|---|---|---|
+| Official alert authority | NWS products in force or coming (flood products included) | NWS module, first on the card | the product's own: warnings and watches have the strong treatment, advisories and statements the neutral one |
+| Forecast rain severity | share of runs with a heavy hour; the model flood signal | hero (weather words), Going outside, hourly, Next rain | anticipation / awareness wording |
+| Validated local property risk | local flood level validated at the address (`flood_validated`) and reached in at least half the runs | hero preparation line, Street flood risk, Sandbags | the only red action state |
+
+- **Instructions.** "Protect your driveway before X / now", "Keep your driveway protected", Sandbags (graph rung,
+  callouts, action line) and the "SANDBAGS · DRIVEWAY FLOOD RISK" level appear only for validated local risk that
+  meets the existing action criteria (`stormVoice` action). Red action styling and the warning-style Street flood
+  risk panel (`fstate-validated`) only there.
+- **Unvalidated potential** (a model flood signal, local levels unvalidated): preparation is conditional on the
+  reader's property, with the storm's own timing: "If your property is prone to flooding, consider preparing flood
+  barriers before about 2 AM Wednesday." / "… now, ahead of the heaviest rain this morning." / once the heaviest rain
+  is falling: "If your flood barriers are up, keep them in place; the heaviest rain is falling now." Never a claim that
+  the property will flood, never sandbags. The caveat "Local driveway risk isn't validated yet." stays with it; it is
+  dropped once the levels are validated.
+- **Official products.** Shown only in the NWS module: event name, National Weather Service as source, the product's
+  own times, the official alert link (which carries the NWS safety instructions), pushed on their own path. A flood
+  product does not change the hero, the voice, Street flood risk or the graph, whatever its type or how it overlaps a
+  storm, and is not repeated in Street flood risk (nor in its evidence). It is shown whatever the forecast hazard:
+  a Flood Warning with dry models is still shown (calm and heat cards carry the alerts too). An alert whose time has
+  passed on an aged card is dropped.
+- **Panel eligibility is separate from hero eligibility** (review, Dec 1). Street flood risk speaks about the
+  storm the hero leads with when there is one; otherwise about the most consequential storm that meets the panel's
+  existing criteria: top-rung hours (at least 10% of runs at the flood level) and a heavy period (`propertyStorm`).
+  The hero's two-hour minimum (a transient burst never leads) applies to the hero only: a one-hour burst keeps the
+  ordinary rain presentation and Going outside, and Street flood risk still shows its conditional guidance with the
+  caveat. No new threshold; the lab flood-potential checks (agreement, sustained, size) do not gate the panel.
+- **One message.** The hero's preparation line and caveat are exactly what Street flood risk shows. Street flood risk
+  has two states with a signal: Potential localized flooding (model signal, neutral panel) and Localized flooding
+  likely at this address (validated); no official state.
+- **Expiry.** An official product ending does not change the local guidance: the voice never depended on it.
+- **Unchanged:** forecast thresholds and rungs, the flood-potential checks, the radar escalation safeguard
+  (escalation.py), local flood pushes only with `flood_validated`, NWS pushes, the transient-burst rule for the hero (a
+  top-rung burst shorter than 2 hours that is not action never leads), and every module horizon.
 - Prototype fixtures include illustrative warnings solely for UI testing. Do not display these as actionable real-world advice.
 
 ## Responsibilities and horizons (architecture check-in, Nov 30)
@@ -40,7 +79,8 @@ Conditional modules: official alerts (NWS products, as before), significant weat
   establish significance.
 - **No significance threshold exists.** A conditional significant-weather module would decide in `ordinaryRainHero`.
   It must never displace the chronological next event.
-- **Property protection** (Street flood risk) and all flood validation safeguards are unchanged.
+- **Property protection** (Street flood risk) and all flood validation safeguards are unchanged (see Property
+  protection guidance for the #51 correction).
 
 ## Going outside (Nov 30)
 - One clothing call for the next six hours (`OUTSIDE_H`): the highest gear rung in that window, by the existing
@@ -76,10 +116,10 @@ Conditional modules: official alerts (NWS products, as before), significant weat
 Since Nov 30 ordinary rain days and calm days show none of the headline, detail or label below (see Responsibilities
 and horizons); `nowNext` still derives them, and the forecast archive's gear line reads it.
 Derived by `nowNext` in `src/lib/derive.ts` from the same windows as the graph:
-- **Headline names the event and its window.** Rain: "Rain from about 1–10 PM", "Rain until 2 PM", "Two rounds of rain today". Flood: "Protect your driveway before 2 PM". Extreme heat: "Dangerous heat tomorrow, about 1–6 PM". On a calm day the headline is the insight ("Great weather for getting outside").
+- **Headline names the event and its window.** Rain: "Rain from about 1–10 PM", "Rain until 2 PM", "Two rounds of rain today". Flood, validated local risk only (#51): "Protect your driveway before 2 PM". Extreme heat: "Dangerous heat tomorrow, about 1–6 PM". On a calm day the headline is the insight ("Great weather for getting outside").
 - **The detail keeps the insight's notes** (amount, dry spells, later rain, timing may shift, coverage), minus the sentence that restates the gear window.
 - **One action line:** the gear rung, with its window when it is above Rain jacket ("Rain boots · 6–9 PM"); "Sandbags · 4–9 PM" with the red shield; the heat action.
-- **Flood keeps its small print:** what to do and the local-validation caveat.
+- **Flood keeps its small print:** what to do (conditional while unvalidated) and the local-validation caveat.
 - **Graph callouts:** only Sandbags risk windows on validated local flood days (`sandbagsCallouts`). Other rungs are named only in the headline and action line.
 - **Edge of the outlook:** if rain or heat is forecast in the final hour, More information says "Still raining at <end>, where this outlook ends." (`edgeNote`), below the daily rows and not in the hero. It says nothing about later hours, and never calls them dry.
 
@@ -122,7 +162,7 @@ Derived by `nowNext` in `src/lib/derive.ts` from the same windows as the graph:
 - Between updates the card ages on the device: "now" is the current hour by the phone's clock, not the hour the forecast was built. Hours already past are cleared (no rain or gear claimed for them), the hourly row starts at the real current hour, current conditions come from that hour, and today's strip moves its now-mark.
 - The forecast never moves or changes: every hour still ahead keeps exactly its forecast.
 - An event already partly over loses its total (it would count rain that has fallen). Today's row still describes the whole day.
-- Flood alert: "Protect your driveway before 2 PM" becomes "Protect your driveway now" once 2 PM arrives.
+- Flood alert (validated local risk): "Protect your driveway before 2 PM" becomes "Protect your driveway now" once 2 PM arrives.
 - Limits: never across local midnight (the day rows would need relabelling), and at most 6 hours (past that the page's "Late" bar applies). The page reloads every 5 minutes and when it comes back into view.
 
 ## Rain wording by evidence (v0.17)
@@ -298,7 +338,7 @@ Timeline offsets are hours from `startDay` at `startHourLocal` (local clock time
 ## Storms and voice (v0.19)
 - **Storm:** one rain event (forecast-dry hours separate storms). Its times, never interchanged: **onset** (rain starts), **heavy period** (Rain boots or higher, gaps of 2 hours or less bridged), **peaks** (Sandbags hours, gaps of 2 hours or less bridged), **time to prepare** (2 hours before the heavy period, not before the onset).
 - **Where each appears:** awareness gives day parts only ("early Wednesday"); anticipation gives onset and heavy period in the detail, the peak in the action line, the time to prepare in the note; action gives the time to prepare in the headline, the peak in the action line. Graph callouts are always the peaks.
-- **Voice:** action = official NWS flood product covering the storm, or validated local flood level in at least half the runs; anticipation = a heavy hour in at least half the runs; awareness = otherwise, or no evidence. Red (risk) only in action.
+- **Voice:** action = validated local flood level in at least half the runs; anticipation = a heavy hour in at least half the runs; awareness = otherwise, or no evidence. Red (risk) only in action. An official NWS flood product is not a voice input (#51): it is shown in the NWS module with its own urgency.
 - **Sandbags on the graph:** only in a storm whose voice is action; elsewhere the hours show as Rain boots, no callout. The axis keeps its four rungs.
 - **Awareness hero:** the headline names the day; the detail gives the amount and when the heavy bursts may come ("early on" within 6 hours of the start), then "Localized flooding is possible."; the flood line has no time.
 
