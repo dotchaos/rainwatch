@@ -695,7 +695,7 @@
    "peak": 0.14,
    "heavy": false,
    "missing_hours": 0,
-   "done": false,
+   "done": true,
    "leads": [
     {
      "lead_h": 24,
