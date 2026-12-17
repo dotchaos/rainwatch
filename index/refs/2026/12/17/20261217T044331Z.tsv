@@ -1,0 +1,9 @@
+refs|avrg|2026121700|APCP:surface:44-45 hour acc fcst:wt ens mean:process=193	e01a2465b863dd19d9d633db382e5b95e7416506b76d6fba5be37bb2741bc069	forecast
+refs|avrg|2026121700|APCP:surface:42-45 hour acc fcst:wt ens mean:process=193	c2145c10794be11329ea0b09338416ce027ea41b123825626a132cdacdfce301	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261217/00/ensprod/refs.t00z.avrg.f45.conus.grib2	17-Dec-2026 03:08|2.8M|idx=b865a0f7cde468e8633f464f5b572d5d2d84bff2bde0fa423a81acf12f92eae3	file
+recovered|file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261217/00/ensprod/refs.t00z.avrg.f45.conus.grib2	recovered	recovered
+refs|lpmm|2026121700|APCP:surface:44-45 hour acc fcst:wt ens mean:process=200	1ba1841ab4940634130a30bbb5a5d797b0fbcae73667d434af7c1f17b0f53874	forecast
+refs|lpmm|2026121700|APCP:surface:42-45 hour acc fcst:wt ens mean:process=200	844cca8e3b3da478d913db8fc05f20f5e2a7ff4593fe41e7ea49c2e2d6127b24	forecast
+refs|lpmm|2026121700|APCP:surface:39-45 hour acc fcst:wt ens mean:process=200	350dde50231a7b9fc42bac6744b506e1202d694c5dbd0bf1d7e50f931c52df2f	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261217/00/ensprod/refs.t00z.lpmm.f45.conus.grib2	17-Dec-2026 03:08|2.7M|idx=b8d645afe1762d377ab1248b9bebd5a8a08996729c3285abc55b113c9f60a814	file
+recovered|file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261217/00/ensprod/refs.t00z.lpmm.f45.conus.grib2	recovered	recovered
