@@ -9,6 +9,7 @@ Since 2022 it is built from N0B (~250 m) so it includes KMUX at full mosaic reso
 from __future__ import annotations
 
 import io
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -57,18 +58,27 @@ def crop(full_idx: np.ndarray, lat: float, lon: float, half_deg: float, t: datet
 
 
 def fetch_frames(s, lat: float, lon: float, half_deg: float, now: datetime,
-                 want: int, span_min: int) -> tuple[list[Frame], list[str]]:
-    """Newest-first search back `span_min` minutes; returns frames oldest-first."""
+                 want: int, span_min: int, budget_s: float = 120.0,
+                 clock=time.monotonic) -> tuple[list[Frame], list[str]]:
+    """Newest-first search back `span_min` minutes; returns frames oldest-first.
+
+    `budget_s` caps the whole search: when IEM stalls on connect, each frame used to cost minutes of retries and
+    the update job hit its time limit before publishing anything (Dec 21). Past the budget we stop with whatever
+    frames we have; no frames is the existing no-radar path."""
     t = now.astimezone(UTC).replace(second=0, microsecond=0)
     t -= timedelta(minutes=t.minute % 5)
     frames, errs = [], []
+    t0 = clock()
     for k in range(span_min // 5 + 1):
         if len(frames) >= want:
+            break
+        if clock() - t0 > budget_s:
+            errs.append(f"gave up after {budget_s:.0f} s (IEM slow or unreachable)")
             break
         tt = t - timedelta(minutes=5 * k)
         url = URL.format(t=tt)
         try:
-            r = s.get(url, timeout=40)
+            r = s.get(url, timeout=(10, 40))
             if r.status_code == 404:
                 continue
             r.raise_for_status()
