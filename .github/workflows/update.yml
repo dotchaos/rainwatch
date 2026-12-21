@@ -54,7 +54,9 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           RAINWATCH_CONTACT: ${{ vars.RAINWATCH_CONTACT || github.repository }}
           RAINWATCH_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-        run: python -m rainwatch --out site --data data
+        # Normally < 1 min. If an upstream request stalls, interrupt at 10 min (before the 12-min job limit kills it
+        # silently) so the log shows a traceback naming the blocked call. Diagnostic only; no change to the forecast.
+        run: timeout -s INT 10m python -u -m rainwatch --out site --data data
 
       # The card app (one adaptive UI, 4 scenario fixtures as its regression suite) reads site/live.json and becomes the front page (Python writes a fallback that forwards to /details/).
       # A broken card build never blocks publishing the main page.
