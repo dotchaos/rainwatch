@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22T05:08:06.701773+00:00",
+ "generated": "2026-12-22T05:23:33.906071+00:00",
  "truth": "SFOC1 (US Mint) only; hours from its raw accumulator readings, each increment in the clock hour holding most of its interval (v0.24)",
  "window_days": 60,
  "heavy_in": 0.2,
@@ -1817,7 +1817,7 @@
    ]
   }
  },
- "card_records": 845,
+ "card_records": 846,
  "now_split": {
   "radar-corroborated": {
    "n": 33,
