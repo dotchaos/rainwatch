@@ -54,6 +54,13 @@ jobs:
           BENCH_CONTACT: ${{ vars.RAINWATCH_CONTACT || 'rainwatch-bench (github.com/dotchaos/rainwatch)' }}
         run: python -m bench.collect --root store
 
+      - name: Report collection health
+        # Raises persistent partial collection (health "degraded", bench/health.py) as a warning annotation and job
+        # summary. Informational: it never fails the run or stops the chain.
+        if: always()
+        continue-on-error: true
+        run: python -m bench.health --root store
+
       - name: Append to bench-data (new files only)
         if: always()
         run: |

@@ -16,7 +16,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import VERSION
+from . import VERSION, health
 from .net import Net
 from .settings import DEADLINES_S, INDEX_DAYS
 from .sources import ero, nws, refs, wpc_qpf
@@ -65,12 +65,17 @@ def main(argv=None):
     log["requests_skipped_at_deadline"] = net.skipped_for_deadline
     log["execution_ok"] = all(v["execution"] not in ("crashed", "interrupted") for v in log["sources"].values())
     log["collection_complete"] = all(v["collection"] == "complete" for v in log["sources"].values())
+    log["declared"] = store.declared
+    health.assess(log, health.previous_runs(Path(a.root), now, stamp),
+                  {src: d.get("expired", 0) for src, d in store.declared.items()})
     written = store.flush(log)
-    print(json.dumps({"run": stamp, "execution_ok": log["execution_ok"], "collection_complete": log["collection_complete"],
+    print(json.dumps({"run": stamp, "health": log["health"], "execution_ok": log["execution_ok"],
+                      "collection_complete": log["collection_complete"],
                       "sources": log["sources"], "counts": store.counts, "failures": len(log["failures"]),
                       "files_written": len(written)}, indent=1))
     # Exit 1 only when a source crashed (a code or environment fault). Incomplete collection is normal while catching
-    # up and is reported in the run log, not as a failed run.
+    # up and is reported in the run log, not as a failed run; persistent incompleteness is reported there as
+    # health "degraded" (bench/health.py), and the workflow's health step raises it as a warning annotation.
     return 0 if log["execution_ok"] else 1
 
 

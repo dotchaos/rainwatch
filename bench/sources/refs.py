@@ -244,6 +244,7 @@ def _file(net, store, fails, cyc, kind, fh, url, stamp, have, deadline=None):
                          "descriptor": x["desc"], "issued": cyc.isoformat(), "fh": fh,
                          "valid_start": w[0].isoformat(), "valid_end": w[1].isoformat(),
                          "interval_h": int((w[1] - w[0]).total_seconds() // 3600),
+                         "window_native": grib.acc_window_native(x["desc"]),
                          "threshold": grib.threshold(x["desc"]), "members": ens,
                          "url": url, "byte_range": f"{x['offset']}-{'' if x['end'] is None else x['end']}",
                          "sha256": hashlib.sha256(msg).hexdigest(), "retrieved": got, **cells})

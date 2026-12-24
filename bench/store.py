@@ -39,6 +39,7 @@ class Store:
         self.pending: dict[str, list[dict]] = {}
         self.pending_idx: dict[str, list[str]] = {}
         self.counts: dict[str, dict[str, int]] = {}
+        self.declared: dict[str, dict[str, int]] = {}         # source -> status -> records newly declared this run
         self._load_index(index_days)
 
     def _day_dirs(self, base: Path, days: int):
@@ -99,6 +100,8 @@ class Store:
         if self.known(source, skey) or (status == "unpublished" and self.known(source, f"missing|{key}")):
             return False
         self.add(source, {"type": status, "key": skey, "sha256": status, "declared": self.now.isoformat(), **detail})
+        d = self.declared.setdefault(source, {})
+        d[status] = d.get(status, 0) + 1
         return True
 
     def missing(self, source: str, key: str, detail: dict) -> bool:

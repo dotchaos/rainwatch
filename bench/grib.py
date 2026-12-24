@@ -26,12 +26,28 @@ def parse_idx(text: str) -> list[dict]:
     return rows
 
 
+# Time units an accumulation window may be written in (wgrib2 inventory wording). REFS eas / ffri / prob write their
+# 24-h windows in days ("0-1 day acc fcst" = hours 0-24, "1-2 day acc fcst" = hours 24-48); other windows in hours.
+# Any other unit (minute, month, year, ...) is not used by the collected products and stays unparsed, so such a file
+# is failed and reported, never guessed at.
+ACC_UNITS = {"hour": timedelta(hours=1), "day": timedelta(days=1)}
+_ACC = re.compile(r":(\d+)-(\d+) (hour|day) acc fcst")
+
+
+def acc_window_native(desc: str) -> str | None:
+    """The window exactly as the inventory writes it, e.g. '0-1 day acc fcst'; None if not a fixed-unit accumulation."""
+    m = _ACC.search(":" + desc)
+    return m.group(0)[1:] if m else None
+
+
 def acc_window(desc: str, issued: datetime) -> tuple[datetime, datetime] | None:
-    """'APCP:surface:9-12 hour acc fcst:...' -> (issued+9h, issued+12h); None if not an accumulation."""
-    m = re.search(r":(\d+)-(\d+) hour acc fcst", ":" + desc)
+    """'APCP:surface:9-12 hour acc fcst:...' -> (issued+9h, issued+12h); '0-1 day acc fcst' -> (issued, issued+24h).
+    None if not an accumulation in a fixed time unit. Only the unit is converted: the window itself is as published."""
+    m = _ACC.search(":" + desc)
     if not m:
         return None
-    return issued + timedelta(hours=int(m.group(1))), issued + timedelta(hours=int(m.group(2)))
+    u = ACC_UNITS[m.group(3)]
+    return issued + int(m.group(1)) * u, issued + int(m.group(2)) * u
 
 
 def threshold(desc: str) -> dict | None:

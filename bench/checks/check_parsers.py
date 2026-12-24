@@ -24,6 +24,18 @@ def test_idx_groups_windows_thresholds():
     assert grib.threshold(rows[1]["desc"])["value"] == 6.35
 
 
+def test_day_unit_windows():                                              # issue #57: REFS eas / ffri / prob f24, f48
+    iss = datetime(2026, 12, 23, tzinfo=UTC)
+    a, b = grib.acc_window("APCP:surface:0-1 day acc fcst:prob >2.54:prob fcst 0/14:process=197", iss)
+    assert (a, b) == (iss, datetime(2026, 12, 24, tzinfo=UTC))
+    a, b = grib.acc_window("APCP:surface:1-2 day acc fcst:prob >12.7:prob fcst 0/13:Neighborhood Probability", iss)
+    assert (a, b) == (datetime(2026, 12, 24, tzinfo=UTC), datetime(2026, 12, 25, tzinfo=UTC))
+    assert grib.acc_window_native("APCP:surface:1-2 day acc fcst:prob >1") == "1-2 day acc fcst"
+    assert grib.acc_window_native("APCP:surface:23-24 hour acc fcst:prob >1") == "23-24 hour acc fcst"
+    assert grib.acc_window("APCP:surface:0-1 month acc fcst:prob >1", iss) is None    # unsupported unit: not guessed
+    assert grib.acc_window("APCP:surface:0-1 dayx acc fcst", iss) is None
+
+
 def test_nws_native_periods_kept_and_hash_stable():
     props = {"updateTime": "2026-11-25T10:07:49+00:00",
              "quantitativePrecipitation": {"uom": "wmoUnit:mm", "values": [

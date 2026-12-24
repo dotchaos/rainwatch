@@ -153,3 +153,80 @@ def test_ffri_without_precipitation_at_an_off_hour_is_collected_but_not_at_a_due
     got = {r["key"]: r for r in recs}
     assert got["file|" + fk.DIR + off]["apcp_records"] == 0
     assert "file|" + fk.DIR + due not in got and "failed|file|" + fk.DIR + due in got
+
+
+# --- Issue #57: REFS eas / ffri / prob write their 24-h windows in days at f24 and f48 ------------------------------
+# Inventory descriptors copied verbatim from files NOMADS published and the collector rejected (Dec 23-24 2026);
+# messages from fixtures/make_refs_grib2.py, coded the same way (template 4.9, window in day units).
+from bench.checks.fakes import FIX, DIR  # noqa: E402
+
+DAY_F24 = (FIX / "refs_day_0_1.grb").read_bytes()
+DAY_F48 = (FIX / "refs_day_1_2.grb").read_bytes()
+HOUR_F24 = (FIX / "refs_hour_23_24.grb").read_bytes()
+HOUR_F48 = (FIX / "refs_hour_47_48.grb").read_bytes()
+EAS_DAY = "APCP:surface:0-1 day acc fcst:prob >2.54:prob fcst 0/14:process=197"
+EAS_HOUR = "APCP:surface:23-24 hour acc fcst:prob >0.254:prob fcst 0/14:process=197"
+FFRI_DAY = "APCP:surface:0-1 day acc fcst:prob >1:prob fcst 0/14:Neighborhood Probability"
+PROB_DAY48 = "APCP:surface:1-2 day acc fcst:prob >12.7:prob fcst 0/13:Neighborhood Probability"
+PROB_HOUR48 = "APCP:surface:47-48 hour acc fcst:prob >0.254:prob fcst 0/13:Neighborhood Probability"
+EAS24, FFRI24, PROB48 = "refs.t00z.eas.f24.conus.grib2", "refs.t00z.ffri.f24.conus.grib2", "refs.t00z.prob.f48.conus.grib2"
+
+
+def day_files():
+    out = {}
+    for name, msgs in [(EAS24, [(EAS_HOUR, HOUR_F24), (OTHER, MSG_A), (EAS_DAY, DAY_F24)]),
+                       (FFRI24, [(FFRI_DAY, DAY_F24)]),
+                       (PROB48, [(PROB_HOUR48, HOUR_F48), (PROB_DAY48, DAY_F48)])]:
+        blob, idx = refs_file(msgs)
+        out[name] = (blob, idx, "28-Nov-2026 03:00")
+    return out
+
+
+def test_day_unit_windows_are_collected_with_their_native_meaning(tmp_path):
+    log, recs, _ = run(tmp_path, "r1", refs_routes(day_files()))
+    fc = {r["descriptor"]: r for r in by_type(recs, "forecast") if r["url"] == DIR + EAS24}
+    assert set(fc) == {EAS_HOUR, EAS_DAY}                       # the whole file, hourly and daily messages alike
+    d = fc[EAS_DAY]
+    assert (d["valid_start"], d["valid_end"], d["interval_h"]) == ("2026-11-28T00:00:00+00:00", "2026-11-29T00:00:00+00:00", 24)
+    assert d["window_native"] == "0-1 day acc fcst" and d["issued"] == "2026-11-28T00:00:00+00:00" and d["fh"] == 24
+    assert d["threshold"] == {"op": ">", "value": 2.54, "text": "prob >2.54"}           # statistical meaning as issued
+    assert d["key"] == f"refs|eas|2026112800|{EAS_DAY}" and d["block_cell"]["value"] == 42.0
+    h = fc[EAS_HOUR]
+    assert (h["valid_start"], h["interval_h"], h["window_native"]) == ("2026-11-28T23:00:00+00:00", 1, "23-24 hour acc fcst")
+    p48 = {r["descriptor"]: r for r in by_type(recs, "forecast") if r["url"] == DIR + PROB48}
+    assert (p48[PROB_DAY48]["valid_start"], p48[PROB_DAY48]["valid_end"]) == ("2026-11-29T00:00:00+00:00", "2026-11-30T00:00:00+00:00")
+    assert p48[PROB_DAY48]["threshold"]["value"] == 12.7 and p48[PROB_HOUR48]["interval_h"] == 1
+    ff = [r for r in by_type(recs, "forecast") if r["url"] == DIR + FFRI24]
+    assert len(ff) == 1 and ff[0]["interval_h"] == 24 and ff[0]["threshold"]["value"] == 1.0
+    assert not by_type(recs, "failed") and log["coverage"]["refs"]["complete"]
+    assert {r["key"]: r["apcp_records"] for r in by_type(recs, "file")} == {
+        "file|" + DIR + EAS24: 2, "file|" + DIR + FFRI24: 1, "file|" + DIR + PROB48: 2}
+
+
+def test_file_failed_under_the_old_reading_is_recovered(tmp_path):
+    store = Store(tmp_path, "r0", 21, CYC + timedelta(hours=4))
+    for name in (EAS24, FFRI24, PROB48):
+        store.listed("refs", DIR + name)
+        store.declare("refs", "failed", f"file|{DIR}{name}", {"what": "accumulation window missing or inconsistent with "
+                                                                       "the file's forecast hour", "url": DIR + name})
+    store.flush({})
+    _, recs, _ = run(tmp_path, "r1", refs_routes(day_files()))
+    assert {r["key"] for r in by_type(recs, "recovered")} == {f"recovered|file|{DIR}{n}" for n in (EAS24, FFRI24, PROB48)}
+
+
+def test_day_window_that_does_not_end_at_the_forecast_hour_is_still_rejected(tmp_path):
+    blob, idx = refs_file([(PROB_DAY48, DAY_F48)])                     # "1-2 day" (ends at 48 h) inside an f24 file
+    _, recs, _ = run(tmp_path, "r1", refs_routes({EAS24: (blob, idx, "28-Nov-2026 03:00")}))
+    assert not by_type(recs, "file") and "inconsistent" in by_type(recs, "failed")[0]["what"]
+
+
+def test_decoded_window_must_agree_with_the_inventory(tmp_path):
+    blob, idx = refs_file([(EAS_DAY, DAY_F48)])                        # inventory says 0-1 day, bytes say 24-48 h
+    _, recs, _ = run(tmp_path, "r1", refs_routes({EAS24: (blob, idx, "28-Nov-2026 03:00")}))
+    assert not by_type(recs, "file") and "endStep" in by_type(recs, "failed")[0]["what"]
+
+
+def test_unsupported_window_unit_is_rejected_not_guessed(tmp_path):
+    blob, idx = refs_file([("APCP:surface:0-1 month acc fcst:prob >2.54:prob fcst 0/14", DAY_F24)])
+    _, recs, _ = run(tmp_path, "r1", refs_routes({EAS24: (blob, idx, "28-Nov-2026 03:00")}))
+    assert not by_type(recs, "file") and by_type(recs, "failed")
