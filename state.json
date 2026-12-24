@@ -14,12 +14,12 @@
   "peak": "2026-11-25T07:00:00+00:00",
   "sent": "2026-11-25T06:37:53.390424+00:00"
  },
- "last_card": "2026-12-24T06",
- "last_flood": "2026-12-24T06",
+ "last_card": "2026-12-24T07",
+ "last_flood": "2026-12-24T07",
  "last_hrrr": "2026-12-24T05:00:00+00:00:c0fceb3fb6021b0d",
- "last_shading": "2026-12-24T06",
- "last_signals": "2026-12-24T06",
- "last_snapshot": "2026-12-24T06",
+ "last_shading": "2026-12-24T07",
+ "last_signals": "2026-12-24T07",
+ "last_snapshot": "2026-12-24T07",
  "nws_seen": [
   "urn:oid:2.49.0.1.840.0.2ed604e5221e5faae2f5d99c2ed4ceb6711c47ba.001.1",
   "urn:oid:2.49.0.1.840.0.69f8a72cca4647dc8cfb28b46fa8ae8d6ac6ddf7.001.1",
