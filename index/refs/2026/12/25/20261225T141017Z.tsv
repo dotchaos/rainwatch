@@ -1,0 +1,52 @@
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.avrg.f01.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.avrg.f02.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.eas.f01.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.eas.f02.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.ffri.f01.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.ffri.f02.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.lpmm.f01.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.lpmm.f02.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.mean.f01.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.mean.f02.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.pmmn.f01.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.pmmn.f02.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.prob.f01.conus.grib2	listed	listed
+listed|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.prob.f02.conus.grib2	listed	listed
+refs|avrg|2026122512|APCP:surface:0-1 hour acc fcst:wt ens mean:process=193	289f77f7b6a2637998078f3fcbcb575d3c0193eaf9b74ffd627d028ff7d98025	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.avrg.f01.conus.grib2	25-Dec-2026 14:06|1.1M|idx=157eb057137279f2e2697592120df97e43dea3396aa474cfd21cb534cf3d6389	file
+refs|eas|2026122512|APCP:surface:0-1 hour acc fcst:prob >0.254:prob fcst 0/14:process=197	59ad92f6a14d4bfacfbb13efc4bd3c4573f43b1c63660553e5d4ce8025913fdd	forecast
+refs|eas|2026122512|APCP:surface:0-1 hour acc fcst:prob >6.35:prob fcst 0/14:process=197	ceab9d07b7458c696e630f7aa191034860bdfb2578acb8c1ceeb71b015049d21	forecast
+refs|eas|2026122512|APCP:surface:0-1 hour acc fcst:prob >12.7:prob fcst 0/14:process=197	802ca2f12ae413b847a769fc34acdba76ca4d1a799256d5ae784ded762a3f3cd	forecast
+refs|eas|2026122512|APCP:surface:0-1 hour acc fcst:prob >25.4:prob fcst 0/14:process=197	f71ea31c017a5c32c8bbfd6fd9113ac53ffcf13102aa396a521dc2c1881eaec9	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.eas.f01.conus.grib2	25-Dec-2026 14:07|625K|idx=962417438e2ae97fa59d43879e16e8265250f834839c1e93edd5f5c1e10f0cc9	file
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.ffri.f01.conus.grib2	25-Dec-2026 14:06|54K|idx=5a7b3eceacc8f3c65a85626f154e4c440b37c5f410e9006e6daebc271d170ace	file
+refs|lpmm|2026122512|APCP:surface:0-1 hour acc fcst:wt ens mean:process=200	97237ffb7b8965248a48d26124b4db70496ea3e774640e2dadcc9924c422cc59	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.lpmm.f01.conus.grib2	25-Dec-2026 14:06|712K|idx=ef2b7992c9f3275ae7b984d9d4525bc3c0accf74639e519a492ce104c2102e4d	file
+refs|mean|2026122512|APCP:surface:0-1 hour acc fcst:wt ens mean	8d2b45d5ab317b35cbc2fb6bc3c5d9d897c28a043f8fe005e1420d75d00a00f2	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.mean.f01.conus.grib2	25-Dec-2026 14:06|66M|idx=00e1e475f295e8a263121521ca33f318425ba7056a0391c721f39415aa1b1374	file
+refs|pmmn|2026122512|APCP:surface:0-1 hour acc fcst:wt ens mean:process=193	91fd9b9bcc3032abaaf625561df8840a08e703c812a86b70c84ad79bf4ad6286	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.pmmn.f01.conus.grib2	25-Dec-2026 14:06|4.3M|idx=ad6dc1685cfcdc9289c3fe889647d0aabbfb070f6aec9e5fa7bd56968e12bbc7	file
+refs|prob|2026122512|APCP:surface:0-1 hour acc fcst:prob >12.7:prob fcst 0/14:Neighborhood Probability	bea9095d963591988ddd6ebb553f0e43bfb51d8507d6ea3be04c12ae3e56af76	forecast
+refs|prob|2026122512|APCP:surface:0-1 hour acc fcst:prob >25.4:prob fcst 0/14:Neighborhood Probability	5d88319e41110845ac5a840e935b89b6e1ef3a01c5daadaaeb5b79d5428a1573	forecast
+refs|prob|2026122512|APCP:surface:0-1 hour acc fcst:prob >50.8:prob fcst 0/14:Neighborhood Probability	799e937f371f1e0787397e0a74d9e0abce6ea3a0a43e14eae93f96c444514fb0	forecast
+refs|prob|2026122512|APCP:surface:0-1 hour acc fcst:prob >76.2:prob fcst 0/14:Neighborhood Probability	88bbc403adabbcf0e5ff467d1416e47e4e51519799f0bf5f6a40c67b0e2231d4	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.prob.f01.conus.grib2	25-Dec-2026 14:06|53M|idx=02adc4d08830ea4dcf91e7a98b24e7cd05daa2f1bf380c7c807fe6dce6a7425e	file
+refs|avrg|2026122512|APCP:surface:1-2 hour acc fcst:wt ens mean:process=193	51314dbffff0da9cc32b1ce80db42d4e148bd37b296c1bcbdb1252d9a124b87c	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.avrg.f02.conus.grib2	25-Dec-2026 14:08|1.1M|idx=1ae586855c2031118d12a62d36538164f8d4718cf84c3eb97b1a4b01a7845e52	file
+refs|eas|2026122512|APCP:surface:1-2 hour acc fcst:prob >0.254:prob fcst 0/14:process=197	e14b8b460220aa8ac9bc70f9d3ea9cdcef0730cb85c9f814ca3ce2cafe24ac88	forecast
+refs|eas|2026122512|APCP:surface:1-2 hour acc fcst:prob >6.35:prob fcst 0/14:process=197	d2d82ecf595123355ed088b02ee78917bc9585ecfba031ac5c93fce37709488c	forecast
+refs|eas|2026122512|APCP:surface:1-2 hour acc fcst:prob >12.7:prob fcst 0/14:process=197	8834c8a03b7111eb4a3c7657bf197a2a35da2720d146d5a852772cbbb5405d5b	forecast
+refs|eas|2026122512|APCP:surface:1-2 hour acc fcst:prob >25.4:prob fcst 0/14:process=197	9f2a408527cbb8639fe04242cbf5d1f24b667821eb5b2cecb251bdf96c435ab2	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.eas.f02.conus.grib2	25-Dec-2026 14:09|617K|idx=ce0baf4c65bdb32ad059f1fa7dd794cf8648aa27ed7e2d331c4677786a1b1aa7	file
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.ffri.f02.conus.grib2	25-Dec-2026 14:08|53K|idx=bb5a5c2774fe7939c274fbdb87359b3e037cde6cbe67362182b208f89a9a79eb	file
+refs|lpmm|2026122512|APCP:surface:1-2 hour acc fcst:wt ens mean:process=200	ae08d8f5ef293dc8d67cfff4117b4b54f95635356978c619b5082d12ad21816b	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.lpmm.f02.conus.grib2	25-Dec-2026 14:08|671K|idx=54172b92fadc60c22c760cf4dd42a5f7625c52ada4f6734b5eacfbe2a7d608dd	file
+refs|mean|2026122512|APCP:surface:1-2 hour acc fcst:wt ens mean	3131927f76653ce8a1c8006b49ba070c1f752ffd82bf83db607ffb4096173a8e	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.mean.f02.conus.grib2	25-Dec-2026 14:08|65M|idx=c47382f42df9f2b874599faeac17d04315f06419e4e988d6205b9a3c52428ee4	file
+refs|pmmn|2026122512|APCP:surface:1-2 hour acc fcst:wt ens mean:process=193	ff98c88f46bbd96e6d76c8ce20e54837e6606d45cbee438a6836f5c810dfa495	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.pmmn.f02.conus.grib2	25-Dec-2026 14:08|4.1M|idx=f400fe0906ae1d5411f5f37f84970810d8501a98de5a7fd7e5e9cce3b626f450	file
+refs|prob|2026122512|APCP:surface:1-2 hour acc fcst:prob >12.7:prob fcst 0/14:Neighborhood Probability	dedeb750f19b8fff66f6019f9d75ff2bd9207b5c9c76ce31a0d13804a39a1ef8	forecast
+refs|prob|2026122512|APCP:surface:1-2 hour acc fcst:prob >25.4:prob fcst 0/14:Neighborhood Probability	2b1a283dd52f4f2b5e20aac7fa2c3d3e86197a6e14d82acc2c77c79eb6750110	forecast
+refs|prob|2026122512|APCP:surface:1-2 hour acc fcst:prob >50.8:prob fcst 0/14:Neighborhood Probability	2f14828567743531518a9ff1f50b014bd5f5b37603896111a28aad4c220216c5	forecast
+refs|prob|2026122512|APCP:surface:1-2 hour acc fcst:prob >76.2:prob fcst 0/14:Neighborhood Probability	adccc205db40de7caf8576bb319541f58e6ae10a6d123d59070328957cdb1aa1	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261225/12/ensprod/refs.t12z.prob.f02.conus.grib2	25-Dec-2026 14:08|51M|idx=4181531f90da6fb69547998273f267411edbf55ca9e126633625ee58ac199749	file
