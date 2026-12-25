@@ -1,0 +1,134 @@
+{
+ "run": "20261225T200555Z",
+ "collector_version": "1.2",
+ "started": "2026-12-25T20:05:55.605847+00:00",
+ "sources": {
+  "nws_gridpoint": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 0.5,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "wpc_ero": {
+   "execution": "ok with request failures",
+   "collection": "incomplete",
+   "incomplete_reason": "ok with request failures",
+   "seconds": 2.3,
+   "failures": 2,
+   "health": "catching_up",
+   "health_reason": "incomplete this run (ok with request failures); 1 consecutive run(s) so far",
+   "incomplete_runs": 1,
+   "incomplete_since": "2026-12-25T20:05:55.605847+00:00"
+  },
+  "refs": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 161.0,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "wpc_qpf": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 0.6,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  }
+ },
+ "failures": [
+  {
+   "source": "wpc_ero",
+   "url": "https://ftp.wpc.ncep.noaa.gov/shapefiles/qpf/excessive/EXCESSIVERAIN_Day2_latest.zip",
+   "error": "category unknown",
+   "problems": [
+    "unreadable: File is not a zip file"
+   ]
+  },
+  {
+   "source": "wpc_ero",
+   "url": "https://ftp.wpc.ncep.noaa.gov/shapefiles/qpf/excessive/EXCESSIVERAIN_Day4_latest.zip",
+   "error": "category unknown",
+   "problems": [
+    "unreadable: File is not a zip file"
+   ]
+  }
+ ],
+ "coverage": {
+  "nws_gridpoint": {
+   "complete": true,
+   "empty_products": []
+  },
+  "wpc_ero": {
+   "days_ok": 5,
+   "days_failed": 0,
+   "unknown": 2,
+   "complete": false
+  },
+  "refs": {
+   "listed_on_server": 3095,
+   "collected": 3095,
+   "outstanding": 0,
+   "collected_this_run": 155,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "oldest_outstanding_cycle": null,
+   "awaiting_publication": 265,
+   "awaiting_sample": [
+    "2026122518 pmmn f24",
+    "2026122518 pmmn f25",
+    "2026122518 pmmn f26",
+    "2026122518 pmmn f27",
+    "2026122518 pmmn f28"
+   ],
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  },
+  "wpc_qpf": {
+   "listed_on_server": 824,
+   "collected": 824,
+   "outstanding": 0,
+   "collected_this_run": 0,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "awaiting_publication": 0,
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  }
+ },
+ "nws_update_time": "2026-12-25T18:26:38+00:00",
+ "finished": "2026-12-25T20:08:40.350254+00:00",
+ "http_requests": 316,
+ "requests_skipped_at_deadline": 0,
+ "execution_ok": true,
+ "collection_complete": false,
+ "declared": {},
+ "health": "catching_up",
+ "counts": {
+  "nws_gridpoint": {
+   "duplicate": 2
+  },
+  "wpc_ero": {
+   "revision": 1,
+   "new": 3,
+   "duplicate": 1
+  },
+  "refs": {
+   "new": 605
+  }
+ }
+}
