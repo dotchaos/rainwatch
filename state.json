@@ -21,7 +21,6 @@
  "last_signals": "2026-12-26T22",
  "last_snapshot": "2026-12-26T22",
  "nws_seen": [
-  "urn:oid:2.49.0.1.840.0.4a6ec8b7b956fba1e621adc0d1b3d7dc280a2f0d.001.3",
   "urn:oid:2.49.0.1.840.0.4a6ec8b7b956fba1e621adc0d1b3d7dc280a2f0d.001.1",
   "urn:oid:2.49.0.1.840.0.4a6ec8b7b956fba1e621adc0d1b3d7dc280a2f0d.001.2",
   "urn:oid:2.49.0.1.840.0.e2269aed337f859c7ed76b8f1be2498c9c0c273d.001.1",
@@ -220,7 +219,8 @@
   "urn:oid:2.49.0.1.840.0.9748c5ecff9c8d6d48f22dd421b2010c491723a5.001.1",
   "urn:oid:2.49.0.1.840.0.c74671697cb48353f9e921b4973369a4d9badc7d.001.1",
   "urn:oid:2.49.0.1.840.0.0df48dd03e586468984895e394cb3bdada7e6fd2.001.1",
-  "urn:oid:2.49.0.1.840.0.67b48d6bbf07f568177518fbd8d560841f2a8b71.001.1"
+  "urn:oid:2.49.0.1.840.0.67b48d6bbf07f568177518fbd8d560841f2a8b71.001.1",
+  "urn:oid:2.49.0.1.840.0.be8d6312da3d915d6872aae8adb69f9ad8c32948.001.1"
  ],
  "raw_backfill_SFOC1": "2026-11-17T17:38:06.552804+00:00",
  "runs_seen": [
