@@ -925,6 +925,78 @@ export function storms(s: Scenario): Storm[] {
   });
 }
 
+/* ---------- Heavy rounds (Dec 26 2026) ----------
+ * One comparison behind every "heaviest": the hero, Street flood risk, Next rain and the timeline note read it, so none
+ * of them can call the first heavy window the heaviest without looking at the others. Presentation only: it reads what
+ * the engine already produced and adds no forecast threshold.
+ */
+/** How far past now a round of another storm still matters to what is said now (the Today window's length). */
+export const ROUNDS_H = 24;
+export interface HeavyRound {
+  start: number; end: number;
+  /** Measures for comparing rounds, each null when the card has none. */
+  gear: number; intensity: number | null; pHeavy: number | null; pBehind: number | null; amountIn: number | null;
+}
+/** The measures of hours [a, b). The amount is the sum of the native intervals mostly inside it (never split). */
+export function heavyMeasures(s: Scenario, a: number, b: number): HeavyRound {
+  const lo = Math.floor(a), top = (xs?: (number | null)[]) => {
+    const v = (xs ?? []).slice(lo, Math.ceil(b)).filter((x): x is number => typeof x === 'number');
+    return v.length ? Math.max(...v) : null;
+  };
+  const rh = (s.rainHours ?? []).filter(q => q.startHour < b && a < q.endHour).map(q => q.intensity);
+  let gear = 0; for (let h = lo; h < b; h++) gear = Math.max(gear, sevAt(s, h));
+  const bl = (s.rainBlocks ?? []).filter(q => Math.min(q.endHour, b) - Math.max(q.startHour, a) >= (q.endHour - q.startHour) / 2);
+  return { start: a, end: b, gear, intensity: rh.length ? Math.max(...rh) : null, pHeavy: top(s.evidence?.pHeavy),
+           pBehind: top(s.evidence?.pBehind), amountIn: bl.length ? bl.reduce((n, q) => n + q.in, 0) : null };
+}
+/** Every qualifying window in [from, to) that has not ended: hours at Rain boots or higher (the engine's rung: 20% of
+ *  runs with a heavy hour, or drains falling behind) or shown as heavy. The rung comes from the runs' shares, so a round
+ *  whose median is under the heavy rate still counts. A gap of up to PEAK_GAP_H hours joins two windows only when it is
+ *  model resolution; an hour the radar itself shows easing is a real break. */
+export function heavyRounds(s: Scenario, from: number, to: number): HeavyRound[] {
+  const out: { start: number; end: number }[] = [];
+  const radarLed = (h: number) => s.rainSignals?.hours.find(x => x.hour === h)?.primary === 'radar';
+  for (let h = Math.max(Math.floor(from), nowAt(s)); h < to; h++) {
+    if (sevAt(s, h) < 2 && hourClass(s, h) !== 'heavy') continue;
+    const last = out[out.length - 1];
+    const gap = last ? h - last.end : 0;
+    let broken = false;
+    for (let k = last?.end ?? h; k < h; k++) broken ||= radarLed(k);
+    if (last && gap <= PEAK_GAP_H && !broken) last.end = h + 1; else out.push({ start: h, end: h + 1 });
+  }
+  return out.map(r => heavyMeasures(s, r.start, r.end));
+}
+const MEASURES = ['gear', 'intensity', 'pHeavy', 'pBehind', 'amountIn'] as const;
+/** a is at least as high as b on every measure both have, and higher on one. */
+export function beats(a: HeavyRound, b: HeavyRound): boolean {
+  const d = MEASURES.filter(k => a[k] !== null && b[k] !== null).map(k => a[k]! - b[k]!);
+  return d.every(x => x >= -1e-9) && d.some(x => x > 1e-9);
+}
+/** The round that may be called the heaviest: at least as high as every other on every measure both have (rung,
+ *  intensity, chance of a heavy hour, chance of drains falling behind, amount), and higher on one. A lower median alone
+ *  never settles it. null when the measures disagree or tie: then no round is called the heaviest. */
+export function heaviestRound(rs: HeavyRound[]): HeavyRound | null {
+  if (rs.length < 2) return rs[0] ?? null;
+  return rs.find(a => rs.every(b => b === a || beats(a, b))) ?? null;
+}
+/** A storm's rounds with those of any other storm in the next ROUNDS_H hours: `own` is the one its heavy period starts
+ *  with, `others` the rest, `later` those after it, `heaviest` whether `own` may be called the heaviest. */
+export function stormRounds(s: Scenario, st: Storm) {
+  const from = Math.min(st.start, st.heavy?.start ?? st.start);
+  const all = heavyRounds(s, from, Math.max(st.end, nowAt(s) + ROUNDS_H));
+  const at = st.heavy?.start ?? st.start;
+  const own = all.find(r => r.start <= at && at < r.end) ?? all[0] ?? null;
+  const later = all.filter(r => own && r.start >= own.end), best = heaviestRound(all);
+  return { all, own, later, others: all.filter(r => r !== own), best, heaviest: own !== null && best === own };
+}
+/** "another heavy round this afternoon", "another round, possibly heavy, this afternoon", "2 more rounds, possibly
+ *  heavy, from this afternoon to tonight". "possibly" below LIKELY_P of runs, as everywhere on the card. */
+export function moreRounds(rs: HeavyRound[], when: (r: HeavyRound) => string): string {
+  const sure = rs.every(r => (r.pHeavy ?? 0) >= LIKELY_P), a = when(rs[0]), b = when(rs[rs.length - 1]);
+  if (rs.length === 1) return sure ? `another heavy round ${a}` : `another round, possibly heavy, ${a}`;
+  return `${rs.length} more ${sure ? 'heavy rounds' : 'rounds, possibly heavy,'} ${a === b ? a : `from ${a} to ${b}`}`;
+}
+
 /** Top-rung peaks over the whole graph: every storm's merged Sandbags windows (one per burst). */
 export function peakWindows(s: Scenario) { return storms(s).flatMap(st => st.peaks); }
 
@@ -1160,10 +1232,14 @@ function floodHeroFor(s: Scenario, st: Storm): FloodHero | null {
     : lvl === 'coarse' ? `Rain arrives ${localHour(s, st.start) < 5 && relDay(s, st.start) === relDay(s, heavy.start) ? 'overnight' : dayPart(s, st.start)}`
     : `Rain arrives ${lvl === 'near' ? 'around' : 'about'} ${atProse(s, st.start)}`;
   const ref = arrival && !onsetNow ? st.start : undefined;          // the arrival already named the day
-  const heaviest = heavyNow ? (lvl === 'coarse' || openEnd(s, heavy.end) ? 'is at its heaviest now' : `is at its heaviest now, until about ${atProse(s, heavy.end)}`)
-    : lvl === 'coarse' ? `is expected to be heaviest ${head}`
-    : lvl === 'about' || openEnd(s, heavy.end) || dayIndexAt(s, heavy.start) !== dayIndexAt(s, heavy.end - 1) ? `is expected to be heaviest from ${lvl === 'near' ? 'around' : 'about'} ${atProse(s, heavy.start, ref)}`
-    : `is expected to be heaviest ${spanProse(s, heavy.start, heavy.end, ref)}`;
+  // "heaviest" only when this round was compared with every other one still to come (Dec 26)
+  const rounds = stormRounds(s, st), most = rounds.heaviest ? 'heaviest' : 'heavy';
+  const other = rounds.others.length && !rounds.heaviest ? `, with ${moreRounds(rounds.others, r => dayPart(s, r.start, true))}` : '';
+  const nowWord = rounds.heaviest ? 'is at its heaviest now' : 'is heavy now';
+  const heaviest = (heavyNow ? (lvl === 'coarse' || openEnd(s, heavy.end) || other ? nowWord : `${nowWord}, until about ${atProse(s, heavy.end)}`)
+    : lvl === 'coarse' ? `is expected to be ${most} ${head}`
+    : lvl === 'about' || openEnd(s, heavy.end) || dayIndexAt(s, heavy.start) !== dayIndexAt(s, heavy.end - 1) ? `is expected to be ${most} from ${lvl === 'near' ? 'around' : 'about'} ${atProse(s, heavy.start, ref)}`
+    : `is expected to be ${most} ${spanProse(s, heavy.start, heavy.end, ref)}`) + other;
 
   // accumulation and impact slots
   const acc = stormAccumulation(s, st);
@@ -1353,6 +1429,9 @@ export function stormAdvisory(s: Scenario, st: Storm): Advisory | null {
   if (hr) evidence.push({ label: 'Heavy hour (0.20"+)', value: hr });
   const rw = st.peaks[0] ? [st.peaks[0].startHour, st.peaks[0].endHour] : [heavy.start, heavy.end];
   evidence.push({ label: 'Risk window', value: `${lvl === 'coarse' ? 'about ' : ''}${windowShort(s, rw[0], rw[1])}` });
+  const rounds = stormRounds(s, st), later = rounds.later;
+  if (later.length) evidence.push({ label: later.length > 1 ? 'Later rounds' : 'Later round',
+    value: later.map(r => `about ${windowShort(s, r.start, r.end)}`).join(', ') });
   if (pot) {
     evidence.push({ label: 'Model agreement', value: `${pot.checks.agreement.systems} of ${pot.checks.agreement.of} model systems put 10%+ of their runs at the flood level` });
     evidence.push({ label: 'Sustained', value: `${pot.checks.sustained.hours} hour${pot.checks.sustained.hours === 1 ? '' : 's'} with 10%+ of runs at the flood level` });
@@ -1363,13 +1442,19 @@ export function stormAdvisory(s: Scenario, st: Storm): Advisory | null {
   const prep = prepByFor(s, st, lvl);
   // time-aware: within 3 h of the rain (or once it has started) the step is now, ahead of the heaviest rain
   const soon = onsetNow || st.start - nowAt(s) <= 3 || !prep;
-  const ahead = `ahead of the heaviest rain ${partNamed(s, heavy.start, false, false, true)}`;
+  // named while heavy rain falls (keep barriers up), and before the storm when no round can be called the heaviest;
+  // preparing for a storm whose heaviest round is known already covers the lesser ones (listed in the evidence)
+  const more = later.length && (heavyNow || !rounds.heaviest) ? moreRounds(later, r => partNamed(s, r.start, false, false, true)) : null;
+  const ahead = `ahead of the ${rounds.heaviest ? 'heaviest' : 'heavy'} rain ${partNamed(s, heavy.start, false, false, true)}${more ? `, with ${more}` : ''}`;
   // an address-specific instruction only for validated local risk (action voice); otherwise conditional on the reader's
   // own property (#51), whatever official product is in force (that is shown in the NWS module, on its own terms)
-  const action = heavyNow ? (voice === 'action' ? 'Keep your driveway protected; the heaviest rain is falling now.'
-      : 'If your flood barriers are up, keep them in place; the heaviest rain is falling now.')
+  // while a later round is coming, the advice lasts until it has passed, however the two compare (Dec 26)
+  const falling = `${rounds.heaviest ? 'the heaviest' : 'heavy'} rain is falling now`;
+  const why = more ? `${falling}, with ${more}` : falling;
+  const action = heavyNow ? (voice === 'action' ? `Keep your driveway protected${more ? ' until the later rain has passed' : ''}; ${why}.`
+      : `If your flood barriers are up, keep them in place${more ? ' until the later rain has passed' : ''}; ${why}.`)
     : soon ? (voice === 'action' ? `Protect your driveway now, ${ahead}.` : `${IF_PRONE} now, ${ahead}.`)
-    : voice === 'action' ? `Protect your driveway ${prep}.` : `${IF_PRONE} ${prep}.`;
+    : voice === 'action' ? `Protect your driveway ${prep}${more ? `, with ${more}` : ''}.` : `${IF_PRONE} ${prep}${more ? `, with ${more}` : ''}.`;
   return { action, risk: voice === 'action', caveat: ev?.floodValidated ? undefined : s.alert.context, evidence };
 }
 
@@ -1401,7 +1486,9 @@ export function eventHero(s: Scenario): EventHero | null {
   const when = heavyNow ? 'now' : lvl === 'coarse' ? partNamed(s, heavy.start, false, false, true)
     : lvl === 'near' && dayIndexAt(s, heavy.start) === dayIndexAt(s, heavy.end - 1) && !openEnd(s, heavy.end) ? `${span(s, heavy.start, heavy.end)}${dayIndexAt(s, heavy.start) ? ` ${fullDay[clockAt(s.startDay, s.startHourLocal, heavy.start).day]}` : ''}`
     : `from ${lvl === 'near' ? 'around' : 'about'} ${atNamed(s, heavy.start)}`;
-  const heaviest = voice === 'awareness' ? `with heavy bursts possible ${when}` : `heaviest ${when}`;
+  const rounds = stormRounds(s, st), others = heavyNow ? rounds.later : rounds.others;
+  const more = others.length && (heavyNow || !rounds.heaviest) ? moreRounds(others, r => partNamed(s, r.start, false, false, true)) : null;
+  const heaviest = `${voice === 'awareness' ? `with heavy bursts possible ${when}` : `${rounds.heaviest ? 'heaviest' : 'heavy'} ${when}`}`;
   const lead = amount ? `${amount}${scopeNow}, ` : 'Rain ';
   // heavy rain now (Nov 19): say it plainly, then when it eases, only when the forecast supports a time (not coarse
   // timing, not past the forecast's end); the amount follows as its own sentence. Same storm, same hours as before.
@@ -1409,8 +1496,9 @@ export function eventHero(s: Scenario): EventHero | null {
   const ease = openEnd(s, heavy.end) ? '' : lvl === 'coarse' ? ` Expected to ease ${partNamed(s, heavy.end)}.`
     : ` Expected to ease after ${lvl === 'near' ? 'around' : 'about'} ${atNamed(s, heavy.end)}.`;
   const sentence = heavyNow && voice !== 'awareness'
-    ? `Heaviest rain is underway${rate}.${ease}${amount ? ` ${amount}${scopeNow}.` : ''}`
-    : `${lead}${starting} and ${heaviest}${rate}.`;
+    // no easing time while another round is coming: it eases between rounds, not for good (Dec 26)
+    ? `${rounds.heaviest ? 'Heaviest' : 'Heavy'} rain is underway${rate}${more ? `, with ${more}` : ''}.${more ? '' : ease}${amount ? ` ${amount}${scopeNow}.` : ''}`
+    : `${lead}${starting} and ${heaviest}${rate}${more ? `, with ${more}` : ''}.`;
   const from = onsetNow ? 'now' : lvl === 'coarse' ? partNamed(s, st.start, false, true) : `about ${atNamed(s, st.start)}`;
   const duration = open ? `${from} into ${partNamed(s, end - 1, true, true)}, past where the forecast ends; end not known yet`
     : `${from} through ${lvl === 'coarse' ? partNamed(s, end - 1, true, true) : `about ${atNamed(s, end)}`}`;

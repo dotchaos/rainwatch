@@ -34,7 +34,9 @@ Three independent signals, each in its own place, none standing in for another:
 - **Unvalidated potential** (a model flood signal, local levels unvalidated): preparation is conditional on the
   reader's property, with the storm's own timing: "If your property is prone to flooding, consider preparing flood
   barriers before about 2 AM Wednesday." / "… now, ahead of the heaviest rain this morning." / once the heaviest rain
-  is falling: "If your flood barriers are up, keep them in place; the heaviest rain is falling now." Never a claim that
+  is falling: "If your flood barriers are up, keep them in place; the heaviest rain is falling now." While another
+  qualifying round is coming (Dec 26), the advice lasts until it has passed: "… keep them in place until the later rain
+  has passed; heavy rain is falling now, with another round, possibly heavy, midday today." Never a claim that
   the property will flood, never sandbags. The caveat "Local driveway risk isn't validated yet." stays with it; it is
   dropped once the levels are validated.
 - **Official products.** Shown only in the NWS module: event name, National Weather Service as source, the product's
@@ -91,6 +93,10 @@ Conditional modules: official alerts (NWS products, as before), significant weat
   - needed now: "Now until 3 PM", or "From now" when it lasts past the window;
   - needed later in the window: "From 3 PM today", or "3–5 PM today" when it also ends inside it;
   - nothing is said past the window's end.
+- When what is needed changes inside the six hours, or is needed again after a lull, every stretch at Rain jacket or
+  Rain boots gets its own line, in time order (Dec 26): "Rain boots, now until 10 AM", "Rain jacket, 10–11 AM", "Rain
+  boots again, sometime between 11 AM and 1 PM". Same thresholds and horizon. Separate stretches are never joined, and a
+  model period says when rain may fall, never that it lasts throughout. One stretch keeps the single line above.
 - Heat is unchanged.
 - Native resolution (Nov 30):
   - Rain jacket reads the engine's `protection` entry for the current hour: the chance of meeting measurable rain
@@ -260,6 +266,11 @@ Implementation: select the event and its consequence first (Upcoming event, belo
 - Possible hours that run straight into measurable rain are the event's onset, kept in their own words: "Possible rain
   from 1 AM · Rain 2–4 AM". The measurable part takes the existing name (one class: "Light rain"; several: "Rain").
   The amount covers the whole event, and the heaviest window is its own line.
+- "Heaviest" is a comparison (Dec 26, `heavyRounds` / `heaviestRound` in derive.ts), here and in the hero, Street flood
+  risk and the timeline note. Rounds are the remaining windows at Rain boots or higher (from the runs' shares, so a
+  median under the heavy rate still counts) or shown as heavy. One is called the heaviest only when no other is higher on
+  any measure both have: rung, intensity, chance of a heavy hour, chance of drains falling behind, amount. Otherwise:
+  "Heavy rain: until 10 AM, then another round, possibly heavy, between 11 AM and 1 PM".
 - Lead time, the upcoming-event rule ("Upcoming weather: voice and urgency"):
   - an event starting two or more local days ahead is named by the part of day it starts in: no clock time, no end
     time ("Light rain from Thursday morning · About 0.3″", "Possible rain from Wednesday night · Rain from early

@@ -71,7 +71,7 @@ jobs:
         working-directory: card
         run: |
           npm ci --no-audit --no-fund
-          npx vitest run src/lib/rules.test.ts src/lib/unknown.test.ts src/lib/amounts.test.ts src/lib/scenarios.test.ts src/lib/fiveday.test.ts src/lib/hero.test.ts src/lib/reconcile.test.ts src/lib/wording.test.ts src/lib/clock.test.ts src/lib/cardtext.test.ts
+          npx vitest run src/lib/rules.test.ts src/lib/unknown.test.ts src/lib/amounts.test.ts src/lib/scenarios.test.ts src/lib/fiveday.test.ts src/lib/hero.test.ts src/lib/reconcile.test.ts src/lib/wording.test.ts src/lib/clock.test.ts src/lib/cardtext.test.ts src/lib/nextrain.test.ts src/lib/peaks.test.ts src/lib/outside-windows.test.ts
           npm run build
           cp -r dist/. ../site/
       - name: Check the live card against the same rules as the fixtures

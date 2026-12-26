@@ -41,8 +41,10 @@ describe('PR #12 final refinement', () => {
     for (const s of [stormWed(), stormWedNight()]) { const h = html(s); expect(h.indexOf('id="flood-h"')).toBeLessThan(h.indexOf('id="outside-h"')); }
   });
   it('Going outside: the next six hours, its window clipped there (Nov 30; the gear thresholds are unchanged)', () => {
-    // Wed 12 AM card: Rain gear from 5 AM, lasting past the six-hour window, so no end time is claimed
-    expect(html(stormWedNight())).toContain('<strong>Rain boots</strong><span>From 5 AM today</span>');
+    // Wed 12 AM card: a jacket from 2 AM, then boots from 5 AM, lasting past the six-hour window, so no end time is
+    // claimed (each protection window on its own line, Dec 26)
+    expect(html(stormWedNight())).toContain('<strong>Rain jacket</strong><span>2–5 AM</span>');
+    expect(html(stormWedNight())).toContain('<strong>Rain boots</strong><span>From 5 AM</span>');
     // Tue 11 AM card: the storm starts Wednesday, beyond the six hours
     expect(html(stormWed())).toContain('<strong>Usual clothes</strong></span>');
   });

@@ -15,7 +15,7 @@ for (const f of process.argv.slice(2)) {
   out[f.split('/').pop()!] = {
     current: s.current.condition,
     nextRain: h ? { text: h.text, summary: h.summary, heaviest: h.heaviest, dry: dryStretch(s, n!) } : n ? dryStatement(s, n) : null,
-    goingOutside: `${go.label}${go.detail ? ` · ${go.detail}` : ''}`,
+    goingOutside: go.windows ? go.windows.map(w => `${w.label}${w.again ? ' again' : ''} · ${w.detail}`) : `${go.label}${go.detail ? ` · ${go.detail}` : ''}`,
     hourly: Array.from({ length: 72 }, (_, i) => hourClass(s, i)).map(c => ({ dry: '.', possible: 'p', light: 'L', moderate: 'M', heavy: 'H', unknown: '?' } as Record<string, string>)[c]).join(''),
     gear: cardText(s).gear.join(''),
     days: (fiveDays(s) ?? []).map(d => `${d.label}: ${d.description}${s.days.find(x => x.label === d.label)?.rainIn !== undefined ? ` (${s.days.find(x => x.label === d.label)!.rainIn}″)` : ''}`),

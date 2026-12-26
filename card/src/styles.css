@@ -209,6 +209,7 @@ details.todo-row summary{display:flex;align-items:flex-start;gap:12px;list-style
 details.todo-row summary::-webkit-details-marker{display:none}
 details.todo-row[open] .todo-chev{transform:rotate(90deg)}
 .todo-chev{margin-left:auto;margin-top:3px;color:#5c6b74;flex:none}
+.outside-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
 .todo-text{display:flex;flex-direction:column;gap:3px}
 .todo-text strong{font-size:17px}
 .todo-text span{font-size:15px;color:#4f5e67}

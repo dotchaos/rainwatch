@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { isUnknown, knownUntil } from './rules';
-import { coarseAt, hourClass, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, propertyStorm, sevAt, stormAdvisory, type EventHero } from './derive';
+import { coarseAt, hourClass, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, propertyStorm, sevAt, stormAdvisory, stormRounds, type EventHero } from './derive';
 
 /**
  * Today First (PR B). The homepage is composed from one forecast state: every piece here reads the same derivations
@@ -17,7 +17,10 @@ export const todayRange = (s: Scenario) => {
 };
 
 /* ---------- Going outside: Usual clothes / Rain jacket / Rain boots ---------- */
-export interface GoingOutside { level: 0 | 1 | 2 | 'heat'; label: string; detail: string | null }
+export interface OutsideWindow { level: 1 | 2; label: string; start: number; end: number; again: boolean; detail: string }
+/** `level` and `label` are the highest rung in the six hours, as before. `windows` (Dec 26) lists every stretch at Rain
+ *  jacket or Rain boots in time order, only when there is more than one; `detail` then covers the highest rung's. */
+export interface GoingOutside { level: 0 | 1 | 2 | 'heat'; label: string; detail: string | null; windows?: OutsideWindow[] }
 // the established protection ladder's own names (DECISIONS: Rain jacket, Rain boots), never a generic "Rain gear"
 // (Nov 30); Sandbags is property protection (Street flood risk), so a Sandbags hour reads Rain boots here
 const OUTSIDE = ['Usual clothes', 'Rain jacket', 'Rain boots'] as const;
@@ -43,6 +46,57 @@ export const outsideRange = (s: Scenario) => {
  *    is claimed past the six hours.
  *  Cards without `protection` (older cards, fixtures) keep the hour-by-hour rule. */
 export function goingOutside(s: Scenario): GoingOutside {
+  const g = outsideCall(s);
+  // the call rests on the window as a whole (partial periods, or several together): no stretch can be told apart
+  const pr = s.protection?.find(p => p.fromHour === outsideRange(s).from);
+  if (g.level === 'heat' || !g.level || (g.level === 1 && pr?.rainJacket === 'touching')) return g;
+  const windows = outsideWindows(s);
+  if (windows.length < 2) return g;
+  const same = windows.filter(w => w.level === g.level).map(w => w.detail);
+  return { ...g, detail: same.map((d, i) => i ? `again ${d[0].toLowerCase()}${d.slice(1)}` : d).join(', then '), windows };
+}
+
+/** The rung an hour asks for, by the same tests as the call itself: the timeline's rung for hourly hours and for Rain
+ *  boots; measurable rain likely at some time in the period for a Rain jacket in a model period. */
+function outsideRung(s: Scenario, h: number): 0 | 1 | 2 {
+  const sev = Math.min(sevAt(s, h), 2) as 0 | 1 | 2, iv = coarseAt(s, h) ? intervalAt(s, h) : null;
+  return sev === 2 || !iv ? sev : iv.occurrenceClass === 'measurable' ? 1 : 0;
+}
+
+/** Every stretch of the six hours that asks for a Rain jacket or Rain boots, split wherever the rung changes (Dec 26).
+ *  Clock times follow the rules above: from hourly hours only. A stretch resting on model periods says when it may
+ *  fall ("Sometime between …"), never that rain, or heavy rain, lasts through it. */
+export function outsideWindows(s: Scenario): OutsideWindow[] {
+  const { from, to } = outsideRange(s), out: OutsideWindow[] = [];
+  for (let a = from; a < to;) {
+    const level = outsideRung(s, a);
+    let b = a + 1;
+    while (b < to && outsideRung(s, b) === level) b++;
+    if (level) out.push({ level, label: OUTSIDE[level], start: a, end: b, again: out.some(w => w.level === level), detail: stretchTiming(s, a, b, from, to, out.length ? a === from : isNowAt(s, a)) });
+    a = b;
+  }
+  return out;
+}
+
+/** `now`: only the first stretch may count the coming hour as now (NOW_H), so no two lines both say "now". */
+function stretchTiming(s: Scenario, a: number, b: number, from: number, to: number, now: boolean): string {
+  const range = (x: string) => { const k = x.indexOf('–'); return k < 0 ? x : `${x.slice(0, k)} and ${x.slice(k + 1)}`; };
+  if (!coarseAt(s, a)) {
+    let c = a; while (c < b && !coarseAt(s, c)) c++;                    // the hourly part
+    if (c >= to) return now ? 'From now' : `From ${clockOf(s, a)}`;     // nothing is said past the six hours
+    // hourly to its end, or handing over to a higher rung: clock times
+    if (c === b && (!coarseAt(s, b) || (b < to && outsideRung(s, b) > outsideRung(s, a)))) return now ? `Now until ${clockOf(s, b)}` : clockRange(s, a, b);
+    // the hours after it are a model period: its edge is a bound, not an end
+    const start = now ? 'From now' : `From ${clockOf(s, a)}`;
+    return c === b ? `${start} until at least ${clockOf(s, b)}` : b >= to ? start : `${start}, possibly until ${clockOf(s, b)}`;
+  }
+  const past = b >= to && (intervalAt(s, b - 1)?.endHour ?? b) > to;
+  if (a <= from) return past || b >= to ? 'Timing uncertain' : `Sometime before ${clockOf(s, b)}`;
+  return past ? `Sometime after ${clockOf(s, a)}` : `Sometime between ${range(clockRange(s, a, b))}`;
+}
+
+/** The one call for the six hours (see above), before its separate stretches are listed. */
+function outsideCall(s: Scenario): GoingOutside {
   if (s.hazard === 'heat') {
     const n = nowNext(s);
     if (s.alert) return { level: 'heat', label: 'Limit time outside in the heat', detail: n?.action?.text ?? s.alert.actionTitle };
@@ -308,7 +362,12 @@ export function heaviestNote(s: Scenario, t: TodayTimeline): string | null {
   if (!t.heavy) return null;
   const n = t.bars.filter(b => b.start >= t.heavy!.start && b.end <= t.heavy!.end).length;
   // the hero's own test for "heavy rain now" (the storm's heavy period, not the widened intervals), so the two never disagree
-  const st = floodStorm(s);
+  const st = floodStorm(s), rounds = st ? stormRounds(s, st) : null;
+  // rounds that can't be ranked are listed, none called the heaviest (Dec 26)
+  if (rounds && rounds.others.length && !rounds.heaviest) {
+    const w = (r: { start: number; end: number }) => isNowAt(s, r.start) ? `now until about ${hourText(s, r.end)}` : `about ${clockRange(s, r.start, r.end)}${dayIndexAt(s, r.start) ? ` ${fullDay[dayName(s, r.start)]}` : ''}`;
+    return `Heavy rain possible ${rounds.all.map(w).join(', and ')}.`;
+  }
   if ((st?.heavy && isNowAt(s, st.heavy.start)) || t.heavy.start <= t.now) return `Heaviest rain is underway, through about ${hourText(s, t.heavy.end)}${n > 1 ? ` (${n === 2 ? 'two' : n === 3 ? 'three' : n} intervals)` : ''}.`;
   const span = t.heavy.start <= t.now ? `now through about ${hourText(s, t.heavy.end)}` : `about ${clockRange(s, t.heavy.start, t.heavy.end)}${dayIndexAt(s, t.heavy.start) ? ` ${fullDay[dayName(s, t.heavy.start)]}` : ''}`;
   return `Heaviest rain expected ${span}${n > 1 ? ` (${n === 2 ? 'two' : n === 3 ? 'three' : n} intervals)` : ''}.`;

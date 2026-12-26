@@ -613,11 +613,13 @@ def evidence(rows: list[dict], hours: list[datetime], by_t: dict, report: dict, 
 
 def _alert_time(iso: str | None, t0: datetime, tz) -> str | None:
     """An NWS timestamp as the card writes times: '6 PM', or '6 PM Wed' on another local day than the card's first.
+    A time off the hour keeps its minutes ('12:30 PM'; Dec 26 2026: a Flood Advisory until 12:30 PM read "Until noon").
     Converted from the alert's own timestamp in the site's time zone (DST-safe), never from forecast hours."""
     if not iso:
         return None
     t, d0 = datetime.fromisoformat(iso).astimezone(tz), t0.astimezone(tz).date()
-    return clock_word(t) if t.date() == d0 else f"{clock_word(t)} {t:%a}"
+    word = clock_word(t) if t.minute == 0 else t.strftime("%-I:%M %p")
+    return word if t.date() == d0 else f"{word} {t:%a}"
 
 
 def alert_spans(report: dict, t0: datetime, tz=None) -> list[dict]:
