@@ -40,7 +40,7 @@ review; nothing is adopted automatically, and no result here changes production.
   shares. Its amounts and timing by amount are the control's and are reported as "not scored";
 - results are read storm by storm, and driveway-relevant rainfall on its own, before any total.
 
-## Amendment 1 (Dec 26, 11 AM hour, before any forecast issued since the start had been scored)
+## Amendment 1 (Dec 26, 10:52 AM PST, before the 11 AM start)
 Measures added at John's request; the methods, start time, samples and heavy threshold are unchanged.
 - **By storm:** hits, misses, false alarms, Brier score and amount error for each storm, with all other hours on one line.
 - **Driveway-relevant rainfall:** next-hour share of runs at the card's driveway level (0.45"+ in the hour, 0.25"+ more
