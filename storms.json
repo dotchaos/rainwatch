@@ -1103,11 +1103,11 @@
   },
   {
    "start": "2026-12-26T10:00:00+00:00",
-   "end": "2026-12-26T19:00:00+00:00",
-   "total": 0.22,
-   "peak_t": "2026-12-26T19:00:00+00:00",
-   "peak": 0.15,
-   "heavy": false,
+   "end": "2026-12-26T20:00:00+00:00",
+   "total": 0.46,
+   "peak_t": "2026-12-26T20:00:00+00:00",
+   "peak": 0.24,
+   "heavy": true,
    "missing_hours": 0,
    "done": false,
    "leads": [
@@ -1145,11 +1145,11 @@
      "valid_until": "2026-12-28T22:00:00+00:00",
      "onset_err_h": 2.0,
      "onset_called": true,
-     "peak_err_h": -1.0,
+     "peak_err_h": -2.0,
      "peak_pred": 0.186,
      "total_pred": 1.017,
      "p_heavy": 0.434,
-     "threshold": "correct no",
+     "threshold": "hit",
      "threshold_runs": [
       53,
       122
@@ -1157,7 +1157,7 @@
      "p_heavy_hour_max": 0.057,
      "inside": {
       "onset": true,
-      "peak_t": true,
+      "peak_t": false,
       "peak": true,
       "total": false
      }
@@ -1169,11 +1169,11 @@
      "valid_until": "2026-12-29T04:00:00+00:00",
      "onset_err_h": 2.0,
      "onset_called": true,
-     "peak_err_h": -1.0,
+     "peak_err_h": -2.0,
      "peak_pred": 0.183,
      "total_pred": 0.976,
      "p_heavy": 0.426,
-     "threshold": "correct no",
+     "threshold": "hit",
      "threshold_runs": [
       52,
       122
@@ -1181,7 +1181,7 @@
      "p_heavy_hour_max": 0.033,
      "inside": {
       "onset": true,
-      "peak_t": true,
+      "peak_t": false,
       "peak": true,
       "total": false
      }
@@ -1193,11 +1193,11 @@
      "valid_until": "2026-12-29T07:00:00+00:00",
      "onset_err_h": -1.0,
      "onset_called": true,
-     "peak_err_h": -1.0,
+     "peak_err_h": -2.0,
      "peak_pred": 0.197,
      "total_pred": 1.038,
      "p_heavy": 0.484,
-     "threshold": "correct no",
+     "threshold": "hit",
      "threshold_runs": [
       59,
       122
@@ -1217,11 +1217,11 @@
      "valid_until": "2026-12-29T09:00:00+00:00",
      "onset_err_h": -1.0,
      "onset_called": true,
-     "peak_err_h": -1.0,
+     "peak_err_h": -2.0,
      "peak_pred": 0.197,
      "total_pred": 1.022,
      "p_heavy": 0.484,
-     "threshold": "correct no",
+     "threshold": "hit",
      "threshold_runs": [
       59,
       122
@@ -1249,7 +1249,7 @@
    39
   ],
   "peak_t": [
-   31,
+   29,
    38
   ],
   "peak": [
