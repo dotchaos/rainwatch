@@ -76,3 +76,32 @@ def test_ties_in_a_model_period_use_its_middle():
 def test_production_never_imports_the_shadow_scorer():
     for p in Path("rainwatch").rglob("*.py"):
         assert "shadow_score" not in p.read_text(), p
+
+
+def test_driveway_level_needs_its_neighbouring_hours_and_follows_the_engines_levels():
+    cfg = ss.Config.load("config.toml")
+    x = {T0 + i * H: v for i, v in enumerate([0.0, 0.1, 0.46, 0.1, 0.0, 0.0])}
+    assert ss.driveway_fell(x, T0 + 2 * H, cfg) is True
+    assert ss.driveway_fell(x, T0 + 3 * H, cfg) is False
+    assert ss.driveway_fell(x, T0 + 5 * H, cfg) is None       # the hours after it are not measured yet
+
+
+def test_driveway_shares_follow_each_method(monkeypatch):
+    r = rec()
+    t1 = (T0 + H).isoformat()
+    r["hours"][t1]["rainwatch"]["lv"] = {"b": 0.0, "d": 0.02}
+    monkeypatch.setattr(ss, "ensemble_driveway", lambda *a: 0.12)
+    assert ss.driveway(r, {}, None) == {"control": 0.02, "radar_h0": 0.12, "max_p": 0.12, "ensemble": 0.12}
+    del r["hours"][t1]["rainwatch"]["src"]                     # radar not leading: all three are production's
+    d = ss.driveway(r, {}, None)
+    assert d["control"] == d["radar_h0"] == d["max_p"] == 0.02
+    monkeypatch.setattr(ss, "ensemble_driveway", lambda *a: None)
+    assert ss.driveway(r, {}, None) is None
+
+
+def test_report_lists_storms_and_treats_max_p_as_probability_only(tmp_path):
+    _data(tmp_path, [rec(T0 + i * H) for i in range(4)], {1: 0.30})
+    text = ss.report(*ss.load(tmp_path), False)
+    assert "### By storm" in text and "### Driveway-relevant rainfall" in text
+    assert text.count("| not scored |") >= 4
+    assert "Reaching it starts a review; it adopts nothing." in text
