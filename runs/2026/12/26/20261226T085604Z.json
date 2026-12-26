@@ -1,0 +1,124 @@
+{
+ "run": "20261226T085604Z",
+ "collector_version": "1.2",
+ "started": "2026-12-26T08:56:04.888249+00:00",
+ "sources": {
+  "nws_gridpoint": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 0.2,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "wpc_ero": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 2.0,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "refs": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 298.5,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "wpc_qpf": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 8.4,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  }
+ },
+ "failures": [],
+ "coverage": {
+  "nws_gridpoint": {
+   "complete": true,
+   "empty_products": []
+  },
+  "wpc_ero": {
+   "days_ok": 5,
+   "days_failed": 0,
+   "unknown": 0,
+   "complete": true
+  },
+  "refs": {
+   "listed_on_server": 2463,
+   "collected": 2463,
+   "outstanding": 0,
+   "collected_this_run": 285,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "oldest_outstanding_cycle": null,
+   "awaiting_publication": 57,
+   "awaiting_sample": [
+    "2026122606 pmmn f54",
+    "2026122606 pmmn f55",
+    "2026122606 pmmn f56",
+    "2026122606 pmmn f57",
+    "2026122606 pmmn f58"
+   ],
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  },
+  "wpc_qpf": {
+   "listed_on_server": 839,
+   "collected": 839,
+   "outstanding": 0,
+   "collected_this_run": 17,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "awaiting_publication": 0,
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  }
+ },
+ "nws_update_time": "2026-12-26T06:26:28+00:00",
+ "finished": "2026-12-26T09:01:14.251902+00:00",
+ "http_requests": 612,
+ "requests_skipped_at_deadline": 0,
+ "execution_ok": true,
+ "collection_complete": true,
+ "declared": {
+  "wpc_qpf": {
+   "unpublished": 1
+  }
+ },
+ "health": "healthy",
+ "counts": {
+  "nws_gridpoint": {
+   "duplicate": 2
+  },
+  "wpc_ero": {
+   "revision": 1,
+   "duplicate": 3,
+   "new": 1
+  },
+  "refs": {
+   "new": 1565
+  },
+  "wpc_qpf": {
+   "new": 35
+  }
+ }
+}
