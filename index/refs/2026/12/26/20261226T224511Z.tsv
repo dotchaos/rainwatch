@@ -1,0 +1,6 @@
+refs|prob|2026122618|APCP:surface:58-59 hour acc fcst:prob >12.7:prob fcst 0/6:Neighborhood Probability	a5ae8a2d80bbe5ae9d80bd1ad6799f957f4cd2f51411da12857382f2543633b9	forecast
+refs|prob|2026122618|APCP:surface:58-59 hour acc fcst:prob >25.4:prob fcst 0/6:Neighborhood Probability	c8bb3ff11df5e10c583d5eff8641f6929e76de38e04b60cc81e3fa0360a4b36d	forecast
+refs|prob|2026122618|APCP:surface:58-59 hour acc fcst:prob >50.8:prob fcst 0/6:Neighborhood Probability	3e055931c15e288cce25b431f918a92ebacfda28639e4468b88278a89bf48aa4	forecast
+refs|prob|2026122618|APCP:surface:58-59 hour acc fcst:prob >76.2:prob fcst 0/6:Neighborhood Probability	2c06a65ad324b6baad53af0171785e4967c64394e3297e0ce7b24592b6d98005	forecast
+file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261226/18/ensprod/refs.t18z.prob.f59.conus.grib2	26-Dec-2026 21:05|45M|idx=d9edc2d995ef207f15cdda3d2646fb8eb31de1f71da5943ac44999a1bdfc4e3f	file
+recovered|file|https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261226/18/ensprod/refs.t18z.prob.f59.conus.grib2	recovered	recovered
