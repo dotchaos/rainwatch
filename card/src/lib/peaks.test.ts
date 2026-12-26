@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { WeatherCard } from '../components/WeatherCard';
 import type { Scenario } from '../types';
 import { validatedLocal } from './cases';
-import { ageCard, beats, eventHero, floodHero, heaviestRound, heavyRounds, stormRounds, floodStorm, type HeavyRound } from './derive';
+import { beats, eventHero, floodHero, heaviestRound, heavyRounds, stormRounds, floodStorm, type HeavyRound } from './derive';
 import { headline, nextRain } from './nextrain';
 import { heaviestNote, officialAlerts, propertyFlood, todayTimeline } from './today';
 
@@ -48,13 +48,6 @@ describe('Dec 26 2026, 9:02 AM', () => {
       action: 'If your flood barriers are up, keep them in place until the later rain has passed; heavy rain is falling now, with another round, possibly heavy, midday today.' });
     expect(f.evidence).toContainEqual({ label: 'Later round', value: 'about 11 AM–1 PM' });
     expect(f.action).not.toMatch(/sandbag|protect your driveway|will flood/i);
-  });
-  it('in the lull at 10 AM the advice stays until the later round has passed, then goes', () => {
-    const at10 = propertyFlood(ageCard(dec26(), 1))!;
-    expect(at10).toMatchObject({ state: 'potential', caveat: "Local driveway risk isn't validated yet.",
-      action: 'If your flood barriers are up, keep them in place until the later rain has passed; the forecast has another round, possibly heavy, midday today.' });
-    expect(propertyFlood(ageCard(dec26(), 2))!.state).toBe('potential');        // 11 AM: the round itself
-    expect(propertyFlood(ageCard(dec26(), 4))!.state).toBe('none');             // 1 PM: passed
   });
   it('the Flood Advisory ends at 12:30 PM, not noon', () => {
     expect(officialAlerts(dec26()).find(a => a.event === 'Flood Advisory')!.when).toBe('Until 12:30 PM');

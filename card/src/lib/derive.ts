@@ -1301,9 +1301,6 @@ export function ageCard(s: Scenario, elapsedH: number): Scenario {
   // a rain amount whose interval is partly past still describes the whole interval; keep it, marked partial (v0.26)
   if (c.rainBlocks) c.rainBlocks = c.rainBlocks.filter(b => b.endHour > k).map(b => b.startHour < k
     ? { ...b, startHour: k, partial: true, blockStartHour: b.blockStartHour ?? b.startHour, blockEndHour: b.blockEndHour ?? b.endHour } : b);
-  // a storm that already had property guidance keeps it through its later rounds (propertyFlood, Dec 26)
-  const guided = s.hazard === 'flood' ? propertyStorm(s) : null;
-  if (guided && guided.start < k && guided.end > k) c.guidedStormEnd = guided.end;
   c.hourly = c.hourly.filter((h, i) => (h.hour ?? i) >= k);
   const nowHour = c.hourly[0];
   if (nowHour) c.current = { ...c.current, temperatureF: nowHour.temperatureF, icon: nowHour.icon, condition: ICON_WORDS[resolveIcon(nowHour.icon)] ?? c.current.condition };

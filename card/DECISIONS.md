@@ -443,10 +443,8 @@ Ensemble members are pooled over common native-compatible intervals instead of h
   rain and was likelier to put drains behind (42% of runs against 30%).
 - **Now.** One comparison (`heaviestRound`) stands behind every "heaviest". Rounds that can't be ranked are listed and
   none is called the heaviest. Barrier advice lasts through later rounds, conditional and with the caveat as before.
-- **In the lull.** On a card aging between updates, guidance already given for a storm stays until its later rounds have
-  passed (`guidedStormEnd`). It cannot carry over to a new engine run whose remaining hours are all under the panel's
-  existing 10% driveway criterion: open question, since closing it changes eligibility.
-- **Not changed.** Going outside still reads "Rain boots, now until 10 AM" (radar hours only) with a later round coming.
+- **Not included: persistence through a lull.** Barrier guidance should outlast one forecast update below the panel's
+  eligibility (John, Dec 26), as a separate change. Until then the panel can still clear between rounds.
 - **Alert times** keep their minutes: "Until 12:30 PM", not "Until noon" (`_alert_time`).
 - **Unchanged.** Forecast values, thresholds, rungs, panel eligibility (`propertyStorm`), the voice rules.
 - **Fixture.** card/scenarios/peaks/dec26-0902.json, rebuilt by tools/dec26_fixture.py from the archived runs; it

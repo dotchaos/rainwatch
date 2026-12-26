@@ -157,9 +157,6 @@ export interface Scenario {
   evidence?: Evidence;
   /** Set on the device only (ageCard): hours the card has aged since its first hour. Never in live.json. */
   nowOffset?: number;
-  /** Set on the device only (ageCard, Dec 26): the end of the storm this forecast already gave property guidance for,
-   *  when its top-rung hours have passed but the storm has not. Keeps the guidance through its later rounds. */
-  guidedStormEnd?: number;
   /** 'illustrative' for fixtures; 'live' only for the card built from the real forecast (rainwatch/card.py). */
   provenance: { type: 'illustrative' | 'live'; note: string; generated?: string };
 }
