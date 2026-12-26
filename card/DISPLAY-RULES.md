@@ -93,6 +93,10 @@ Conditional modules: official alerts (NWS products, as before), significant weat
   - needed now: "Now until 3 PM", or "From now" when it lasts past the window;
   - needed later in the window: "From 3 PM today", or "3–5 PM today" when it also ends inside it;
   - nothing is said past the window's end.
+- When what is needed changes inside the six hours, or is needed again after a lull, every stretch at Rain jacket or
+  Rain boots gets its own line, in time order (Dec 26): "Rain boots, now until 10 AM", "Rain jacket, 10–11 AM", "Rain
+  boots again, sometime between 11 AM and 1 PM". Same thresholds and horizon. Separate stretches are never joined, and a
+  model period says when rain may fall, never that it lasts throughout. One stretch keeps the single line above.
 - Heat is unchanged.
 - Native resolution (Nov 30):
   - Rain jacket reads the engine's `protection` entry for the current hour: the chance of meeting measurable rain

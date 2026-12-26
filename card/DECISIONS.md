@@ -443,6 +443,8 @@ Ensemble members are pooled over common native-compatible intervals instead of h
   rain and was likelier to put drains behind (42% of runs against 30%).
 - **Now.** One comparison (`heaviestRound`) stands behind every "heaviest". Rounds that can't be ranked are listed and
   none is called the heaviest. Barrier advice lasts through later rounds, conditional and with the caveat as before.
+- **Going outside** lists every Rain jacket and Rain boots window in its six hours, instead of only the first window of
+  the highest rung (`outsideWindows`). Thresholds and horizon unchanged.
 - **Not included: persistence through a lull.** Barrier guidance should outlast one forecast update below the panel's
   eligibility (John, Dec 26), as a separate change. Until then the panel can still clear between rounds.
 - **Alert times** keep their minutes: "Until 12:30 PM", not "Until noon" (`_alert_time`).

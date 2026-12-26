@@ -84,13 +84,17 @@ function NearDisagreement({ s }: { s: Scenario }) {
 }
 
 const OUTSIDE_ICON = { 0: Shirt, 1: Umbrella, 2: Footprints, heat: Sun } as const;
-/** Going outside: one clothing call for the next six hours, with when it starts if it is not needed now (Nov 30). A
+/** Going outside: one clothing call for the next six hours, with when it starts if it is not needed now (Nov 30); when
+ *  what is needed changes, or is needed again after a lull, each stretch on its own line in time order (Dec 26). A
  *  recommendation, not a visualization: the hourly forecast is where the hours are explored. */
 function GoingOutside({ s }: { s: Scenario }) {
   const g = goingOutside(s), Icon = OUTSIDE_ICON[g.level];
   return <section className="todo todo-outside" aria-labelledby="outside-h">
     <h2 className="section-title" id="outside-h">Going outside</h2>
-    <div className="todo-row"><Icon size={20} aria-hidden /><span className="todo-text"><strong>{g.label}</strong>{g.detail && <span>{g.detail}</span>}</span></div>
+    {g.windows
+      ? <ol className="outside-steps">{g.windows.map(w => { const I = OUTSIDE_ICON[w.level]; return <li key={w.start} className="todo-row">
+          <I size={20} aria-hidden /><span className="todo-text"><strong>{w.label}{w.again && ' again'}</strong><span>{w.detail}</span></span></li>; })}</ol>
+      : <div className="todo-row"><Icon size={20} aria-hidden /><span className="todo-text"><strong>{g.label}</strong>{g.detail && <span>{g.detail}</span>}</span></div>}
   </section>;
 }
 
