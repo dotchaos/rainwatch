@@ -26,7 +26,5 @@ to two days ahead, with no radar nowcast or ensemble members, so it cannot test 
 Few heavy hours; one gauge about a mile from the block, read at :43; many issue hours share a storm; eight combinations
 were compared, so small differences mean little. "Consequential" uses the site's provisional drainage levels.
 
-## Suggested next step (not implemented)
-Shadow-score two candidates beside the live forecast: radar for the hour in progress only, and the higher of radar's and
-the models' heavy chance in the second hour, each with burst values for peak size. Decide after more storms; set the
-pass mark before looking.
+## Next step
+Prospective shadow scoring of two alternatives, approved Dec 26: see `docs/shadow/PROTOCOL.md`.
