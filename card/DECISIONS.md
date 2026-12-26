@@ -436,3 +436,14 @@ Ensemble members are pooled over common native-compatible intervals instead of h
   threshold, no forecast change. The lab flood-potential checks are not met in either burst (0 of 3 systems, 1 hour)
   and do not gate the panel, as before. Both replays are fixtures (card/scenarios/replay/) with regression tests.
 
+
+## Heavy rounds and alert minutes (Dec 26 2026, local branch, under review)
+- **Before.** At 9:02 AM on Dec 26 the card said "Heaviest rain: until 10 AM" and "the heaviest rain is falling now".
+  The first heavy window was named without being compared with the others; the forecast's own 11 AM–1 PM round had more
+  rain and was likelier to put drains behind (42% of runs against 30%).
+- **Now.** One comparison (`heaviestRound`) stands behind every "heaviest". Rounds that can't be ranked are listed and
+  none is called the heaviest. Barrier advice lasts through later rounds, conditional and with the caveat as before.
+- **Alert times** keep their minutes: "Until 12:30 PM", not "Until noon" (`_alert_time`).
+- **Unchanged.** Forecast values, thresholds, rungs, panel eligibility (`propertyStorm`), the voice rules.
+- **Fixture.** card/scenarios/peaks/dec26-0902.json, rebuilt by tools/dec26_fixture.py from the archived runs; it
+  reproduces the archived gear and hourly forecast. Radar samples were not archived and are matched to their statistics.

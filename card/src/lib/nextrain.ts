@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { timeAt } from './rules';
-import { CLASS_NAME, clockOf, coarseAt, criticalWindows, intervalAt, nextRainEnd, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, periodClass, sevAt, type PeriodClass } from './derive';
+import { beats, CLASS_NAME, clockOf, coarseAt, criticalWindows, intervalAt, nextRainEnd, stripEnd, floodStorm, fullDay, heaviestRound, heavyMeasures, heavyRounds, moreRounds, ROUNDS_H, hourClass, localHour, nowAt, periodClass, sevAt, type HeavyRound, type PeriodClass } from './derive';
 // the hourly classification lives in derive.ts, shared with Looking ahead (Nov 30); re-exported for existing imports
 export { CLASS_NAME, hourClass, type PeriodClass };
 import { absHour } from './today';
@@ -234,9 +234,34 @@ export function amountText(x: number): string {
   return x >= 0.05 ? `About ${(Math.round(x * 10 + 1e-9) / 10).toFixed(1)}″` : `About ${x.toFixed(2)}″`;
 }
 
+const lower = (x: string) => /^(Noon|Midnight)/.test(x) ? x[0].toLowerCase() + x.slice(1) : x;
+/** The windows "Heaviest rain" is chosen from: inside each heavy round (derive.ts heavyRounds), its windows shown as
+ *  heavy, or the whole round when it shows none (heavy is plausible there, its median is not). A round with one heavy
+ *  window is compared whole. `shown`: windows the event itself shows as heavy, the only ones named "heaviest". */
+function heavyCandidates(s: Scenario, wet: Period[], a: number, b: number) {
+  const shown = new Set<HeavyRound>(), windows: (HeavyRound & { whole: [number, number] })[] = [];
+  const cls: { start: number; end: number }[] = [];
+  for (const p of wet) if (p.cls === 'heavy') {
+    const last = cls[cls.length - 1];
+    if (last && last.end === p.start) last.end = p.end; else cls.push({ start: p.start, end: p.end });
+  }
+  for (const r of heavyRounds(s, a, b)) {
+    const inside = cls.filter(c => c.start < r.end && r.start < c.end);
+    for (const c of inside.length ? inside : [r]) {
+      // compared on the whole round when it has one heavy window; named by the window itself
+      const m = inside.length > 1 ? heavyMeasures(s, c.start, c.end) : r;
+      const w = { ...m, start: inside.length ? c.start : r.start, end: inside.length ? c.end : r.end,
+                  whole: (inside.length > 1 ? [c.start, c.end] : [r.start, r.end]) as [number, number] };
+      windows.push(w); if (inside.length) shown.add(w);
+    }
+  }
+  return { windows, shown };
+}
+
 export interface Headline {
   text: string; summary: string; start: number; end: number; cls: PeriodClass | 'mixed';
-  /** "Heaviest rain: 7–11 AM": the first heavy window, only when the event mixes classes and contains heavy rain. */
+  /** "Heaviest rain: 7–11 AM", only when the event mixes classes and contains heavy rain, and only when that window
+   *  holds up against every other one (heaviestRound); else "Heavy rain: until 10 AM, then another round …". */
   heaviest: string | null;
 }
 /**
@@ -250,7 +275,7 @@ export interface Headline {
  *   spanning now, observed "… continuing" and its end             "Rain continuing · Until 4 AM"
  *   spanning now, forecast only (no current observation of rain): the end in the headline, no second time line
  *                                                                  "Possible rain until 10 PM", "Light rain until 7 PM"
- *     with heavy rain      plus the first heavy window, apart     "Heaviest rain: 7–11 AM"
+ *     with heavy rain      plus the heaviest window, compared     "Heaviest rain: 7–11 AM"
  *   two or more local days ahead (the upcoming-event lead-time rule): the part of day it starts in, no clock or end
  *                                                                  "Light rain from Thursday morning · About 0.3″"
  * The event is never described by its maximum intensity. The amount, when supported, covers the whole event.
@@ -280,13 +305,23 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   // only: no clock time, no end time
   const far = (h: number) => calDay(s, Math.floor(h)) - calDay(s, Math.floor(n.from)) >= 2;
   const end = `${clockAtFrac(s, b)}${calDay(s, Math.floor(b)) !== calDay(s, Math.floor(n.from)) && b - n.from >= 12 ? ` ${dayName(s, Math.floor(b))}` : ''}`;
+  // the heavy windows, compared (Dec 26): the first one is never "heaviest" by being first
   let heaviest: string | null = null;
   if (!uniform) {
-    const k = wet.findIndex(p => p.cls === 'heavy');
-    if (k >= 0) {
-      let q = k; while (q + 1 < wet.length && wet[q + 1].cls === 'heavy') q++;      // the whole first heavy window
-      const ha = wet[k].start, hb = wet[q].end;
-      heaviest = `Heaviest rain: ${ha <= n.from + 1e-9 ? `until ${clockAtFrac(s, hb)}` : far(ha) ? partPhrase(s, ha, hb, n.from) : rangeText(s, ha, hb, n.from)}`;
+    const c = heavyCandidates(s, wet, a, Math.max(b, n.from + ROUNDS_H)), best = heaviestRound(c.windows);
+    if (c.windows.some(w => w.end <= b && w.start >= a && c.shown.has(w))) {
+      const label = (x: number, y: number) => x <= n.from + 1e-9 ? `until ${clockAtFrac(s, y)}` : far(x) ? partPhrase(s, x, y, n.from) : rangeText(s, x, y, n.from);
+      if (best && c.shown.has(best)) heaviest = `Heaviest rain: ${label(best.start, best.end)}`;
+      else {
+        // the first round, then those it does not clearly outdo
+        const first = c.windows[0], rest = c.windows.slice(1).filter(r => !beats(first, r));
+        // a round that is not named the heaviest is given whole: its median may place the heavy hour, its runs do not
+        const w = (r: HeavyRound) => {
+          const [x, y] = (r as (typeof c.windows)[number]).whole;
+          return far(x) ? partPhrase(s, x, y, n.from) : coarseAt(s, x) || coarseAt(s, Math.ceil(y) - 1) ? betweenText(s, x, y, n.from) : lower(rangeText(s, x, y, n.from));
+        };
+        heaviest = `Heavy rain: ${lower(label(first.start, first.end))}, then ${moreRounds(rest, rest.length > 1 ? r => partPhrase(s, r.start, r.end, n.from) : w)}`;
+      }
     }
   }
   // far ahead the start carries the timing: the part of day it begins in ("from Tuesday night"), as the upcoming-event

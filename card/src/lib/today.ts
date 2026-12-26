@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { isUnknown, knownUntil } from './rules';
-import { coarseAt, hourClass, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, propertyStorm, sevAt, stormAdvisory, type EventHero } from './derive';
+import { coarseAt, heavyRounds, hourClass, moreRounds, partNamed, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, propertyStorm, sevAt, stormAdvisory, stormRounds, type EventHero } from './derive';
 
 /**
  * Today First (PR B). The homepage is composed from one forecast state: every piece here reads the same derivations
@@ -114,6 +114,18 @@ export function propertyFlood(s: Scenario, e: EventHero | null = eventHero(s)): 
   const ps = s.hazard === 'flood' ? propertyStorm(s) : null;
   const a = e?.kind === 'storm' ? e.advisory : ps ? stormAdvisory(s, ps) ?? undefined : undefined;
   const action = a?.action ?? null;
+  // the burst has passed but this forecast's storm has not (Dec 26): the later rounds keep the conditional line. Same
+  // forecast, same storm that met the panel's criteria; no new threshold, and never the validated state.
+  const left = !action && s.guidedStormEnd ? heavyRounds(s, nowAt(s), s.guidedStormEnd) : [];
+  if (left.length) {
+    const falling = isNowAt(s, left[0].start) && left[0].start <= nowAt(s);
+    const rest = falling ? left.slice(1) : left;
+    const why = [falling ? 'heavy rain is possible now' : '', rest.length ? 'the forecast has ' + moreRounds(rest, r => partNamed(s, r.start, false, false, true)) : ''].filter(Boolean).join(', and ');
+    return { state: 'potential', label: 'Potential localized flooding', source: 'Rainwatch model signal · not an official warning',
+             action: `If your flood barriers are up, keep them in place until ${rest.length ? 'the later rain' : 'this round'} has passed; ${why}.`,
+             caveat: s.alert?.context ?? null,
+             evidence: [{ label: left.length > 1 ? 'Later rounds' : 'Later round', value: left.map(r => `about ${clockRange(s, r.start, r.end)}`).join(', ') }] };
+  }
   if (!a || !action) return { state: 'none', label: 'No elevated signal', source: null, action: null, caveat: null, evidence: [] };
   // "risk" is the action voice: a flood level validated at this address and likely (stormVoice)
   if (a.risk && s.evidence?.floodValidated) return { state: 'validated', label: 'Localized flooding likely at this address', source: 'Rainwatch, validated local level', action, caveat: null, evidence: a.evidence };
@@ -308,7 +320,12 @@ export function heaviestNote(s: Scenario, t: TodayTimeline): string | null {
   if (!t.heavy) return null;
   const n = t.bars.filter(b => b.start >= t.heavy!.start && b.end <= t.heavy!.end).length;
   // the hero's own test for "heavy rain now" (the storm's heavy period, not the widened intervals), so the two never disagree
-  const st = floodStorm(s);
+  const st = floodStorm(s), rounds = st ? stormRounds(s, st) : null;
+  // rounds that can't be ranked are listed, none called the heaviest (Dec 26)
+  if (rounds && rounds.others.length && !rounds.heaviest) {
+    const w = (r: { start: number; end: number }) => isNowAt(s, r.start) ? `now until about ${hourText(s, r.end)}` : `about ${clockRange(s, r.start, r.end)}${dayIndexAt(s, r.start) ? ` ${fullDay[dayName(s, r.start)]}` : ''}`;
+    return `Heavy rain possible ${rounds.all.map(w).join(', and ')}.`;
+  }
   if ((st?.heavy && isNowAt(s, st.heavy.start)) || t.heavy.start <= t.now) return `Heaviest rain is underway, through about ${hourText(s, t.heavy.end)}${n > 1 ? ` (${n === 2 ? 'two' : n === 3 ? 'three' : n} intervals)` : ''}.`;
   const span = t.heavy.start <= t.now ? `now through about ${hourText(s, t.heavy.end)}` : `about ${clockRange(s, t.heavy.start, t.heavy.end)}${dayIndexAt(s, t.heavy.start) ? ` ${fullDay[dayName(s, t.heavy.start)]}` : ''}`;
   return `Heaviest rain expected ${span}${n > 1 ? ` (${n === 2 ? 'two' : n === 3 ? 'three' : n} intervals)` : ''}.`;

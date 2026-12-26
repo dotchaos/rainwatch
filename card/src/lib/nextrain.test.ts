@@ -256,10 +256,10 @@ describe('headline semantics', () => {
     const s = byId('rain'), n = nextRain(s)!;
     expect(headline(s, n)).toMatchObject({ text: 'Rain until 2 PM', summary: '', heaviest: null });
   });
-  it('two disjoint heavy windows in one event: the first is named, both stay on the bar', () => {
+  it('two disjoint heavy windows in one event: the one that outranks the other is named, not the first; both stay on the bar', () => {
     const s = byId('rain-soon'); s.rainHours = [{ startHour: 2, endHour: 4, intensity: 3 }, { startHour: 4, endHour: 6, intensity: 1 }, { startHour: 6, endHour: 8, intensity: 3 }, { startHour: 8, endHour: 10, intensity: 1 }];
     const n = nextRain(s)!;
-    expect(headline(s, n)).toMatchObject({ text: 'Rain this evening', heaviest: 'Heaviest rain: 4–6 PM' });
+    expect(headline(s, n)).toMatchObject({ text: 'Rain this evening', heaviest: 'Heaviest rain: 8–10 PM' });
     // both heavy windows stay on the bar (the second is two periods: the gear rung changes at 9 PM)
     expect(n.periods.filter(p => p.cls === 'heavy').map(p => rangeText(s, p.start, p.end, n.from))).toEqual(['4–6 PM', '8–9 PM', '9–10 PM']);
   });
