@@ -1103,8 +1103,8 @@
   },
   {
    "start": "2026-12-26T10:00:00+00:00",
-   "end": "2026-12-26T20:00:00+00:00",
-   "total": 0.46,
+   "end": "2026-12-26T21:00:00+00:00",
+   "total": 0.69,
    "peak_t": "2026-12-26T20:00:00+00:00",
    "peak": 0.24,
    "heavy": true,
@@ -1159,7 +1159,7 @@
       "onset": true,
       "peak_t": false,
       "peak": true,
-      "total": false
+      "total": true
      }
     },
     {
@@ -1183,7 +1183,7 @@
       "onset": true,
       "peak_t": false,
       "peak": true,
-      "total": false
+      "total": true
      }
     },
     {
@@ -1207,7 +1207,7 @@
       "onset": true,
       "peak_t": true,
       "peak": true,
-      "total": false
+      "total": true
      }
     },
     {
@@ -1231,7 +1231,7 @@
       "onset": true,
       "peak_t": true,
       "peak": true,
-      "total": false
+      "total": true
      }
     }
    ],
@@ -1257,7 +1257,7 @@
    38
   ],
   "total": [
-   14,
+   18,
    38
   ]
  },
