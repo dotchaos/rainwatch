@@ -1,0 +1,124 @@
+{
+ "run": "20261226T214558Z",
+ "collector_version": "1.2",
+ "started": "2026-12-26T21:45:58.563480+00:00",
+ "sources": {
+  "nws_gridpoint": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 0.2,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "wpc_ero": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 2.3,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "refs": {
+   "execution": "ok with request failures",
+   "collection": "incomplete",
+   "incomplete_reason": "listing or retrieval failures",
+   "seconds": 125.4,
+   "failures": 1,
+   "health": "catching_up",
+   "health_reason": "incomplete this run (listing or retrieval failures); 1 consecutive run(s) so far",
+   "incomplete_runs": 1,
+   "incomplete_since": "2026-12-26T21:45:58.563480+00:00"
+  },
+  "wpc_qpf": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 2.2,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  }
+ },
+ "failures": [
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261226/18/ensprod/refs.t18z.prob.f59.conus.grib2",
+   "error": "range 7420851-7471427: ChunkedEncodingError: ('Connection broken: IncompleteRead(0 bytes read, 50577 more expected)', IncompleteRead(0 bytes read, 50577 more expected))"
+  }
+ ],
+ "coverage": {
+  "nws_gridpoint": {
+   "complete": true,
+   "empty_products": []
+  },
+  "wpc_ero": {
+   "days_ok": 5,
+   "days_failed": 0,
+   "unknown": 0,
+   "complete": true
+  },
+  "refs": {
+   "listed_on_server": 3360,
+   "collected": 3359,
+   "outstanding": 1,
+   "collected_this_run": 92,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "oldest_outstanding_cycle": null,
+   "awaiting_publication": 0,
+   "awaiting_sample": [],
+   "expired_declared": 0,
+   "complete": false,
+   "reason": "listing or retrieval failures"
+  },
+  "wpc_qpf": {
+   "listed_on_server": 830,
+   "collected": 830,
+   "outstanding": 0,
+   "collected_this_run": 2,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "awaiting_publication": 0,
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  }
+ },
+ "nws_update_time": "2026-12-26T20:41:34+00:00",
+ "finished": "2026-12-26T21:48:08.950738+00:00",
+ "http_requests": 219,
+ "requests_skipped_at_deadline": 0,
+ "execution_ok": true,
+ "collection_complete": false,
+ "declared": {
+  "refs": {
+   "failed": 1
+  }
+ },
+ "health": "catching_up",
+ "counts": {
+  "nws_gridpoint": {
+   "new": 2
+  },
+  "wpc_ero": {
+   "revision": 1,
+   "duplicate": 2,
+   "new": 2
+  },
+  "refs": {
+   "new": 638
+  },
+  "wpc_qpf": {
+   "new": 4
+  }
+ }
+}
