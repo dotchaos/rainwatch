@@ -1100,24 +1100,165 @@
     "partial": 0,
     "no_forecast": 0
    }
+  },
+  {
+   "start": "2026-12-26T10:00:00+00:00",
+   "end": "2026-12-26T19:00:00+00:00",
+   "total": 0.22,
+   "peak_t": "2026-12-26T19:00:00+00:00",
+   "peak": 0.15,
+   "heavy": false,
+   "missing_hours": 0,
+   "done": false,
+   "leads": [
+    {
+     "lead_h": 24,
+     "status": "ok",
+     "issued": "2026-12-25T09:07:10.210197+00:00",
+     "valid_until": "2026-12-28T10:00:00+00:00",
+     "onset_err_h": -24.9,
+     "onset_called": true,
+     "peak_err_h": null,
+     "peak_pred": null,
+     "total_pred": null,
+     "p_heavy": null,
+     "threshold": null,
+     "threshold_runs": null,
+     "p_heavy_hour_max": 0.033,
+     "invalid": {
+      "peak_t": "the forecast's first rain event starts 2026-12-25T09:07:10.210197+00:00, a different event from this storm",
+      "peak": "the forecast's first rain event starts 2026-12-25T09:07:10.210197+00:00, a different event from this storm",
+      "total": "the forecast's first rain event starts 2026-12-25T09:07:10.210197+00:00, a different event from this storm",
+      "threshold": "the forecast's first rain event starts 2026-12-25T09:07:10.210197+00:00, a different event from this storm"
+     },
+     "inside": {
+      "onset": null,
+      "peak_t": null,
+      "peak": null,
+      "total": null
+     }
+    },
+    {
+     "lead_h": 12,
+     "status": "ok",
+     "issued": "2026-12-25T21:13:45.438947+00:00",
+     "valid_until": "2026-12-28T22:00:00+00:00",
+     "onset_err_h": 2.0,
+     "onset_called": true,
+     "peak_err_h": -1.0,
+     "peak_pred": 0.186,
+     "total_pred": 1.017,
+     "p_heavy": 0.434,
+     "threshold": "correct no",
+     "threshold_runs": [
+      53,
+      122
+     ],
+     "p_heavy_hour_max": 0.057,
+     "inside": {
+      "onset": true,
+      "peak_t": true,
+      "peak": true,
+      "total": false
+     }
+    },
+    {
+     "lead_h": 6,
+     "status": "ok",
+     "issued": "2026-12-26T03:10:44.719371+00:00",
+     "valid_until": "2026-12-29T04:00:00+00:00",
+     "onset_err_h": 2.0,
+     "onset_called": true,
+     "peak_err_h": -1.0,
+     "peak_pred": 0.183,
+     "total_pred": 0.976,
+     "p_heavy": 0.426,
+     "threshold": "correct no",
+     "threshold_runs": [
+      52,
+      122
+     ],
+     "p_heavy_hour_max": 0.033,
+     "inside": {
+      "onset": true,
+      "peak_t": true,
+      "peak": true,
+      "total": false
+     }
+    },
+    {
+     "lead_h": 3,
+     "status": "ok",
+     "issued": "2026-12-26T06:14:08.174453+00:00",
+     "valid_until": "2026-12-29T07:00:00+00:00",
+     "onset_err_h": -1.0,
+     "onset_called": true,
+     "peak_err_h": -1.0,
+     "peak_pred": 0.197,
+     "total_pred": 1.038,
+     "p_heavy": 0.484,
+     "threshold": "correct no",
+     "threshold_runs": [
+      59,
+      122
+     ],
+     "p_heavy_hour_max": 0.262,
+     "inside": {
+      "onset": true,
+      "peak_t": true,
+      "peak": true,
+      "total": false
+     }
+    },
+    {
+     "lead_h": 1,
+     "status": "ok",
+     "issued": "2026-12-26T08:00:56.754963+00:00",
+     "valid_until": "2026-12-29T09:00:00+00:00",
+     "onset_err_h": -1.0,
+     "onset_called": true,
+     "peak_err_h": -1.0,
+     "peak_pred": 0.197,
+     "total_pred": 1.022,
+     "p_heavy": 0.484,
+     "threshold": "correct no",
+     "threshold_runs": [
+      59,
+      122
+     ],
+     "p_heavy_hour_max": 0.262,
+     "inside": {
+      "onset": true,
+      "peak_t": true,
+      "peak": true,
+      "total": false
+     }
+    }
+   ],
+   "coverage": {
+    "scored": 5,
+    "rejected": 0,
+    "partial": 1,
+    "no_forecast": 0
+   }
   }
  ],
  "range_coverage": {
   "onset": [
-   12,
-   35
+   16,
+   39
   ],
   "peak_t": [
-   27,
-   34
+   31,
+   38
   ],
   "peak": [
-   9,
-   34
+   13,
+   38
   ],
   "total": [
    14,
-   34
+   38
   ]
  },
  "archive_start": "2026-11-13T18:47:54.564415+00:00"
