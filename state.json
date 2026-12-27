@@ -14,12 +14,12 @@
   "peak": "2026-12-26T19:00:00+00:00",
   "sent": "2026-12-26T18:41:23.401955+00:00"
  },
- "last_card": "2026-12-27T21",
- "last_flood": "2026-12-27T21",
+ "last_card": "2026-12-27T22",
+ "last_flood": "2026-12-27T22",
  "last_hrrr": "2026-12-27T20:00:00+00:00:76d694b9ddf87dfd",
- "last_shading": "2026-12-27T21",
- "last_signals": "2026-12-27T21",
- "last_snapshot": "2026-12-27T21",
+ "last_shading": "2026-12-27T22",
+ "last_signals": "2026-12-27T22",
+ "last_snapshot": "2026-12-27T22",
  "nws_seen": [
   "urn:oid:2.49.0.1.840.0.70dc9811e07ef3b8e6c8b27067405252542954a5.001.2",
   "urn:oid:2.49.0.1.840.0.28eab22caaa7a6d743c9199fd9e442bb3fdaf4ff.001.1",
@@ -224,7 +224,6 @@
  ],
  "raw_backfill_SFOC1": "2026-11-17T17:38:06.552804+00:00",
  "runs_seen": [
-  "2c5e50b702947efa4e3343671d5da50df0b212d2b56748a68c457040ab40456d",
   "d734875d0eb1514a3b359fc2ef30d2de6f8cf0f2ba2df9aae3d88a66071486c2",
   "092364fedd39ca6a7a751de09fc8508b3d4a78f44647f3729d9222ffafcd66b8",
   "c048b9f9f48efd83decde4e6d1deb026f45b28dab64c85639f8ea85ddaeb965f",
@@ -623,6 +622,7 @@
   "c512b30df9e516db2f04d180a8b7f8dcc9cfc50acdb8fd50f9e7dd2aef1fb7f2",
   "95e25b63b5228b922482197b0c7a9db32307b192af993c8726ae810c571e521c",
   "6c0c6b38e2241780a67048bd1a3c485935f9801aa9e6aafc324a628ffa67fd10",
-  "350d427321f4ad669110430c7dffc86dbdccba0a93c4696f37fb0f88d6e3de0e"
+  "350d427321f4ad669110430c7dffc86dbdccba0a93c4696f37fb0f88d6e3de0e",
+  "c1c491b65cb4665ac7f02a1bc9c4137238aa58c7202c56dc2aaa38152f22ed93"
  ]
 }
