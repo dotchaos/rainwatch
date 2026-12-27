@@ -1,6 +1,8 @@
 """National Weather Service: gridpoint QPF/PoP/gusts, Area Forecast Discussion, active alerts."""
 from __future__ import annotations
 
+import base64
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
@@ -9,6 +11,20 @@ from ..model import MM_PER_IN, UTC, Series, hour_floor
 from ..net import get_json
 
 API = "https://api.weather.gov"
+RADAR_PAGE = "https://radar.weather.gov/"
+RADAR_LOOP_ZOOM = 10     # about 60 km across on a phone: the block, the coast and the Bay, so an incoming band shows
+
+
+def radar_loop_url(lat: float, lon: float, zoom: int = RADAR_LOOP_ZOOM) -> str:
+    """The NWS radar viewer opened on a point: the national reflectivity mosaic (MRMS, quality-controlled), animating,
+    centred on the point with its pin, so nobody has to find themselves on the map. The viewer reads its whole state
+    from `settings` (base64 JSON); its "local radar" mode would recentre on the radar site instead, so it is not used."""
+    s = {"agenda": {"id": "weather", "center": [round(lon, 4), round(lat, 4)], "location": [round(lon, 4), round(lat, 4)],
+                    "zoom": zoom, "layer": "bref_qcd"},
+         "animating": True, "base": "standard", "artcc": False, "county": False, "cwa": False, "rfc": False,
+         "state": False, "menu": True, "shortFusedOnly": True,
+         "opacity": {"alerts": 0.8, "local": 0.6, "localStations": 0.8, "national": 0.6}}
+    return RADAR_PAGE + "?settings=v1_" + base64.b64encode(json.dumps(s, separators=(",", ":")).encode()).decode()
 _DUR = re.compile(r"P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$")
 
 

@@ -71,7 +71,9 @@ export interface Scenario {
   startDay: string; startHourLocal: number; hazard: Hazard;
   /** Local date of hour 0 (YYYY-MM-DD), v0.26; absent in older cards and fixtures (then events are named by weekday only). */
   startDate?: string;
-  current: { temperatureF: number | null; condition: string; icon: IconName; highF: number | null; lowF: number | null; };
+  current: { temperatureF: number | null; condition: string; icon: IconName; highF: number | null; lowF: number | null;
+    /** A live radar loop centred on this place (step 1, Dec 27): opened from Current conditions. Absent off-site. */
+    radarUrl?: string; };
   hourly: Hourly[]; days: Day[];
   /** Calm-day note only; rain and heat insights are derived from the forecast. */
   insight?: Insight; alert?: Alert;

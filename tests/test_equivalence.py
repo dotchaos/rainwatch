@@ -46,6 +46,8 @@ def test_batch_output_unchanged(batch, name):
 # ---- 2. site vs site-less, identical inputs
 def _general(card: dict) -> dict:
     out = {k: v for k, v in card.items() if k not in SITE_ONLY}
+    # the live radar link is a site extra (step 1, Dec 27): the site runs the radar nowcast; the forecast is unchanged
+    out["current"] = {k: v for k, v in out["current"].items() if k != "radarUrl"}
     if "evidence" in out:   # the flood-level odds exist only with a flood site (v0.19); the rest must match
         out["evidence"] = {k: v for k, v in out["evidence"].items() if k not in ("pFlood", "pBehind", "floodSystems", "systems", "potential")}
     return out

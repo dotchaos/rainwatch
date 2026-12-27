@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { MapPin, ShieldAlert, Footprints, Sun, ChevronDown, Umbrella, Shirt, Droplets, TriangleAlert, Info } from 'lucide-react';
+import { MapPin, Radar, ShieldAlert, Footprints, Sun, ChevronDown, Umbrella, Shirt, Droplets, TriangleAlert, Info } from 'lucide-react';
 import type { Scenario } from '../types';
 import { isUnknown, showTimeline } from '../lib/rules';
 import { edgeNote, eventHero, fiveDays, heroNowNext, hourLabel, hourlyIcon, type EventHero, rainAmount, stripCoverageNote, stripWords, type FiveDayRow } from '../lib/derive';
@@ -26,6 +26,15 @@ function Header({ s }: { s: Scenario }) {
   </header>;
 }
 
+/** Current conditions' one-tap live radar (step 1, Dec 27): the animated loop centred on this place, in a new tab.
+ *  An observation tool, not a forecast: it sits with what is happening now and says nothing about later. */
+function LiveRadar({ s }: { s: Scenario }) {
+  const u = s.current.radarUrl;
+  if (!u) return null;
+  return <a className="now-radar" href={u} target="_blank" rel="noopener noreferrer"
+    aria-label="Live radar loop around this location (opens the National Weather Service radar)"><Radar size={15} aria-hidden />Live radar</a>;
+}
+
 /** 1. Now & next: current conditions, then the headline, its detail and one actionable line. */
 /** 1a. Event-first hero (v0.26): "Next up" / "Now", the event, its amount and timing in one sentence, its duration,
  *  then one shield line of preparation with the caveat and an evidence link under it. */
@@ -35,6 +44,7 @@ function EventHeroView({ s, e }: { s: Scenario; e: EventHero }) {
   return <section className="now-next event-hero" id="today-h" aria-label="Current conditions and forecast">
     <div className="now"><WeatherIcon name={c.icon} size={34} /><span className="now-temp">{deg(c.temperatureF)}</span><span className="now-cond">{c.condition} now</span>
       {(c.highF !== null || c.lowF !== null) && <span className="now-hilo" aria-label={`Today's high ${deg(c.highF)}, low ${deg(c.lowF)}`}>{deg(c.highF)} / {deg(c.lowF)}</span>}</div>
+    <LiveRadar s={s} />
     <hr className="hero-divider" />
     <div className="event-label">{e.section}</div>
     <p className="headline">{e.headline}</p>
@@ -52,6 +62,7 @@ export function NowAndNext({ s }: { s: Scenario }) {
   const n = heroNowNext(s);
   return <section className="now-next" id="today-h" aria-label="Current conditions and forecast">
     <div className="now"><WeatherIcon name={s.current.icon} size={34} /><span className="now-temp">{deg(s.current.temperatureF)}</span><span className="now-cond">{s.current.condition} now</span></div>
+    <LiveRadar s={s} />
     {n && <><hr className="hero-divider" /><p className="headline">{n.headline}</p>{n.detail && <p className="headline-detail">{n.detail}</p>}</>}
   </section>;
 }
