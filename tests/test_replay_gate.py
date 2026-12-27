@@ -96,3 +96,16 @@ def test_scoring_definitions():
     rep, truth = _synthetic(False)
     S = score.score(rep, truth)["sets"]["regression"]
     assert S["lead"]["30"]["wet"]["pod"] == 0.0 and S["transitions"]["arrival"]["never"] == 2
+
+
+def test_baseline_and_fixtures_are_recorded():
+    """The frozen numbers later steps compare against: today's production, all roles, and both regression sequences."""
+    from pathlib import Path
+    root = Path(score.__file__).parent
+    b = json.loads((root / "baseline.json").read_text())
+    assert set(b["sets"]) == {"tune", "holdout", "regression", "all"}
+    assert b["sets"]["all"]["lead"]["60"]["wet"]["brier"] == 0.171            # the research report's number
+    assert b["sets"]["all"]["stability"]["motion_jump"] == 0.274
+    for f in ("dec26", "nov18"):
+        rows = json.loads((root / "fixtures" / f"{f}.json").read_text())
+        assert rows and all({"t", "m", "dbz"} <= set(r) for r in rows)
