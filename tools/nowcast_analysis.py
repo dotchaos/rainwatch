@@ -382,7 +382,8 @@ def transitions(S, lines, lag_iem_s):
                 fut = [x for x in fut if x is not None]
                 if len(fut) >= 10:
                     ac += 1
-                    bad = max(fut) >= WET
+                    bad = any((tr.get(t + j * FIVE) or 0) >= WET and (tr.get(t + (j + 1) * FIVE) or 0) >= WET
+                              for j in range(1, 12))   # rain back for at least two 5-min steps
                     ac_bad += bad
                     first_wet = next((j for j in range(1, 13) if (tr.get(t + j * FIVE) or 0) >= WET), None)
                     if first_wet:
@@ -391,7 +392,7 @@ def transitions(S, lines, lag_iem_s):
                  f"that time and for 30 min after: **{fa}** issue times. In {withdrawn} of them a later issue withdrew "
                  "the arrival before the predicted time.")
     lines.append(f"- All-clears (rain in the last 30 min, forecast dry for the next 60 min): **{ac}** issue times; "
-                 f"**{ac_bad}** were premature (measurable rain returned within the hour"
+                 f"**{ac_bad}** were premature (rain returned within the hour for at least 10 min"
                  f"{'' if not ac else f', {ac_bad / ac:.0%}'}).")
     if ac_bad:
         lines.append("  When premature, rain returned after: " + ", ".join(
@@ -423,7 +424,8 @@ def refresh(S, per, lines, lag_iem_s):
                     runs = []                           # (publication time, agrees)
                     r = T - timedelta(minutes=150) + timedelta(seconds=ph)
                     while r <= T + timedelta(minutes=45):
-                        avail = [f for f in frames if f + timedelta(seconds=lag) <= r + timedelta(seconds=FETCH_AFTER_START_S)]
+                        fetch_t = r + timedelta(seconds=FETCH_AFTER_START_S)
+                        avail = [f for f in frames if f <= fetch_t and f + timedelta(seconds=lag) <= fetch_t]  # production takes the newest label at or before now
                         if avail:
                             f = avail[-1]
                             runs.append((r + timedelta(seconds=DEPLOY_AFTER_START_S),
@@ -493,17 +495,20 @@ def reconstruct(S, name, lines, a=None, b=None):
 
 
 def main():
+    global P_YES
     study, fdir, out = sys.argv[1], sys.argv[2], sys.argv[3]
+    if "--p" in sys.argv:
+        P_YES = float(sys.argv[sys.argv.index("--p") + 1])
     S, fc_arch = load(study, fdir)
-    lags = [x for s in S["storms"].values() for x in s.get("n0q_lag_s", []) if 0 < x < 3600]
-    lines = ["# Radar and nowcasting research: findings (read-only)\n",
+    lags = [x for s in S["storms"].values() for x in s.get("n0q_lag_s", []) if -600 < x < 3600]
+    lines = [f"# Radar and nowcasting research: findings (read-only), decision threshold P >= {P_YES}\n",
              f"Storms: {', '.join(f'{n} ({s['frames']}/{s['frames_expected']} frames, {s['mrms']} MRMS)' for n, s in S['storms'].items())}.\n"]
     lead_skill(S, fc_arch, lines)
     per = transitions(S, lines, lags)
     refresh(S, per, lines, lags)
     if lags:
         lags.sort()
-        lines.append(f"IEM N0Q publication lag: median {st.median(lags) / 60:.1f} min, 90th percentile "
+        lines.append(f"IEM N0Q file time minus label time (negative = written before its label): median {st.median(lags) / 60:.1f} min, 90th percentile "
                      f"{lags[int(0.9 * len(lags))] / 60:.1f} min, n={len(lags)}.\n")
     if "--dec26" in sys.argv:
         reconstruct(S, "Dec 26", lines, datetime(2026, 12, 26, 17, tzinfo=UTC), datetime(2026, 12, 26, 23, tzinfo=UTC))
