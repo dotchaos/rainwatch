@@ -216,7 +216,12 @@ def run_storm(s, cfg, name, a, b):
                      "production members >= 0.02 / 0.20 in/h at each lead in LEADS; md: median member rate in/h"}
 
 
-def main():
+def main(only=None, tag="nowcast_study"):
+    """only: storm names to run (default all); tag: output name, so storms can be split across parallel runs."""
+    global OUT, PRIOR, STORMS
+    OUT, PRIOR = Path(f"{tag}.json"), Path(f"data/{tag}.json")
+    if only:
+        STORMS = [x for x in STORMS if x[0] in only]
     cfg = Config()
     s = session("rainwatch nowcast research (github.com/dotchaos/rainwatch)")
     res = json.loads(PRIOR.read_text()) if PRIOR.exists() else {}
