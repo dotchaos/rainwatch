@@ -68,6 +68,12 @@ jobs:
           python -m replay.score replay_out.json $B --md replay_report.md --json replay_metrics.json > /dev/null
           python -m replay.scenarios replay_out.json --md replay_scenarios.md > /dev/null
           cat replay_report.md replay_scenarios.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Print the report and metrics (readable from the run log, where artifacts can't be fetched)
+        run: |
+          cat replay_report.md replay_scenarios.md
+          echo "::group::replay_metrics.json"; cat replay_metrics.json; echo; echo "::endgroup::"
+          python -m replay.scenarios replay_out.json --record --md /dev/null > /dev/null
+          for f in replay/fixtures/*.json; do echo "::group::$f"; cat "$f"; echo; echo "::endgroup::"; done
       - uses: actions/upload-artifact@v4
         with:
           name: replay-report
