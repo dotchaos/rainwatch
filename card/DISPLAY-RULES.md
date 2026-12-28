@@ -27,6 +27,9 @@ something distinct and useful; nothing is repeated across blocks.
   radar nowcast supports it, has a bounded window and is visibly a forecast ("Heavy rain likely here by 10 AM ·
   radar forecast").
 - Live radar, observation timestamps and the freshness safeguards stay. No echo does not establish dry conditions.
+- **One coherent statement:** where a fresh radar frame (now.json, else the card's own; at most 20 minutes old)
+  contradicts the forecast's condition, the frame wins: "Light rain" over a "Heavy rain" forecast; "No rain
+  showing on radar" when it shows no echo. A stale frame drives no observation, radar forecast or advice.
 - The five-minute radar awareness is integrated here as it becomes available.
 - The radar/model disagreement note sits here: it is about the next hours.
 
@@ -35,7 +38,8 @@ A conditional precaution, not a clothing forecast. Readouts:
 - **Take rain gear.** Rain gear is warranted now.
 - **Take rain gear if out past {time}.** Not needed now, warranted later inside the six hours. The time follows the
   source: a clock time only from hourly data, a part of day from a model period.
-- **Consider waiting.** Heavy rain is imminent or underway.
+- **Consider waiting**, added to the rain gear line, only for credible immediate heavy rain: heavy at the block on
+  a fresh radar frame, or a fresh radar nowcast hour (now or next) that is heavy. A model period never makes it.
 
 Rules:
 - The block is omitted when no useful precaution exists.
@@ -52,11 +56,16 @@ The shape of the whole local calendar day, where supported:
 - subsequent rounds;
 - meaningful dry breaks, or that their timing is uncertain;
 - high and low;
-- the day's expected rainfall ("About 0.4″ today").
+- rain measured so far today, labelled as observed ("0.5″ so far today at the Mint gauge, through 11 AM"), and the
+  forecast for the rest of the day ("About 0.2″ more today"). The engine's Today figure runs from now to midnight, so it
+  is never called the day's total; after the rain ends the measured amount stays.
 
 Rules:
 - Always the calendar day, even when a distinct storm arrives tonight. Today's total is labelled as today's; the
   event's accumulation belongs to Next event.
+- In order: rain so far, rain now, each later round with its peak where it lies, possible rain after, dry breaks or
+  their uncertainty. A model period already under way has no start time ("heaviest through about 1 PM").
+- Hours with no forecast are named ("No forecast this evening"), never described as dry.
 - No timing precision beyond the source. No evening switch to "Tonight".
 - The forecast evidence for today's rain sits here, collapsed.
 - **Rain return:** a next round's window starts no earlier than the end of the current rain. This fixes the
@@ -75,15 +84,18 @@ Qualifying developments:
 Definitions:
 - **Wet day:** measurable rain by the established classifications and daily forecasts. Possible rain alone does
   not make a day wet.
-- **Prevailing pattern:** recent observed weather where the card carries it (`recentDays`), today's forecast and
-  the outlook. Previous forecasts are never described as observed conditions.
-  The engine does not yet supply `recentDays`; until it does, the live card judges the pattern from today and the
-  outlook, so dry weather returning after a wet spell that ended yesterday is not recognised.
+- **Prevailing pattern:** recent observed weather (`recentDays`: the Mint gauge's last three local days, from the
+  archived hourly totals; wet at 0.01″ or more, dry only with 22+ reported hours, otherwise unknown), rain measured
+  today, today's forecast and the outlook. Previous forecasts are never described as observed conditions.
+- **Unknown is not dry:** a day with unknown hours, no daily amount or an unknown observation is neither wet nor dry,
+  so it can neither make dry weather return nor count as a dry day before rain.
 
 Rules:
 - A temporary lull in today's rain is not an event; more of the same does not qualify.
 - Midnight is not an eligibility boundary: a distinct storm arriving tonight qualifies.
-- Say the event's timing, duration, peak intensity and total accumulation as applicable.
+- Say the event's timing, duration, peak intensity and total accumulation as applicable. A total that stops short of
+  the event's end says how far it goes ("the total covers rain through the end of Thursday only"), in Next event and
+  in Looking ahead ("Included in 2.8″ total through Thu"); no full-event total is invented.
 - Never duplicate Today. Never present an improvement as an all-clear.
 - When several qualify, the earliest is shown.
 
