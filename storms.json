@@ -1241,24 +1241,162 @@
     "partial": 1,
     "no_forecast": 0
    }
+  },
+  {
+   "start": "2026-12-28T15:00:00+00:00",
+   "end": "2026-12-28T17:00:00+00:00",
+   "total": 0.29,
+   "peak_t": "2026-12-28T17:00:00+00:00",
+   "peak": 0.19,
+   "heavy": false,
+   "missing_hours": 0,
+   "done": false,
+   "leads": [
+    {
+     "lead_h": 24,
+     "status": "ok",
+     "issued": "2026-12-27T14:11:06.149964+00:00",
+     "valid_until": "2026-12-30T15:00:00+00:00",
+     "onset_err_h": 3.0,
+     "onset_called": true,
+     "peak_err_h": 1.0,
+     "peak_pred": 0.137,
+     "total_pred": 0.776,
+     "p_heavy": 0.336,
+     "threshold": "correct no",
+     "threshold_runs": [
+      41,
+      122
+     ],
+     "p_heavy_hour_max": 0.02,
+     "inside": {
+      "onset": true,
+      "peak_t": false,
+      "peak": true,
+      "total": false
+     }
+    },
+    {
+     "lead_h": 12,
+     "status": "ok",
+     "issued": "2026-12-28T02:01:29.896719+00:00",
+     "valid_until": "2026-12-31T03:00:00+00:00",
+     "onset_err_h": 3.0,
+     "onset_called": true,
+     "peak_err_h": 1.0,
+     "peak_pred": 0.142,
+     "total_pred": 0.632,
+     "p_heavy": 0.303,
+     "threshold": "correct no",
+     "threshold_runs": [
+      37,
+      122
+     ],
+     "p_heavy_hour_max": 0.02,
+     "inside": {
+      "onset": false,
+      "peak_t": false,
+      "peak": true,
+      "total": false
+     }
+    },
+    {
+     "lead_h": 6,
+     "status": "ok",
+     "issued": "2026-12-28T08:06:22.977538+00:00",
+     "valid_until": "2026-12-31T09:00:00+00:00",
+     "onset_err_h": 3.0,
+     "onset_called": true,
+     "peak_err_h": 4.0,
+     "peak_pred": 0.116,
+     "total_pred": 0.64,
+     "p_heavy": 0.254,
+     "threshold": "correct no",
+     "threshold_runs": [
+      31,
+      122
+     ],
+     "p_heavy_hour_max": 0.025,
+     "inside": {
+      "onset": false,
+      "peak_t": false,
+      "peak": true,
+      "total": false
+     }
+    },
+    {
+     "lead_h": 3,
+     "status": "ok",
+     "issued": "2026-12-28T11:10:01.414093+00:00",
+     "valid_until": "2026-12-31T12:00:00+00:00",
+     "onset_err_h": 3.0,
+     "onset_called": true,
+     "peak_err_h": 2.0,
+     "peak_pred": 0.121,
+     "total_pred": 0.642,
+     "p_heavy": 0.23,
+     "threshold": "correct no",
+     "threshold_runs": [
+      28,
+      122
+     ],
+     "p_heavy_hour_max": 0.025,
+     "inside": {
+      "onset": false,
+      "peak_t": false,
+      "peak": true,
+      "total": false
+     }
+    },
+    {
+     "lead_h": 1,
+     "status": "ok",
+     "issued": "2026-12-28T13:12:11.604120+00:00",
+     "valid_until": "2026-12-31T14:00:00+00:00",
+     "onset_err_h": 3.0,
+     "onset_called": true,
+     "peak_err_h": 2.0,
+     "peak_pred": 0.13,
+     "total_pred": 0.671,
+     "p_heavy": 0.246,
+     "threshold": "correct no",
+     "threshold_runs": [
+      30,
+      122
+     ],
+     "p_heavy_hour_max": 0.057,
+     "inside": {
+      "onset": false,
+      "peak_t": false,
+      "peak": true,
+      "total": false
+     }
+    }
+   ],
+   "coverage": {
+    "scored": 5,
+    "rejected": 0,
+    "partial": 0,
+    "no_forecast": 0
+   }
   }
  ],
  "range_coverage": {
   "onset": [
-   16,
-   39
+   17,
+   44
   ],
   "peak_t": [
    29,
-   38
+   43
   ],
   "peak": [
-   13,
-   38
+   18,
+   43
   ],
   "total": [
    18,
-   38
+   43
   ]
  },
  "archive_start": "2026-11-13T18:47:54.564415+00:00"
