@@ -256,6 +256,8 @@ export interface Headline {
 /** Steady rain in a period: some hour with the engine's interval-average intensity (rainHours), as opposed to rain
  *  that is only likely at some time in a long model period (occurrence) with an average below measurable. */
 const steady = (s: Scenario, p: Period) => { for (let h = Math.floor(p.start); h < p.end; h++) if (intensityAt(s, h) > 0) return true; return false; };
+/** The longest possible-rain gap after which rain that resumes still counts as the same pattern (hours). */
+const RESUME_GAP_H = 3;
 const RANK: Record<PeriodClass, number> = { unknown: -1, dry: 0, possible: 1, light: 2, moderate: 3, heavy: 4 };
 /** The forecast total for today's calendar day (the daily row `Today`), shown only with its label (Dec 28). */
 export function todayTotal(s: Scenario): number | null {
@@ -298,6 +300,16 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
     if (WET.includes(ps[w].cls) && steady(s, ps[w])) {
       let k = w; while (k + 1 <= j && WET.includes(ps[k + 1].cls) && steady(s, ps[k + 1])) k++;
       if (k < j) { continues = { a: ps[k].end, b: ps[j].end }; j = k; }
+    }
+    // rain that resumes after a short possible-rain gap (Dec 28, 9 AM: observed rain until 10 AM, an hour the radar
+    // nowcast leaves near zero, then model rain from 11 AM to Friday) is the same pattern, not a new event: it is
+    // reported as the rain at times after the event, never left out of Next rain
+    if (!continues && WET.includes(ps[j].cls)) {
+      let g = j; while (next(g, c => c === 'possible')) g++;
+      if (g > j && ps[g].end - ps[j].end <= RESUME_GAP_H && next(g, c => WET.includes(c))) {
+        let k = g + 1; while (next(k, c => WET.includes(c))) k++;
+        continues = { a: ps[j].end, b: ps[k].end };
+      }
     }
   }
   const run = ps.slice(i, j + 1), a = run[0].start, b = run[run.length - 1].end;
@@ -423,7 +435,8 @@ export function dryWindows(s: Scenario, n: NextRain): { line: string | null; evi
   if (!first) return { line: null, evidence: null };
   const res: number[] = [];
   for (let h = Math.max(Math.ceil(first.start), Math.ceil(n.from)); h < Math.min(endToday, n.to); h++) if (coarseAt(s, h)) {
-    const iv = (s.rainBlocks ?? []).find(b => (b.blockStartHour ?? b.startHour) <= h && h < (b.blockEndHour ?? b.endHour));
+    // the model period holding the hour (a radar hour can share a partial model block's span: Dec 28 9 AM)
+    const iv = (s.rainBlocks ?? []).find(b => b.res > 1 && (b.blockStartHour ?? b.startHour) <= h && h < (b.blockEndHour ?? b.endHour));
     res.push(iv?.res ?? 3);
   }
   if (!res.length) return { line: null, evidence: null };

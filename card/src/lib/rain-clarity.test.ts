@@ -12,7 +12,7 @@ import { WeatherCard } from '../components/WeatherCard';
 import { scenarios } from '../data/scenarios';
 import { fiveDays, hourDepiction, hourlyIcon, periodClass, rainClass } from './derive';
 import { dryStatement, dryWindows, headline, nextRain } from './nextrain';
-import { A, B, D, DEC28, DEC28_NOW, S } from './nextrain-cases';
+import { A, B, D, DEC28, DEC28_9AM, DEC28_9AM_NOW, DEC28_NOW, S } from './nextrain-cases';
 import { goingOutside } from './today';
 
 const ICON = { dry: null, possible: 'possible-rain', light: 'light-rain', moderate: 'moderate-rain', heavy: 'heavy-rain', unknown: 'unknown' } as const;
@@ -155,5 +155,18 @@ describe('regression shapes', () => {
   it('Going outside lists the change before the call: usual clothes now, a jacket from 2 AM, boots from 5 AM (Nov 18)', () => {
     expect(goingOutside(S())).toMatchObject({ label: 'Rain boots', detail: 'From 5 AM today', now: { label: 'Usual clothes' },
                                               then: { label: 'Rain jacket', detail: 'From 2 AM today' } });
+  });
+});
+
+describe('Dec 28, 9:00 AM live card: rain resuming after a short gap', () => {
+  const s = DEC28_9AM(), n = nextRain(s, DEC28_9AM_NOW), h = headline(s, n)!;
+  it('keeps the observed rain as the event and reports the rain that resumes', () => {
+    expect(h.text).toBe('Light rain continuing');
+    expect(h.summary).toBe('Until 10 AM');
+    expect(h.continues).toBe('Rain at times through Friday, with heavier periods.');
+    expect(h.through).toBeGreaterThan(90);
+  });
+  it('names the model periods, not the radar hour, in the dry-break note', () => {
+    expect(dryWindows(s, n).evidence).toBe('Today’s forecast comes in 3- to 6-hour periods, so a dry break inside a period can’t be placed.');
   });
 });

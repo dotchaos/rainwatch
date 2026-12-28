@@ -7,6 +7,7 @@ import type { Scenario } from '../types';
 import nov29 from '../../scenarios/nextrain/nov29-1144.json';
 import nov24 from '../../scenarios/nextrain/nov24-reconstructed.json';
 import dec28 from '../../scenarios/nextrain/dec28-0714.json';
+import dec28am from '../../scenarios/nextrain/dec28-0900.json';
 import { ageCard, elapsedHours } from './derive';
 import { stormWedNight } from './cases';
 import nov18 from '../../scenarios/near-term/nov18_storm_0014.json';
@@ -90,3 +91,7 @@ export const S = () => ({ ...stormWedNight(), rainSignals: nov18.rainSignals } a
  *  the 6:58 AM card it reproduces (see its provenance note). */
 export const DEC28 = () => structuredClone(dec28) as unknown as Scenario;
 export const DEC28_NOW = Date.parse('2026-12-28T15:14:00Z');
+/** The 9:00 AM Dec 28 live card (rebuilt from the archived runs, with the live radar observation): observed light rain
+ *  until 10 AM, an hour the nowcast leaves near zero, then model rain from 11 AM through Friday. */
+export const DEC28_9AM = () => structuredClone(dec28am) as unknown as Scenario;
+export const DEC28_9AM_NOW = Date.parse('2026-12-28T17:05:00Z');
