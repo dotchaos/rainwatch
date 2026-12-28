@@ -188,10 +188,31 @@ class Nowcast:
     coverage: float = 0.0                     # fraction of view with echoes >= 15 dBZ
 
 
-def run(frames: list[Frame], lat: float, lon: float, max_h: float,
-        steering: tuple[float, float] | None = None) -> Nowcast:
-    if not frames:
-        return Nowcast(None, Motion(reason="no radar frames"), status="radar unavailable")
+@dataclass
+class Steps:
+    """The nowcast before it is summed into clock hours: the motion, and the rain rate along each member's upstream
+    sample path at every 5-minute lead. Shared by `run` (which sums it into hours) and the replay gate (which scores
+    it lead by lead), so both see the same production numbers."""
+    motion: Motion
+    times: list[datetime]
+    t0: datetime
+    dbz_now: float | None
+    coverage: float
+    no_echo: bool
+    n_steps: int = 0
+    R: np.ndarray | None = None               # (n_ext, positions) rate in/h along each sample path, by 5-min lead
+    centre: list[tuple[int, int]] = field(default_factory=list)   # (row, col) of the central path, first n_steps leads
+    extrapolated: bool = False                # False: echoes present but motion unknown, so no forecast
+
+    def rates(self, k: int) -> np.ndarray:
+        """Member rates (in/h) at lead k * STEP_MIN: positions x timing shifts x intensity factors, as `run` uses."""
+        shifts = np.array(TIME_SHIFTS_MIN) // STEP_MIN
+        idx = np.clip(k - shifts, 0, self.R.shape[0] - 1)
+        return (np.array(INTENSITY_FACTORS)[:, None, None] * self.R[idx][None]).ravel()
+
+
+def steps(frames: list[Frame], lat: float, lon: float, max_h: float,
+          steering: tuple[float, float] | None = None) -> Steps:
     L = frames[-1]
     r0, c0 = L.rc(lat, lon)
     h, w = L.dbz.shape
@@ -204,24 +225,19 @@ def run(frames: list[Frame], lat: float, lon: float, max_h: float,
     motion = estimate_motion(frames, lat)
     if coverage >= 0.0005:
         motion = check_steering(motion, steering, lat, L.dx)
-    times = [f.time for f in frames]
-    t0 = L.time
+    out = Steps(motion, [f.time for f in frames], L.time, dbz_now, coverage, coverage < 0.0005)
+    if not motion.known and not out.no_echo:
+        return out
 
     rate = rate_in_per_hr(L.dbz)
-    no_echo = coverage < 0.0005
-    if not motion.known and not no_echo:
-        return Nowcast(None, motion, times, dbz_now,
-                       status=f"echoes present but {motion.describe()}; no extrapolation", coverage=coverage)
-
     px_km = L.dx * KM_PER_DEG
     offs = _offsets()
     n_steps = int(max_h * 60 / STEP_MIN)
-    end = t0 + timedelta(minutes=n_steps * STEP_MIN)
     # Rate along each upstream sample path, extended so timing-shifted members have data.
     max_shift = max(abs(x) for x in TIME_SHIFTS_MIN) // STEP_MIN
     n_ext = n_steps + max_shift
     R = np.zeros((n_ext, len(offs)))
-    path_dbz: dict[datetime, list[float]] = {}
+    centre = []
     for k in range(n_ext):
         lead = k * STEP_MIN
         rad_px = radius_km(lead) / px_km
@@ -232,8 +248,28 @@ def run(frames: list[Frame], lat: float, lon: float, max_h: float,
         inside = (rr >= 0) & (rr < h) & (cc >= 0) & (cc < w)
         R[k] = np.where(inside, rate[rri, cci], 0.0)
         if k < n_steps:
-            hk = hour_floor(t0 + timedelta(minutes=lead))
-            path_dbz.setdefault(hk, []).append(float(np.nan_to_num(L.dbz[rri[0], cci[0]], nan=-99)))
+            centre.append((int(rri[0]), int(cci[0])))
+    out.n_steps, out.R, out.centre, out.extrapolated = n_steps, R, centre, True
+    return out
+
+
+def run(frames: list[Frame], lat: float, lon: float, max_h: float,
+        steering: tuple[float, float] | None = None) -> Nowcast:
+    if not frames:
+        return Nowcast(None, Motion(reason="no radar frames"), status="radar unavailable")
+    st = steps(frames, lat, lon, max_h, steering)
+    L, motion, times, t0, dbz_now, coverage, no_echo = frames[-1], st.motion, st.times, st.t0, st.dbz_now, st.coverage, st.no_echo
+    if not st.extrapolated:
+        return Nowcast(None, motion, times, dbz_now,
+                       status=f"echoes present but {motion.describe()}; no extrapolation", coverage=coverage)
+
+    n_steps, R = st.n_steps, st.R
+    n_ext = R.shape[0]
+    end = t0 + timedelta(minutes=n_steps * STEP_MIN)
+    path_dbz: dict[datetime, list[float]] = {}
+    for k, (r, c) in enumerate(st.centre):
+        hk = hour_floor(t0 + timedelta(minutes=k * STEP_MIN))
+        path_dbz.setdefault(hk, []).append(float(np.nan_to_num(L.dbz[r, c], nan=-99)))
     # Members = 49 positions x timing shifts x intensity factors. A positive shift means the
     # rain arrives that many minutes later than straight extrapolation says.
     shifts = np.array(TIME_SHIFTS_MIN) // STEP_MIN

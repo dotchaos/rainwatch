@@ -111,6 +111,8 @@
 .narrative-case h3{font-size:13px;font-weight:600;margin:0 0 8px;min-height:34px}
 /* Event-first hero (v0.26, compact): the existing hero's type scale; the total is the one large figure */
 .event-hero .now-cond{margin-left:4px}
+.now-radar{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:14px;font-weight:600;color:#0a5bd3;text-decoration:none}
+.now-radar:hover,.now-radar:focus-visible{text-decoration:underline}
 .now-hilo{margin-left:auto;font-size:13px;color:#53636c;font-weight:600;white-space:nowrap}
 .event-label{margin-top:26px;font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#5c6b74}
 .event-hero .headline{margin:8px 0 6px}

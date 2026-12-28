@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 
 from . import intervals, native, shading
 from .sources.conditions import PRECIP_ICONS, Conditions, describe, precip_type
+from .sources.nws import radar_loop_url
 
 HORIZON = 72
 RAIN_ANY_P, RAIN_BOOTS_P, SANDBAGS_P = 0.5, 0.20, 0.10
@@ -791,7 +792,10 @@ def build(report: dict, cond: Conditions, cfg, now: datetime, ens=None,
         "startDay": local0.strftime("%a"), "startHourLocal": local0.hour, "hazard": hazard,
         "startDate": local0.date().isoformat(),     # v0.26: the local date of hour 0, so the card can name event dates
         "current": {"temperatureF": round(temps[0]) if temps[0] is not None else None, "condition": words0,
-                    "icon": icon0, "highF": round(td["hi"]) if td else None, "lowF": round(td["lo"]) if td else None},
+                    "icon": icon0, "highF": round(td["hi"]) if td else None, "lowF": round(td["lo"]) if td else None,
+                    # one tap to the live radar loop, centred on this place (Dec 27, five-minute awareness step 1):
+                    # only for the site profile, which runs the radar nowcast and lies inside the NWS mosaic
+                    **({"radarUrl": radar_loop_url(cfg.lat, cfg.lon)} if cfg.site else {})},
         "hourly": hourly, "days": day_rows,
         # what is happening now (radar, gauge): words only, never the forecast (v0.17)
         **({"observedNow": {"rainingNow": report["now_obs"]["raining_now"], "recentRain": report["now_obs"]["recent_rain"]}}
