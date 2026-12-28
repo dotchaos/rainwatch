@@ -174,7 +174,8 @@ jobs:
           echo "::error::could not save archive after 5 attempts"; exit 1
 
       - name: Flag the run as failed if the page could not be published
-        if: steps.deploy.outcome == 'failure' && steps.deploy2.outcome != 'success'
+        # neither attempt succeeded (failed, or never ran because an earlier step stopped it): the run reports failure
+        if: always() && steps.deploy.outcome != 'success' && steps.deploy2.outcome != 'success'
         run: |
           echo "::error::Page was not published (both attempts failed); archive was still saved."
           exit 1

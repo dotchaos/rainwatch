@@ -1,0 +1,40 @@
+name: watchdog
+# Independent of the tick chain (five-minute cycle, plan step 3): when no tick is running or queued, the chain has
+# stopped, and this restarts it; when nothing has published for 20 minutes, it asks for a full run. It runs on
+# GitHub's scheduler, which fires here irregularly but independently of the chain (scheduled runs are recorded on
+# this repo), and on demand. It never cancels a running chain.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Restart a stopped tick chain; ask for a full run when publishing is overdue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          R: ${{ github.repository }}
+        run: |
+          active=$(gh api "repos/$R/actions/workflows/tick.yml/runs?per_page=10" \
+            --jq '[.workflow_runs[] | select(.status=="in_progress" or .status=="queued" or .status=="waiting" or .status=="pending" or .status=="requested")] | length')
+          last=$(gh api "repos/$R/actions/workflows/update.yml/runs?status=success&per_page=1" --jq '.workflow_runs[0].updated_at // empty')
+          age=$(( $(date +%s) - $(date -d "${last:-1970-01-01T00:00:00Z}" +%s) ))
+          echo "tick runs active: $active; last successful update: ${last:-none} (${age}s ago)"
+          if [ "$active" = 0 ]; then
+            echo "::warning::tick chain stopped; restarting it"
+            for i in 1 2 3 4 5; do gh workflow run tick.yml -R "$R" --ref main && break; sleep $((i * 10)); done
+          fi
+          if [ $age -gt 1200 ]; then
+            echo "::warning::nothing published for ${age}s; asking for a full run"
+            gh workflow run update.yml -R "$R" --ref main -f mode=full || true
+          fi
