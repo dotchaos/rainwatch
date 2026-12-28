@@ -249,6 +249,10 @@ export interface Headline {
   /** Possible rain before a model-derived event (Dec 28 review): "Rain possible before 10 AM." Its own line, so the
    *  headline names the rain itself. */
   onset: string | null;
+  /** The next round after a short possible-rain gap (Dec 28, 9 AM review): when rain returns and how heavy, at native
+   *  resolution: "Moderate rain returns between 10 AM and 1 PM." (the model period it starts in); a radar hour keeps its
+   *  clock time ("Light rain returns from 11 AM."). */
+  resumes: string | null;
   /** Where the event's evidence ends: the end of the rain at times after it, else the event's end (Dec 28 review). */
   through: number;
 }
@@ -295,6 +299,7 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   // event from Monday's onset to Friday's end. The event ends with its steady rain (the engine's interval-average
   // intensity); occurrence-only rain after it is reported separately ("Then on and off through Friday afternoon").
   let continues: { a: number; b: number } | null = null;
+  let resumeAt: number | null = null;
   {
     const w = m >= 0 ? m : i;
     if (WET.includes(ps[w].cls) && steady(s, ps[w])) {
@@ -309,6 +314,7 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
       if (g > j && ps[g].end - ps[j].end <= RESUME_GAP_H && next(g, c => WET.includes(c))) {
         let k = g + 1; while (next(k, c => WET.includes(c))) k++;
         continues = { a: ps[j].end, b: ps[k].end };
+        resumeAt = ps[g + 1].start;
       }
     }
   }
@@ -407,8 +413,18 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
     const until = far(last) ? fullDay[dayName(s, last)] : partPhrase(s, last, last + 1, n.from);
     cont = `Rain at times through ${until}${strongest > Math.max(...wet.map(p => RANK[p.cls])) ? ', with heavier periods' : ''}.`;
   }
+  let resumes: string | null = null;
+  if (resumeAt !== null) {
+    // the model period the next round starts in (a partial block keeps its full span), else the radar hour
+    const r0 = resumeAt, blk = coarseAt(s, Math.floor(r0))
+      ? (s.rainBlocks ?? []).find(x => x.res > 1 && (x.blockStartHour ?? x.startHour) <= r0 && r0 < (x.blockEndHour ?? x.endHour)) : undefined;
+    const ra = blk ? (blk.blockStartHour ?? blk.startHour) : r0, rb = blk ? (blk.blockEndHour ?? blk.endHour) : r0 + 1;
+    const top = ps.filter(p => p.end > r0 && p.start < rb && WET.includes(p.cls)).reduce<PeriodClass>((x, p) => RANK[p.cls] > RANK[x] ? p.cls : x, 'light');
+    const when = far(ra) ? partPhrase(s, ra, rb, n.from) : blk ? betweenText(s, ra, rb, n.from) : `from ${clockAtFrac(s, r0)}`;
+    resumes = `${CLASS_NAME[top]} returns ${when}.`;
+  }
   return { text, summary: [range, shown === null ? '' : amountText(shown)].filter(Boolean).join(' · '),
-           start: a, end: b, cls, heaviest, continues: cont, today, onset: onsetLine, through: continues?.b ?? b };
+           start: a, end: b, cls, heaviest, continues: cont, today, onset: onsetLine, resumes, through: continues?.b ?? b };
 }
 
 /** A useful dry stretch (spec section 10; Nov 30): the first run of engine-dry periods of at least DRY_STRETCH_MIN_H

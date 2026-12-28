@@ -163,8 +163,16 @@ describe('Dec 28, 9:00 AM live card: rain resuming after a short gap', () => {
   it('keeps the observed rain as the event and reports the rain that resumes', () => {
     expect(h.text).toBe('Light rain continuing');
     expect(h.summary).toBe('Until 10 AM');
+    expect(h.resumes).toBe('Moderate rain returns between 10 AM and 1 PM.');
     expect(h.continues).toBe('Rain at times through Friday, with heavier periods.');
     expect(h.through).toBeGreaterThan(90);
+  });
+  it('reads in order: current rain and its easing, the next round, today’s total, the pattern through Friday', () => {
+    const html = renderToString(createElement(WeatherCard, { scenario: s, nowMs: DEC28_9AM_NOW } as never)).replace(/&#x27;|&#39;/g, "'");
+    const at = (x: string) => { const k = html.indexOf(x); expect(k, x).toBeGreaterThan(-1); return k; };
+    const order = ['Light rain continuing', 'Until 10 AM', 'Moderate rain returns between 10\u00a0AM and 1\u00a0PM.',
+                   'Today’s total: about 0.5″', 'Rain at times through Friday, with heavier periods.'].map(at);
+    expect([...order].sort((x, y) => x - y)).toEqual(order);
   });
   it('names the model periods, not the radar hour, in the dry-break note', () => {
     expect(dryWindows(s, n).evidence).toBe('Today’s forecast comes in 3- to 6-hour periods, so a dry break inside a period can’t be placed.');

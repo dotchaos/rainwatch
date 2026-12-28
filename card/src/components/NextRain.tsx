@@ -54,6 +54,7 @@ export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
     {hl ? <><p className="nr-headline">{hl.text}</p>{hl.summary && <p className="nr-summary">{nowrapRange(hl.summary)}</p>}
         {hl.heaviest && <p className="nr-heaviest">{hl.heaviest}</p>}
         {hl.onset && <p className="nr-onset">{hl.onset}</p>}
+        {hl.resumes && <p className="nr-resumes">{hl.resumes.replace(/ (AM|PM)/g, "\u00a0$1")}</p>}
         {hl.today && <p className="nr-today">{hl.today}</p>}
         {hl.continues && <p className="nr-continues">{hl.continues}</p>}
         {dry?.line && <p className={hl.continues ? 'nr-drystretch nr-after' : 'nr-drystretch'}>{nowrapRange(dry.line)}</p>}</>
