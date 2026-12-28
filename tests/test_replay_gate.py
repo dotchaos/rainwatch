@@ -41,26 +41,25 @@ def test_cached_frames_decode_to_the_identical_array():
     assert (cache.encode(radar.decode(codes)) == codes).all()
 
 
-def test_replay_carries_state_from_one_frame_to_the_next(tmp_path, monkeypatch):
+def test_replay_carries_state_from_one_frame_to_the_next(tmp_path):
     frames = blob_frames(NOW, n=10)
     np.savez_compressed(tmp_path / "dec26.npz", times=np.array([int(f.time.timestamp()) for f in frames]),
                         codes=np.stack([cache.encode(f.dbz) for f in frames]),
                         west=np.array([f.west for f in frames]), north=np.array([f.north for f in frames]),
                         steering=np.array(json.dumps({NOW.replace(minute=0).isoformat(): [270.0, 45.0]})))
-    seen, production = [], gate.step
-
-    def stateful(fr, steer, state, cfg):
-        seen.append(state)
-        st, _ = production(fr, steer, state, cfg)
-        return st, (state or 0) + 1
-
-    monkeypatch.setattr(gate, "step", stateful)
     out = gate.replay_storm("Dec 26", str(tmp_path))
     assert out["role"] == "regression" and out["frames"] == 10
-    assert len(out["issues"]) == 10 + 6          # frames every 5 min, then 30 min of lookback after the last
-    assert seen == [None] + list(range(1, len(seen)))
-    rec = out["issues"][NOW.isoformat()]
-    assert len(rec["pw"]) == 25 and rec["m"][0] is True
+    assert set(out["variants"]) == {"production"} and out["issues"] == out["variants"]["production"]
+    prod = out["variants"]["production"]
+    assert len(prod) == 10 + 6          # frames every 5 min, then 30 min of lookback after the last
+    rec = prod[NOW.isoformat()]
+    assert len(rec["pw"]) == 25 and rec["m"][0] is True and rec["c"][0] is True
+    # production: each frame on its own, so the motion used is the frame's own estimate
+    assert all(r["m"][:5] == r["c"] for r in prod.values())
+    # the comparison grid carries motion between frames (gate-only): a steady band is refined, not replaced
+    grid = gate.replay_storm("Dec 26", str(tmp_path), grid=True)["variants"]["a45-w-mid"]
+    ks = sorted(grid)
+    assert any(grid[k]["m"][3] != grid[k]["c"][3] for k in ks[1:10])
 
 
 def test_roles_keep_regression_scenarios_out_of_tuning_and_holdout():

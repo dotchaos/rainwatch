@@ -41,7 +41,8 @@ jobs:
         with:
           path: replay/.cache/${{ steps.slug.outputs.s }}.npz
           key: replay-frames-v1-${{ steps.slug.outputs.s }}
-      - run: python -m replay.gate --storms "${{ matrix.storm }}" --workers 1 --out "part_${{ steps.slug.outputs.s }}.json"
+      # production, the stateless nowcast (before step 2) and the step 2 tuning grid, from one motion estimate per frame
+      - run: python -m replay.gate --storms "${{ matrix.storm }}" --workers 1 --grid --out "part_${{ steps.slug.outputs.s }}.json"
       - uses: actions/upload-artifact@v4
         with:
           name: replay-part-${{ steps.slug.outputs.s }}
@@ -67,10 +68,11 @@ jobs:
           B=""; [ -f replay/baseline.json ] && B="--baseline replay/baseline.json"
           python -m replay.score replay_out.json $B --md replay_report.md --json replay_metrics.json > /dev/null
           python -m replay.scenarios replay_out.json --md replay_scenarios.md > /dev/null
-          cat replay_report.md replay_scenarios.md >> "$GITHUB_STEP_SUMMARY"
+          python -m replay.tune replay_out.json --md replay_tune.md > /dev/null
+          cat replay_tune.md replay_report.md replay_scenarios.md >> "$GITHUB_STEP_SUMMARY"
       - name: Print the report and metrics (readable from the run log, where artifacts can't be fetched)
         run: |
-          cat replay_report.md replay_scenarios.md
+          cat replay_tune.md replay_report.md replay_scenarios.md
           echo "::group::replay_metrics.json"; cat replay_metrics.json; echo; echo "::endgroup::"
           python -m replay.scenarios replay_out.json --record --md /dev/null > /dev/null
           for f in replay/fixtures/*.json; do echo "::group::$f"; cat "$f"; echo; echo "::endgroup::"; done
@@ -82,4 +84,5 @@ jobs:
             replay_metrics.json
             replay_report.md
             replay_scenarios.md
+            replay_tune.md
           retention-days: 30

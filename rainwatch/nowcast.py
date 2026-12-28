@@ -158,6 +158,13 @@ def check_steering(m: Motion, steering: tuple[float, float] | None, lat: float, 
             m.confidence = "low"
             return m
     # fall back to steering wind (cells move at roughly 0.8x the 700 hPa wind)
+    return steering_motion(steering, lat, dx)
+
+
+def steering_motion(steering: tuple[float, float], lat: float, dx: float) -> Motion:
+    """Echo motion from the 700 hPa wind: cells move at roughly 0.8x the wind, toward where it blows."""
+    frm, spd = steering
+    toward = (frm + 180) % 360
     sp = 0.8 * spd
     north, east = sp * math.cos(math.radians(toward)), sp * math.sin(math.radians(toward))
     px_km = dx * KM_PER_DEG
@@ -211,8 +218,22 @@ class Steps:
         return (np.array(INTENSITY_FACTORS)[:, None, None] * self.R[idx][None]).ravel()
 
 
+def estimate(frames: list[Frame], lat: float, steering: tuple[float, float] | None, coverage: float) -> Motion:
+    """This run's own motion estimate: radar tracking, checked against the 700 hPa wind when there are echoes."""
+    motion = estimate_motion(frames, lat)
+    if coverage >= 0.0005:
+        motion = check_steering(motion, steering, lat, frames[-1].dx)
+    return motion
+
+
+def coverage_of(f: Frame) -> float:
+    return float((np.nan_to_num(f.dbz, nan=-99) >= 15).mean())
+
+
 def steps(frames: list[Frame], lat: float, lon: float, max_h: float,
-          steering: tuple[float, float] | None = None) -> Steps:
+          steering: tuple[float, float] | None = None, candidate: Motion | None = None) -> Steps:
+    """`candidate`: a motion estimate already made for these frames (the replay gate shares one estimate between its
+    variants); None estimates it here, as production does."""
     L = frames[-1]
     r0, c0 = L.rc(lat, lon)
     h, w = L.dbz.shape
@@ -222,9 +243,7 @@ def steps(frames: list[Frame], lat: float, lon: float, max_h: float,
         win = L.dbz[max(ri - 2, 0):ri + 3, max(ci - 2, 0):ci + 3]
         dbz_now = float(np.nanmax(win)) if np.isfinite(win).any() else None
     coverage = float((np.nan_to_num(L.dbz, nan=-99) >= 15).mean())
-    motion = estimate_motion(frames, lat)
-    if coverage >= 0.0005:
-        motion = check_steering(motion, steering, lat, L.dx)
+    motion = candidate if candidate is not None else estimate(frames, lat, steering, coverage)
     out = Steps(motion, [f.time for f in frames], L.time, dbz_now, coverage, coverage < 0.0005)
     if not motion.known and not out.no_echo:
         return out
