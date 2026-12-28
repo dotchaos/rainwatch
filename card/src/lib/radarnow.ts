@@ -28,10 +28,11 @@ export function clock(s: Scenario, iso: string): string | null {
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }
 
-const AT: Record<Band, string> = { none: 'no rain showing at your block', light: 'light rain at your block',
-  moderate: 'moderate rain at your block', heavy: 'heavy rain at your block' };
+// a radar estimate for about 1.6 km around the block (rainwatch/now.py), not an observation of the street: "around"
+const AT: Record<Band, string> = { none: 'no rain showing around your block', light: 'light rain around your block',
+  moderate: 'moderate rain around your block', heavy: 'heavy rain around your block' };
 
-/** "Radar 11:40 AM: light rain at your block; heavy rain about 8 km south". Observed, with the frame's time; null
+/** "Radar 11:40 AM: light rain around your block; heavy rain about 8 km south". Observed, with the frame's time; null
  *  when there is no frame, it is older than RADAR_NOW_MAX_MIN on this device's clock, or the block is outside it.
  *  Never says dry or that rain is over: the radar can miss drizzle, so no echo reads "no rain showing". */
 export function radarNowLine(s: Scenario, rn: RadarNow | null | undefined, nowMs: number): string | null {

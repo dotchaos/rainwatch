@@ -27,9 +27,13 @@ something distinct and useful; nothing is repeated across blocks.
   radar nowcast supports it, has a bounded window and is visibly a forecast ("Heavy rain likely here by 10 AM ·
   radar forecast").
 - Live radar, observation timestamps and the freshness safeguards stay. No echo does not establish dry conditions.
-- **"At your block"** is the radar right over the block: the median of the 3x3 pixels around the point (about
-  1.6 km across), never the strongest pixel of a wider window. Stronger rain around it is reported as nearby
-  ("heavy rain about 2 km south").
+- **"Around your block"** is a radar estimate for about 1.6 km around the block (the median of the 3x3 pixels at the
+  point), not an observation of the street, and is worded as such ("light rain around your block"). It is never the
+  strongest pixel of a wider window; stronger rain around it is reported as nearby ("heavy rain about 2 km south").
+- **Newer observations supersede older radar hours:** once a now.json frame is newer than the card's own radar
+  frame, the card's current-hour radar forecast no longer speaks for now. A heavy radar forecast or "Consider
+  waiting" then needs heavy echo still around the block, or (for an approaching threat) the next radar hour heavy and
+  heavy echo observed nearby.
 - **One reading of now:** a fresh observation (now.json, at most 20 minutes old) sets Now's condition ("Heavy rain",
   or "No rain showing on radar"), Going outside and Today's opening clause; the forecast describes only what follows.
   A stale frame drives no observation, radar forecast or advice.
@@ -71,6 +75,8 @@ Rules:
   event's accumulation belongs to Next event.
 - In order: rain so far, rain now, each later round with its peak where it lies, possible rain after, dry breaks or
   their uncertainty. A model period already under way has no start time ("heaviest through about 1 PM").
+- Rain observed now where the forecast had none opens Today: "Heavy rain now, not in the last forecast; the forecast
+  has no more rain today."
 - Hours with no forecast are named ("No forecast this evening"), never described as dry.
 - No timing precision beyond the source. No evening switch to "Tonight".
 - The forecast evidence for today's rain sits here, collapsed.

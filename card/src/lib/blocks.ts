@@ -17,7 +17,7 @@ const SHORT_DAY: Record<string, string> = { Mon: 'Monday', Tue: 'Tuesday', Wed: 
 /* ---------------- Now ---------------- */
 export interface NowBlock {
   temp: string | null; icon: string; condition: string;
-  /** "Radar 9:40 AM: light rain at your block; heavy rain about 8 km south" (observation, with its frame time). */
+  /** "Radar 9:40 AM: light rain around your block; heavy rain about 8 km south" (observation, with its frame time). */
   observed: string | null;
   /** "Heavy rain likely here before 10 AM" (radar nowcast, hourly-resolved, bounded). Always shown as a forecast. */
   prediction: string | null;
@@ -42,6 +42,12 @@ export function cardRadarFresh(s: Scenario, nowMs?: number): boolean {
   const f = s.rainSignals?.radar?.frameTime, ms = nowMs ?? Date.parse(s.provenance?.generated ?? '');
   return Boolean(f) && Number.isFinite(ms) && (nowAt(s) === 0) && (ms - Date.parse(f!)) / 60000 <= 20;
 }
+/** A fresh now.json newer than the card's own radar frame: the radar has moved on since the last full run, so the
+ *  card's current-hour radar forecast no longer speaks for now (a band can have passed or changed course). */
+export function newerObservation(s: Scenario, rn: RadarNow | null | undefined, nowMs: number): RadarNow | null {
+  const fr = freshRadar(s, rn, nowMs), card = s.rainSignals?.radar?.frameTime;
+  return fr && (!card || Date.parse(fr.frameTime!) > Date.parse(card)) ? fr : null;
+}
 /** The freshest radar observation at the block: now.json when fresh, else the card's own frame when fresh. */
 export function freshRadar(_s: Scenario, rn: RadarNow | null | undefined, nowMs: number): RadarNow | null {
   const ok = (x: RadarNow | null | undefined) => x && x.frameTime && x.block && (nowMs - Date.parse(x.frameTime)) / 60000 <= 20 ? x : null;
@@ -53,8 +59,13 @@ export function freshRadar(_s: Scenario, rn: RadarNow | null | undefined, nowMs:
 /** An immediate development from the radar nowcast: only hourly-resolved (radar) hours, the current and the next,
  *  bounded by their own clock edges, from a fresh frame. Onset, strengthening to heavy, or easing to lighter rain
  *  (never to dry). */
-export function radarPrediction(s: Scenario, nowMs?: number): string | null {
+export function radarPrediction(s: Scenario, nowMs?: number, rn?: RadarNow | null): string | null {
   if (!cardRadarFresh(s, nowMs)) return null;
+  // superseded by a newer observation: only a heavy band that is still there (around the block or nearby) keeps a
+  // heavy forecast; anything else from the older run is dropped rather than contradict what the radar shows now
+  const nw = newerObservation(s, rn, nowMs ?? Date.parse(s.provenance?.generated ?? ''));
+  const stillHeavy = !nw || nw.block?.band === 'heavy' || nw.nearby?.band === 'heavy';
+  if (nw && !stillHeavy) return null;
   const h0 = nowAt(s), radarHour = (h: number) => (s.rainBlocks ?? []).some(b => b.src === 'radar' && b.startHour <= h && h < b.endHour);
   if (!s.rainBlocks || !radarHour(h0)) return null;
   const c0 = rainClass(s, h0), next = radarHour(h0 + 1) ? rainClass(s, h0 + 1) : null;
@@ -76,7 +87,7 @@ export function nowBlock(s: Scenario, rn: RadarNow | null | undefined, nowMs: nu
   // one reading of now: a fresh observation over the block sets the condition (Now, Going outside and Today agree)
   if (band && band !== 'none') { condition = `${cap(band)} rain`; icon = band === 'heavy' ? 'heavy-rain' : 'rain'; }
   else if (band === 'none' && RAINY.test(condition)) { condition = 'No rain showing on radar'; icon = 'overcast'; }
-  return { temp: deg(s.current.temperatureF), icon, condition, observed: obs, prediction: radarPrediction(s, nowMs), disagree: nearDisagreement(s) };
+  return { temp: deg(s.current.temperatureF), icon, condition, observed: obs, prediction: radarPrediction(s, nowMs, rn), disagree: nearDisagreement(s) };
 }
 
 /* ---------------- Going outside ---------------- */
@@ -92,8 +103,13 @@ export function precautions(s: Scenario, rn?: RadarNow | null, nowMs?: number): 
   const g = goingOutside(s), h0 = nowAt(s), ms = nowMs ?? Date.parse(s.provenance?.generated ?? '');
   if (g.level === 'heat') return [];
   const fr = freshRadar(s, rn, ms), band = fr?.block?.band;
-  const radarHeavy = cardRadarFresh(s, ms) && [h0, h0 + 1].some(h => !coarseAt(s, h)
-    && (s.rainBlocks ?? []).some(b => b.src === 'radar' && b.startHour <= h && h < b.endHour) && rainClass(s, h) === 'heavy');
+  const radarHour = (h: number) => !coarseAt(s, h) && (s.rainBlocks ?? []).some(b => b.src === 'radar' && b.startHour <= h && h < b.endHour)
+    && rainClass(s, h) === 'heavy';
+  // the card's radar hours count only while no newer observation has replaced them; after one, the current hour's
+  // old forecast never drives "Consider waiting" by itself: only a separate approaching threat does (the next radar
+  // hour heavy and heavy echo observed nearby now)
+  const nw = newerObservation(s, rn, ms);
+  const radarHeavy = cardRadarFresh(s, ms) && (nw ? radarHour(h0 + 1) && nw.nearby?.band === 'heavy' : radarHour(h0) || radarHour(h0 + 1));
   if (band === 'heavy' || radarHeavy) return [{ kind: 'wait', text: 'Consider waiting' }];
   if (band && band !== 'none') return [{ kind: 'gear', text: 'Take rain gear' }];
   if (g.level === 0) return [];
@@ -183,12 +199,21 @@ export function todayBlock(s: Scenario, nowMs?: number, rn?: RadarNow | null): T
   const dayStart = Math.max(0, b - 24);
   let pastWet = false; for (let h = dayStart; h < Math.floor(a); h++) if (WET.includes(rainClass(s, h))) pastWet = true;
   const amount = tt !== null && tt >= 0.01 && (wet.length || rs.some(r => r.kind === 'possible')) ? rest(tt) : null;
+  // the observation over the block now, when fresh: it speaks for now even where the forecast had no rain
+  const obsBand = freshRadar(s, rn, nowMs ?? Date.parse(s.provenance?.generated ?? ''))?.block?.band;
+  const forecastNow = rs[0] && rs[0].start <= a + 1e-9 && (rs[0].kind === 'wet' || rs[0].kind === 'possible');
+  const unforecast = obsBand && obsBand !== 'none' && !forecastNow ? `${cap(obsBand)} rain now, not in the last forecast` : null;
   if (!wet.length && !rs.some(r => r.kind === 'possible')) {
+    if (unforecast) {
+      const rest = unknown.length ? 'the rest of today is incomplete in the forecast' : 'the forecast has no more rain today';
+      return { text: [`${unforecast}; ${rest}.`, ...(unknownNote ? [unknownNote] : [])], temps, amount: null, observed, n, a, b };
+    }
     const lead = pastWet && !observed ? 'Rain earlier today; ' : '';
     const base = unknown.length ? `${d?.description ?? 'Forecast incomplete'}.` : `${sky(d?.description ?? 'Dry')}.`;
     return { text: [lead ? `${lead}${base[0].toLowerCase()}${base.slice(1)}` : base, ...(unknownNote ? [unknownNote] : [])], temps, amount: null, observed, n, a, b };
   }
   const clauses: string[] = [];
+  if (unforecast) clauses.push(unforecast);
   if (pastWet && !observed && !(wet[0] && wet[0].start <= a + 1e-9)) clauses.push('Rain earlier today');
   if (!wet.length) { const p = rs.find(r => r.kind === 'possible')!; clauses.push(`${clauses.length ? 'rain' : 'Rain'} possible ${partPhrase(s, p.start, p.end, a)}`); }
   // the day's peak (moderate or heavy), said inside the round it belongs to, in order
