@@ -35,13 +35,6 @@ export function dbzBand(dbz: number | null | undefined): 'none' | 'light' | 'mod
   return r >= HEAVY_IN ? 'heavy' : r >= LIGHT_MAX ? 'moderate' : 'light';
 }
 
-/** The observation from the card's own radar reading (full run) when no fresher now.json is available. */
-function cardRadar(s: Scenario): RadarNow | null {
-  const r = s.rainSignals?.radar;
-  if (!r || !r.frameTime) return null;
-  const band = dbzBand(r.dbz ?? (r.rainingNow === false ? 0 : null));
-  return band ? { generated: r.frameTime, frameTime: r.frameTime, fresh: true, block: { dbz: r.dbz ?? null, band }, nearby: null, nearKm: 25 } : null;
-}
 
 /** The card's own radar frame is fresh on this clock (the engine's RADAR_FRESH_MIN): only then may its nowcast
  *  hours drive immediate statements or advice. An aged card's radar hours are stale. */
@@ -50,9 +43,11 @@ export function cardRadarFresh(s: Scenario, nowMs?: number): boolean {
   return Boolean(f) && Number.isFinite(ms) && (nowAt(s) === 0) && (ms - Date.parse(f!)) / 60000 <= 20;
 }
 /** The freshest radar observation at the block: now.json when fresh, else the card's own frame when fresh. */
-export function freshRadar(s: Scenario, rn: RadarNow | null | undefined, nowMs: number): RadarNow | null {
+export function freshRadar(_s: Scenario, rn: RadarNow | null | undefined, nowMs: number): RadarNow | null {
   const ok = (x: RadarNow | null | undefined) => x && x.frameTime && x.block && (nowMs - Date.parse(x.frameTime)) / 60000 <= 20 ? x : null;
-  return ok(rn) ?? (cardRadarFresh(s, nowMs) ? ok(cardRadar(s)) : null);
+  // only now.json says what is over the block (rainwatch/now.py reads the point); the card's own radar value is the
+  // strongest pixel of a wider window, so it is never reported as "at your block" (Dec 28 review)
+  return ok(rn);
 }
 
 /** An immediate development from the radar nowcast: only hourly-resolved (radar) hours, the current and the next,
@@ -78,9 +73,8 @@ export function nowBlock(s: Scenario, rn: RadarNow | null | undefined, nowMs: nu
   // one coherent statement: a fresh radar frame wins over the forecast's condition where the two disagree
   let condition = s.current.condition, icon: string = s.current.icon;
   const band = fr?.block?.band;
-  if (band && band !== 'none' && !RAINY.test(condition)) { condition = `${cap(band)} rain`; icon = band === 'heavy' ? 'heavy-rain' : 'rain'; }
-  // a forecast intensity word that the fresh frame contradicts ("Heavy rain" over light echo) yields to the frame
-  else if (band && band !== 'none' && RAINY.test(condition) && /\b(light|moderate|heavy)\b/i.test(condition) && !condition.toLowerCase().includes(band)) { condition = `${cap(band)} rain`; icon = band === 'heavy' ? 'heavy-rain' : 'rain'; }
+  // one reading of now: a fresh observation over the block sets the condition (Now, Going outside and Today agree)
+  if (band && band !== 'none') { condition = `${cap(band)} rain`; icon = band === 'heavy' ? 'heavy-rain' : 'rain'; }
   else if (band === 'none' && RAINY.test(condition)) { condition = 'No rain showing on radar'; icon = 'overcast'; }
   return { temp: deg(s.current.temperatureF), icon, condition, observed: obs, prediction: radarPrediction(s, nowMs), disagree: nearDisagreement(s) };
 }
@@ -88,34 +82,25 @@ export function nowBlock(s: Scenario, rn: RadarNow | null | undefined, nowMs: nu
 /* ---------------- Going outside ---------------- */
 export interface Precaution { kind: 'gear' | 'gear-later' | 'wait'; text: string }
 
-/** Conditional precautions for the six-hour planning window (existing gear rungs and thresholds), additive: rain gear
- *  when it is useful, and "Consider waiting" only for credible immediate heavy rain: heavy at the block on a fresh
- *  radar frame, or a fresh radar nowcast hour (now or next) that is heavy. A model period never makes it. Empty: the
- *  block is left off. */
+/** Going outside, from a default of nothing (Dec 28 review): ordinary weather gets no mention; otherwise one
+ *  precaution. "Consider waiting" when heavy rain is over the block on a fresh observation, or a fresh radar nowcast
+ *  hour (now or next) is heavy; else "Take rain gear" when the fresh observation shows rain over the block or the
+ *  existing gear rung asks for it now; else "Take rain gear if out past …" when the rung asks for it later in the six
+ *  hours. A model period never makes "Consider waiting"; an older forecast never suppresses what the radar shows. */
 export function precautions(s: Scenario, rn?: RadarNow | null, nowMs?: number): Precaution[] {
   if (s.hazard === 'heat') return [];                        // heat is carried by Next event and official alerts
-  const g = goingOutside(s), h0 = nowAt(s), ms = nowMs ?? Date.parse(s.provenance?.generated ?? ''), out: Precaution[] = [];
+  const g = goingOutside(s), h0 = nowAt(s), ms = nowMs ?? Date.parse(s.provenance?.generated ?? '');
   if (g.level === 'heat') return [];
-  // a fresh radar frame showing rain at the block (the engine's echo line, as for Now and observedNow.rainingNow)
-  // warrants rain gear now, whatever the last full forecast said: rain can develop between full updates
-  const fr = freshRadar(s, rn, ms), rainingNow = Boolean(fr?.block && fr.block.band !== 'none');
-  if (rainingNow) out.push({ kind: 'gear', text: 'Take rain gear' });
-  else if (g.level !== 0) {
-    const nowLevel = g.now ? g.now.level : g.level;
-    if (nowLevel >= 1) out.push({ kind: 'gear', text: 'Take rain gear' });
-    else {
-      let h = h0 + 1; while (h < h0 + 6 && sevAt(s, h) < 1 && !WET.includes(rainClass(s, h))) h++;
-      const when = h >= h0 + 6 ? 'later' : coarseAt(s, h) ? partPhrase(s, h, h + 1) : `past ${clockOf(s, h)}`;
-      out.push({ kind: 'gear-later', text: `Take rain gear if out ${when}` });
-    }
-  }
+  const fr = freshRadar(s, rn, ms), band = fr?.block?.band;
   const radarHeavy = cardRadarFresh(s, ms) && [h0, h0 + 1].some(h => !coarseAt(s, h)
     && (s.rainBlocks ?? []).some(b => b.src === 'radar' && b.startHour <= h && h < b.endHour) && rainClass(s, h) === 'heavy');
-  if (fr?.block?.band === 'heavy' || radarHeavy) {
-    if (!out.length) out.push({ kind: 'gear', text: 'Take rain gear' });
-    out.push({ kind: 'wait', text: 'Consider waiting' });
-  }
-  return out;
+  if (band === 'heavy' || radarHeavy) return [{ kind: 'wait', text: 'Consider waiting' }];
+  if (band && band !== 'none') return [{ kind: 'gear', text: 'Take rain gear' }];
+  if (g.level === 0) return [];
+  if ((g.now ? g.now.level : g.level) >= 1) return [{ kind: 'gear', text: 'Take rain gear' }];
+  let h = h0 + 1; while (h < h0 + 6 && sevAt(s, h) < 1 && !WET.includes(rainClass(s, h))) h++;
+  const when = h >= h0 + 6 ? 'later' : coarseAt(s, h) ? partPhrase(s, h, h + 1) : `past ${clockOf(s, h)}`;
+  return [{ kind: 'gear-later', text: `Take rain gear if out ${when}` }];
 }
 /** The first precaution (tests and older call sites). */
 export const precaution = (s: Scenario, rn?: RadarNow | null, nowMs?: number): Precaution | null => precautions(s, rn, nowMs)[0] ?? null;
@@ -175,7 +160,7 @@ const fmtIn = (x: number) => x >= 0.05 ? `${(Math.round(x * 10 + 1e-9) / 10).toF
  * dry breaks or their uncertainty; high and low; the forecast amount for the rest of the day, labelled as such.
  * Missing forecast data is never dry: the hours with no forecast are named instead.
  */
-export function todayBlock(s: Scenario, nowMs?: number): TodayBlock {
+export function todayBlock(s: Scenario, nowMs?: number, rn?: RadarNow | null): TodayBlock {
   const d = s.days.find(x => x.label === 'Today') ?? null, n = nextRain(s, nowMs);
   const hi = d?.highF ?? s.current.highF ?? null, lo = d?.lowF ?? s.current.lowF ?? null;
   const temps = hi !== null || lo !== null ? `High ${deg(hi) ?? '—'}, low ${deg(lo) ?? '—'}.` : null;
@@ -216,7 +201,10 @@ export function todayBlock(s: Scenario, nowMs?: number): TodayBlock {
     const first = inFirst.reduce((x, p) => RANK[p.cls]! > RANK[x.cls]! ? p : x, r.ps[0]);
     const lead = RANK[first.cls]! >= 3 ? `${first.cls} rain` : 'rain';
     if (peak && first.cls === peak.cls && r.ps.includes(peak)) peakSaid = true;
-    if (now) clauses.push(`${cap(lead)} now`);
+    // the current rain from the same fresh observation as Now: its band, or that none is showing (Dec 28 review)
+    const band = freshRadar(s, rn, nowMs ?? Date.parse(s.provenance?.generated ?? ''))?.block?.band;
+    if (now && band === 'none') clauses.push('No rain showing on radar now');
+    else if (now) clauses.push(`${cap(band ? `${band} rain` : lead)} now`);
     else {
       const win = startWindow(s, r.start, i === 0 ? a : wet[i - 1].end, a);
       const pre = i === 0 ? rs.find(x => x.kind === 'possible' && x.start <= a + 1e-9 && x.end === r.start) : undefined;
@@ -230,7 +218,7 @@ export function todayBlock(s: Scenario, nowMs?: number): TodayBlock {
     // the peak, where it lies inside this round, when the round's start did not already name it
     if (peak && !peakSaid && r.ps.includes(peak)) { clauses.push(`heaviest ${spanText(s, peak.start, peak.end, a)} (${peak.cls})`); peakSaid = true; }
     // a heavier start that eases within the round is said, so the round is not read as heavy throughout
-    const after = RANK[first.cls]! >= 3 ? r.ps.find(p => p.start > first.start && RANK[p.cls]! < RANK[first.cls]!) : undefined;
+    const after = RANK[first.cls]! >= 3 && !(now && band) ? r.ps.find(p => p.start > first.start && RANK[p.cls]! < RANK[first.cls]!) : undefined;
     if (after) clauses.push(`lighter ${coarseAt(s, Math.floor(after.start)) ? partPhrase(s, after.start, after.end, a) : `from ${clockOf(s, after.start)}`}`);
     clauses.push(toEnd ? 'continuing at times into tonight' : `easing ${edge(s, r.end, a)}`);
     i++;

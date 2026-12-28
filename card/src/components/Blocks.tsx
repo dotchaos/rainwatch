@@ -34,8 +34,8 @@ export function PrecautionView({ s, rn, nowMs }: { s: Scenario; rn?: RadarNow | 
 /** Clock times stay on one line ("1\u00a0PM"). */
 const nb = (x: string) => x.replace(/(\d) (AM|PM)/g, '$1\u00a0$2');
 /** Today: the shape of the whole calendar day, its temperatures and its rain; the forecast evidence collapsed. */
-export function TodayView({ s, nowMs }: { s: Scenario; nowMs?: number }) {
-  const t = todayBlock(s, nowMs);
+export function TodayView({ s, nowMs, rn }: { s: Scenario; nowMs?: number; rn?: RadarNow | null }) {
+  const t = todayBlock(s, nowMs, rn);
   const dry = t.n ? dryWindows(s, t.n) : null;
   return <section className="nr blk-today" aria-labelledby="today-block-h">
     <h2 className="section-title" id="today-block-h">Today</h2>

@@ -36,6 +36,8 @@ describe('observed radar now (five-minute cycle)', () => {
     // the Now block (card architecture, Dec 28): observation above Live radar
     const cur = html.slice(html.indexOf('aria-label="Now"'), html.indexOf('Live radar') + 20);
     expect(cur).toContain('Radar 9:40 AM: light rain at your block');
-    expect(html.replace(/<p class="now-radar-obs"[^>]*>[^<]*<\/p>/, '')).toBe(plain);
+    // one reading of now (Dec 28 review): the observation also sets the condition and Today's opening; the rest of
+    // the card is the forecast, unchanged
+    expect(html.slice(html.indexOf('id="next-event-h"'))).toBe(plain.slice(plain.indexOf('id="next-event-h"')));
   });
 });

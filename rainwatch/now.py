@@ -51,13 +51,16 @@ def _patch_count(mask: np.ndarray) -> np.ndarray:
 
 
 def observe(f: radar.Frame, lat: float, lon: float, heavy_in: float, near_km: float = NEAR_KM) -> dict:
-    """The block (the same 5x5 window the nowcast reads, its strongest pixel) and the nearest stronger rain."""
+    """The block and the nearest stronger rain. The block is the radar right over it: the median of the 3x3 pixels
+    around the point (about 1.6 km across; one speckle can't set it), not the strongest pixel of a wider window, so a
+    heavy cell passing a kilometre or two away is reported as nearby, never as "at your block" (Dec 28 review)."""
     ri, ci = (int(round(x)) for x in f.rc(lat, lon))
     h, w = f.dbz.shape
     block = None
     if 0 <= ri < h and 0 <= ci < w:
-        win = f.dbz[max(ri - 2, 0):ri + 3, max(ci - 2, 0):ci + 3]
-        dbz = float(np.nanmax(win)) if np.isfinite(win).any() else None
+        win = f.dbz[max(ri - 1, 0):ri + 2, max(ci - 1, 0):ci + 2]
+        dbz = float(np.median(np.nan_to_num(win, nan=-32.5)))
+        dbz = dbz if dbz > -32.5 else None
         b = int(band_index(np.array([dbz if dbz is not None else np.nan]), heavy_in)[0])
         block = {"dbz": None if dbz is None else round(dbz, 1), "band": BANDS[b]}
     nearby = None

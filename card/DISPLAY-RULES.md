@@ -27,21 +27,25 @@ something distinct and useful; nothing is repeated across blocks.
   radar nowcast supports it, has a bounded window and is visibly a forecast ("Heavy rain likely here by 10 AM ·
   radar forecast").
 - Live radar, observation timestamps and the freshness safeguards stay. No echo does not establish dry conditions.
-- **One coherent statement:** where a fresh radar frame (now.json, else the card's own; at most 20 minutes old)
-  contradicts the forecast's condition, the frame wins: "Light rain" over a "Heavy rain" forecast; "No rain
-  showing on radar" when it shows no echo. A stale frame drives no observation, radar forecast or advice.
+- **"At your block"** is the radar right over the block: the median of the 3x3 pixels around the point (about
+  1.6 km across), never the strongest pixel of a wider window. Stronger rain around it is reported as nearby
+  ("heavy rain about 2 km south").
+- **One reading of now:** a fresh observation (now.json, at most 20 minutes old) sets Now's condition ("Heavy rain",
+  or "No rain showing on radar"), Going outside and Today's opening clause; the forecast describes only what follows.
+  A stale frame drives no observation, radar forecast or advice.
 - The five-minute radar awareness is integrated here as it becomes available.
 - The radar/model disagreement note sits here: it is about the next hours.
 
 ### Going outside
 A conditional precaution, not a clothing forecast. Readouts:
+- **From a default of nothing:** ordinary weather gets no mention; otherwise exactly one line.
 - **Take rain gear.** Rain gear is warranted now.
 - **Take rain gear if out past {time}.** Not needed now, warranted later inside the six hours. The time follows the
   source: a clock time only from hourly data, a part of day from a model period.
 - A fresh radar frame showing rain at the block (the echo line) gives **Take rain gear** now, whatever the last full
   forecast said: rain can develop between full updates, and Going outside follows the same fresh observation as Now.
-- **Consider waiting**, added to the rain gear line, only for credible immediate heavy rain: heavy at the block on
-  a fresh radar frame, or a fresh radar nowcast hour (now or next) that is heavy. A model period never makes it.
+- **Consider waiting**, instead of the rain gear line, only for credible immediate heavy rain: heavy over the block on
+  a fresh observation, or a fresh radar nowcast hour (now or next) that is heavy. A model period never makes it.
 
 Rules:
 - The block is omitted when no useful precaution exists.
