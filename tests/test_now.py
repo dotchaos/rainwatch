@@ -101,3 +101,11 @@ def test_log_archived_in_one_batch(tmp_path):
     assert json.loads((tmp_path / "site" / "now.json").read_text())["x"] == 2
     assert N.flush_log(log, tmp_path / "data") == 3 and not log.exists()
     assert len((tmp_path / "data" / "now" / "2026-12.jsonl").read_text().splitlines()) == 3
+
+
+def test_heavy_cell_beside_the_block_is_nearby_not_at_the_block():
+    f = frame()
+    put(f, 0, 1.2, 45, size=2)        # a heavy cell centred 1.2 km east: its edge reaches the block's 5x5 window
+    o = N.observe(f, LAT, LON, HEAVY)
+    assert o["block"]["band"] == "none"
+    assert o["nearby"]["band"] == "heavy" and o["nearby"]["km"] <= 2 and o["nearby"]["dir"] == "east"

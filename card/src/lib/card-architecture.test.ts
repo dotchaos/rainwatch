@@ -77,10 +77,10 @@ describe('the nine scenarios', () => {
   });
   it('7 · intense rain approaching: observed and predicted apart; consider waiting', () => {
     const n = nowBlock(C(7).s, C(7).radarNow, C(7).nowMs);
-    expect(n.observed).toBe('Radar 9:00 AM: no rain showing at your block; heavy rain about 10 km west');
+    expect(n.observed).toBe('Radar 9:00 AM: no rain showing around your block; heavy rain about 10 km west');
     expect(n.prediction).toBe('Heavy rain likely here before 11 AM');
     expect(text(html(C(7))).replace(/\u00a0/g, " ")).toMatch(/Radar forecast\s+Heavy rain likely here before 11 AM/);
-    expect(precautions(C(7).s, C(7).radarNow, C(7).nowMs).map(p => p.text)).toEqual(['Take rain gear if out past 10 AM', 'Consider waiting']);
+    expect(precautions(C(7).s, C(7).radarNow, C(7).nowMs).map(p => p.text)).toEqual(['Consider waiting']);
     expect(nextEvent(C(7).s, C(7).nowMs)).toBeNull();
     expect(propertyFlood(C(7).s)?.state ?? 'none').toBe('none');       // a daily amount alone is not flood risk
   });
@@ -88,12 +88,12 @@ describe('the nine scenarios', () => {
     const h = html(C(8));
     expect(pos(h, 'nws-alerts')).toBeLessThan(pos(h, 'aria-label="Now"'));
     expect(pos(h, 'id="flood-h"')).toBeLessThan(pos(h, 'id="today-block-h"'));
-    expect(precautions(C(8).s, C(8).radarNow, C(8).nowMs).map(p => p.text)).toEqual(['Take rain gear', 'Consider waiting']);
+    expect(precautions(C(8).s, C(8).radarNow, C(8).nowMs).map(p => p.text)).toEqual(['Consider waiting']);
     expect(nextEvent(C(8).s, C(8).nowMs)).toBeNull();
     expect(T(8)).toMatch(/^Heavy rain now/);
   });
   it('9 · storm changes course: heavier rain observed to the south; easing today; no Next event', () => {
-    expect(nowBlock(C(9).s, C(9).radarNow, C(9).nowMs).observed).toBe('Radar 9:00 AM: light rain at your block; heavy rain about 18 km south');
+    expect(nowBlock(C(9).s, C(9).radarNow, C(9).nowMs).observed).toBe('Radar 9:00 AM: light rain around your block; heavy rain about 18 km south');
     expect(T(9)).toBe('Rain now, easing around 11 AM, a few showers possible this afternoon. High 58°, low 50°. About 0.3″ more today.');
     expect(nextEvent(C(9).s, C(9).nowMs)).toBeNull();
   });

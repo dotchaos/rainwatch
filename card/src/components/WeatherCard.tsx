@@ -286,7 +286,7 @@ export function WeatherCard({ scenario: s, detailsHref, nowMs, radarNow }: { sce
     <NowView s={s} rn={radarNow ?? liveNow.rn} nowMs={liveNow.rn && !radarNow ? liveNow.nowMs : clock} />
     {floodFirst && <FloodRisk s={s} />}
     <PrecautionView s={s} rn={radarNow ?? liveNow.rn} nowMs={liveNow.rn && !radarNow ? liveNow.nowMs : clock} />
-    <TodayView s={s} nowMs={nowMs} />
+    <TodayView s={s} nowMs={liveNow.rn && !radarNow ? liveNow.nowMs : nowMs} rn={radarNow ?? liveNow.rn} />
     <NextEventView s={s} nowMs={nowMs} />
     {!alertsFirst && <OfficialAlerts s={s} />}
     {!floodFirst && <FloodRisk s={s} />}

@@ -136,9 +136,11 @@ describe('Now agrees with fresh radar; stale radar drives nothing (review item 2
 });
 
 describe('Going outside (option-b 45; review item 3)', () => {
-  it('additive: rain gear with "Consider waiting" only for credible immediate heavy rain', () => {
-    expect(precautions(archCases()[6].s, archCases()[6].radarNow, archCases()[6].nowMs).map(p => p.text)).toEqual(['Take rain gear if out past 10 AM', 'Consider waiting']);
-    expect(precautions(archCases()[7].s, archCases()[7].radarNow, archCases()[7].nowMs).map(p => p.text)).toEqual(['Take rain gear', 'Consider waiting']);
+  it('from a default of nothing: one precaution at most; "Consider waiting" only for credible immediate heavy rain', () => {
+    expect(precautions(archCases()[6].s, archCases()[6].radarNow, archCases()[6].nowMs).map(p => p.text)).toEqual(['Consider waiting']);
+    expect(precautions(archCases()[7].s, archCases()[7].radarNow, archCases()[7].nowMs).map(p => p.text)).toEqual(['Consider waiting']);
+    for (const c of archCases()) expect(precautions(c.s, c.radarNow, c.nowMs).length).toBeLessThanOrEqual(1);
+    expect(precautions(archCases()[0].s, archCases()[0].radarNow, archCases()[0].nowMs)).toEqual([]);   // ordinary weather
   });
   it('a heavy model period alone never makes "Consider waiting"', () => {
     const c = archCases()[7];                                            // heavy by model period, no radar observation
@@ -196,11 +198,75 @@ describe('rain developing between full forecast updates (Dec 28 review)', () => 
     expect(precautions(later.s, null, later.nowMs).map(p => p.text)).toEqual(['Take rain gear if out this afternoon']);
     expect(precautions(later.s, rn('moderate'), later.nowMs).map(p => p.text)).toEqual(['Take rain gear']);
   });
-  it('heavy echo arriving between updates adds Consider waiting', () => {
-    expect(precautions(dry.s, rn('heavy'), dry.nowMs).map(p => p.text)).toEqual(['Take rain gear', 'Consider waiting']);
+  it('heavy echo arriving between updates: Consider waiting', () => {
+    expect(precautions(dry.s, rn('heavy'), dry.nowMs).map(p => p.text)).toEqual(['Consider waiting']);
   });
   it('no echo, or a stale frame, changes nothing', () => {
     expect(precautions(dry.s, rn('none'), dry.nowMs)).toEqual([]);
     expect(precautions(dry.s, rn('light', '2026-12-28T16:20:00Z'), dry.nowMs)).toEqual([]);
+  });
+});
+
+describe('one reading of now (Dec 28, 3:05 PM card)', () => {
+  const c6 = archCases()[5];
+  const card = (block: { dbz: number; band: 'none' | 'light' | 'moderate' | 'heavy' }) => renderToString(createElement(WeatherCard,
+    { scenario: c6.s, nowMs: c6.nowMs, radarNow: { ...c6.radarNow!, block } } as never)).replace(/<[^>]+>/g, '\n');
+  it('heavy over the block: Now, Going outside and Today all say heavy, once each', () => {
+    const t = card({ dbz: 42, band: 'heavy' });
+    expect(t).toMatch(/\nHeavy rain\n/); expect(t).toMatch(/Consider waiting/); expect(t).not.toMatch(/Take rain gear/);
+    expect(t).toMatch(/Heavy rain now/); expect(t).not.toMatch(/Moderate rain now|Light rain now/);
+  });
+  it('no echo over the block while the forecast had rain: nothing says it is raining now', () => {
+    const t = card({ dbz: 5, band: 'none' });
+    expect(t).toMatch(/No rain showing on radar/); expect(t).not.toMatch(/\b(Heavy|Moderate|Light) rain now|Rain now/);
+  });
+});
+
+describe('transitions between full forecast updates, both directions (PR #66 review)', () => {
+  const obs = (band: 'none' | 'light' | 'moderate' | 'heavy', nearby: RadarNowNearby = null) =>
+    ({ generated: '2026-12-28T17:01:00Z', frameTime: '2026-12-28T17:00:00Z', fresh: true,
+       block: { dbz: band === 'none' ? 5 : band === 'light' ? 22 : band === 'moderate' ? 30 : 42, band }, nearby, nearKm: 25 });
+  type RadarNowNearby = null | { band: 'light' | 'moderate' | 'heavy'; km: number; dir: string };
+  const view = (c: { s: Scenario; nowMs: number }, rn: ReturnType<typeof obs> | null) => {
+    const h = renderToString(createElement(WeatherCard, { scenario: c.s, nowMs: c.nowMs, radarNow: rn } as never)).replace(/<[^>]+>/g, '\n');
+    return { h, out: precautions(c.s, rn, c.nowMs).map(p => p.text), today: T(c.s, c.nowMs) && todayBlock(c.s, c.nowMs, rn).text.join(' ') };
+  };
+  const dry = archCases()[0];                                   // a dry forecast all week
+  it('dry forecast → heavy rain develops: Now, Going outside and Today all say so', () => {
+    const v = view(dry, obs('heavy'));
+    expect(v.h).toMatch(/\nHeavy rain\n/); expect(v.out).toEqual(['Consider waiting']);
+    expect(v.today).toBe('Heavy rain now, not in the last forecast; the forecast has no more rain today.');
+    expect(v.h).not.toMatch(/Sunny and dry/);
+  });
+  it('dry forecast → light rain develops: rain gear, and Today says it was not forecast', () => {
+    const v = view(dry, obs('light'));
+    expect(v.out).toEqual(['Take rain gear']); expect(v.today).toMatch(/^Light rain now, not in the last forecast/);
+  });
+  it('… and back: the rain clears, the card returns to the forecast with nothing extra', () => {
+    const v = view(dry, obs('none'));
+    expect(v.out).toEqual([]); expect(v.today).toBe('Sunny and dry.'); expect(v.h).not.toMatch(/rain now/i);
+  });
+  // a card whose own radar hours put heavy rain over the block in the current hour and the next
+  const heavyCard = () => {
+    const c = structuredClone(archCases()[6]);
+    c.s.rainHours = [{ startHour: 0, endHour: 2, intensity: 3 }, ...c.s.rainHours!.filter(r => r.startHour >= 2)];
+    for (const h of c.s.rainSignals!.hours) if (h.hour < 2) h.state = 'measurable';
+    return c;
+  };
+  it('the card’s radar hours alone (no newer observation): Consider waiting', () => {
+    expect(view(heavyCard(), null).out).toEqual(['Consider waiting']);
+  });
+  it('heavy band passes (newer observation, nothing heavy around or nearby): the old current-hour forecast no longer drives Consider waiting or a heavy radar forecast', () => {
+    const c = heavyCard(), v = view(c, obs('light'));
+    expect(v.out).toEqual(['Take rain gear']);
+    expect(v.h).not.toMatch(/Heavy rain likely/);
+    expect(v.today).toMatch(/^Light rain now/);
+  });
+  it('band changes course (heavy now only to the south, next radar hour heavy): a separate approaching threat keeps Consider waiting', () => {
+    const c = heavyCard();
+    expect(view(c, obs('light', { band: 'heavy', km: 6, dir: 'south' })).out).toEqual(['Consider waiting']);
+  });
+  it('… and the threat moves off (nothing heavy within reach): Consider waiting goes', () => {
+    expect(view(heavyCard(), obs('none', { band: 'moderate', km: 12, dir: 'east' })).out).toEqual(['Take rain gear if out past 10 AM']);   // the forecast's own call, no waiting
   });
 });
