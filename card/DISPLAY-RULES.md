@@ -143,6 +143,15 @@ by hour.
   model periods: "Timing of dry breaks today is uncertain."; a distant break is never substituted (Looking ahead shows
   those days). Why (the periods' length) is in Forecast evidence.
 
+- **Rain that resumes after a short gap** (production check, Dec 28 9 AM): when the event ends and rain resumes after
+  possible rain lasting 3 hours or less, the resumed rain is the rain at times after the event ("Rain at times through
+  Friday, with heavier periods."), not a separate event and never omitted. Observed rain keeps its own headline
+  ("Light rain continuing · Until 10 AM"). The next round follows it, before today's total, at native resolution
+  with its intensity: "Moderate rain returns between 10 AM and 1 PM." (the model period it starts in, a partial
+  period at its full span; a radar hour keeps its clock time). Order: current rain and its easing, the next round,
+  today's total, the pattern through the coming days.
+- The dry-break note names the lengths of today's model periods only; a radar hour is not a model period.
+
 ## Going outside: now first (Dec 28)
 - When the current hour needs less than the six-hour call, the current recommendation comes first ("Usual clothes ·
   Now"), then the call with its timing. A Rain jacket hour before a later Rain boots call is shown with its onset when
