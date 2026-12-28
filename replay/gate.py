@@ -5,8 +5,8 @@ cfg.radar_frames within cfg.radar_span_min) and the steering wind for its hour. 
 once per frame (`nowcast.estimate`, production's code) and handed to each variant, which carries its own motion state
 from one frame to the next (`nowcast.steps(state=...)`), exactly as the live system does between runs.
 
-Variants: "production" is the code as it stands (nowcast.TRACK); "stateless" runs each frame on its own, as before
-step 2. A tuning run adds the grid in `GRID`. Output per issue and variant: the motion used, the frame's own estimate
+Variants: "production" is the code as it stands (each frame on its own). A comparison run adds `GRID`: carried motion
+(replay/tracking.py) and the steering-based estimators, which production does not use. Output per issue and variant: the motion used, the frame's own estimate
 ("c"), and, when it extrapolated, the share of members wet (>= 0.02 in/h) and heavy (>= 0.20 in/h) and the median
 member rate at every 5-minute lead to 120 min.
 
@@ -29,7 +29,7 @@ from rainwatch import nowcast
 from rainwatch.config import Config
 from rainwatch.model import hour_floor
 
-from . import cache
+from . import cache, tracking
 from .storms import STORMS, by_name, t_of
 
 WET, HEAVY = 0.02, 0.20   # in/h at an instant (scoring definitions, unchanged from the research)
@@ -52,16 +52,17 @@ def _radar_high(cand, steering, cov, lat, dx):
 
 
 ESTIMATORS = {"production": None, "steer": _steer, "radar-high": _radar_high}
-# name -> (estimator, tracking parameters or None for no carried state)
-VARIANTS: dict[str, tuple] = {PRODUCTION: ("production", nowcast.TRACK), "stateless": ("production", None)}
+# name -> (estimator, tracking parameters or None for no carried state). Production carries no state (Dec 28
+# decision: the motion algorithm is unchanged); carried motion is a gate-only comparison (replay/tracking.py).
+VARIANTS: dict[str, tuple] = {PRODUCTION: ("production", None)}
 # Step 2 tuning grid, chosen before any run and scored on the tune storms only: how far an estimate may differ and
 # still refine the carried motion, and how much weight a new estimate gets (by confidence: high / medium / low).
 WEIGHTS = {"w-hi": (0.85, 0.7, 0.5), "w-mid": (0.7, 0.5, 0.35), "w-lo": (0.5, 0.35, 0.25)}
-GRID = {f"a{deg}-{wn}": ("production", nowcast.TrackParams(agree_deg=deg, w_high=w[0], w_medium=w[1], w_low=w[2]))
+GRID = {f"a{deg}-{wn}": ("production", tracking.TrackParams(agree_deg=deg, w_high=w[0], w_medium=w[1], w_low=w[2]))
         for deg in (30, 45, 60) for wn, w in WEIGHTS.items()}
 # Round 2 (declared after round 1 showed carried motion alone does not beat the stateless nowcast on accuracy): the
 # estimator alternatives from the Nov 24 motion benchmark, alone and with round 1's tracking pick.
-A30_HI = nowcast.TrackParams(agree_deg=30, w_high=0.85, w_medium=0.7, w_low=0.5)
+A30_HI = tracking.TrackParams(agree_deg=30, w_high=0.85, w_medium=0.7, w_low=0.5)
 GRID.update({"E-steer": ("steer", None), "E-radar-high": ("radar-high", None), "E-radar-high+a30-w-hi": ("radar-high", A30_HI)})
 
 
@@ -86,8 +87,9 @@ def replay_storm(name: str, cache_dir: str = str(cache.CACHE), grid: bool = Fals
             cand = nowcast.estimate(win, cfg.lat, sw, cov)
             for v, (est, p) in variants.items():
                 c = copy.deepcopy(cand) if ESTIMATORS[est] is None else ESTIMATORS[est](copy.deepcopy(cand), sw, cov, cfg.lat, win[-1].dx)
-                st = nowcast.steps(win, cfg.lat, cfg.lon, cfg.nowcast_max_h, sw, states[v], p or nowcast.TRACK, candidate=c)
-                states[v] = st.state
+                if p is not None and cov >= 0.0005:        # carried motion (gate-only); an echo-free sky carries nothing
+                    c, states[v] = tracking.track(c, states[v], win[-1].time, cfg.lat, win[-1].dx, p)
+                st = nowcast.steps(win, cfg.lat, cfg.lon, cfg.nowcast_max_h, sw, candidate=c)
                 rec = {"t0": st.t0.isoformat(), "m": _rec(st.motion) + [len(win)], "c": _rec(cand),
                        "dbz": None if st.dbz_now is None else round(st.dbz_now, 1)}
                 if st.extrapolated:

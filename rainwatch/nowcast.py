@@ -97,7 +97,6 @@ class Motion:
     speed_kmh: float = 0.0
     toward_deg: float = 0.0
     source: str = "radar"   # "radar" tracking or "steering" (700 hPa wind fallback)
-    note: str = ""          # how the motion was carried between runs (step 2): "" when it is this run's own estimate
 
     def describe(self) -> str:
         if not self.known:
@@ -105,7 +104,6 @@ class Motion:
         dirs = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"]
         d = dirs[int((self.toward_deg % 360) / 22.5 + 0.5) % 16]
         how = "" if self.source == "radar" else " (700 hPa wind; radar tracking disagreed)"
-        how += f" ({self.note})" if self.note else ""
         return (f"moving toward {d} at {self.speed_kmh:.0f} km/h ({self.speed_kmh * 0.621:.0f} mph){how}, "
                 f"{self.confidence} confidence")
 
@@ -195,96 +193,6 @@ class Nowcast:
     basis: dict[datetime, str] = field(default_factory=dict)
     status: str = ""
     coverage: float = 0.0                     # fraction of view with echoes >= 15 dBZ
-    state: dict | None = None                 # motion state for the next run (step 2)
-
-
-# ---------- motion carried between runs (five-minute awareness, step 2) ----------
-@dataclass(frozen=True)
-class TrackParams:
-    """How a run's motion estimate is combined with the motion carried from earlier runs.
-
-    A new estimate that agrees with the carried motion (direction within `agree_deg`, speed within a factor of
-    `agree_ratio`) refines it: the two are blended, the new one weighted by its confidence. One that disagrees is held
-    back for one frame: if the next frame's estimate agrees with it, the storm really changed course or speed and the
-    motion switches at once; if not, it was a one-frame jump and is dropped. Carried motion older than `max_age_min`
-    is ignored. Tuned on the replay gate's tune storms only (replay/storms.py)."""
-    agree_deg: float = 45.0
-    agree_ratio: float = 1.6
-    w_high: float = 0.7
-    w_medium: float = 0.5
-    w_low: float = 0.35
-    max_age_min: float = 30.0
-    confirm_within_min: float = 20.0   # a held estimate can be confirmed by the next run within this long
-    slow_kmh: float = 10.0     # below this, direction is noise: two slow motions agree whatever their headings
-
-    def weight(self, conf: str) -> float:
-        return {"high": self.w_high, "medium": self.w_medium}.get(conf, self.w_low)
-
-
-TRACK = TrackParams()
-_CONF = ("low", "medium", "high")
-
-
-def _motion_from_v(vy: float, vx: float, lat: float, dx: float, **kw) -> Motion:
-    px_km = dx * KM_PER_DEG
-    north, east = -vy * px_km * 60, vx * px_km * math.cos(math.radians(lat)) * 60
-    return Motion(vy=vy, vx=vx, known=True, speed_kmh=math.hypot(north, east),
-                  toward_deg=math.degrees(math.atan2(east, north)) % 360, **kw)
-
-
-def _agree(a: dict, b: dict, p: TrackParams) -> bool:
-    if a["speed"] < p.slow_kmh and b["speed"] < p.slow_kmh:
-        return True
-    diff = abs((a["toward"] - b["toward"] + 180) % 360 - 180)
-    hi, lo = max(a["speed"], b["speed"]), max(min(a["speed"], b["speed"]), 1e-6)
-    return diff <= p.agree_deg and hi / lo <= p.agree_ratio
-
-
-def _rec(m: Motion, t: datetime) -> dict:
-    return {"t": t.isoformat(), "vy": m.vy, "vx": m.vx, "speed": m.speed_kmh, "toward": m.toward_deg,
-            "source": m.source, "confidence": m.confidence}
-
-
-def track(cand: Motion, state: dict | None, t0: datetime, lat: float, dx: float,
-          p: TrackParams = TRACK) -> tuple[Motion, dict | None]:
-    """Combine this run's motion estimate `cand` (frame time t0) with the state carried from earlier runs.
-    Returns the motion to use and the state to carry forward. The state is plain JSON."""
-    prior = (state or {}).get("motion")
-    if prior and datetime.fromisoformat(prior["t"]) >= t0:
-        # the same frame again (two runs between frames): reuse what that frame produced, nothing new to learn
-        m = (state or {}).get("used")
-        return (_motion_from_v(m["vy"], m["vx"], lat, dx, confidence=m["confidence"], source=m["source"], note=m.get("note", ""))
-                if m else cand), state
-    if prior and (t0 - datetime.fromisoformat(prior["t"])).total_seconds() / 60 > p.max_age_min:
-        prior = None
-    if not cand.known:
-        if not prior:
-            return cand, state
-        # echoes but no trackable motion this frame: keep the recent motion rather than stop forecasting
-        m = _motion_from_v(prior["vy"], prior["vx"], lat, dx, confidence="low", source=prior["source"],
-                           note="radar tracking failed this frame; recent motion kept")
-        return m, {**(state or {}), "pending": None, "used": {**_rec(m, t0), "note": m.note}}
-    c = _rec(cand, t0)
-    if not prior:
-        return cand, {"motion": c, "pending": None, "used": c}
-    if _agree(c, prior, p):
-        w = p.weight(cand.confidence)
-        m = _motion_from_v(w * cand.vy + (1 - w) * prior["vy"], w * cand.vx + (1 - w) * prior["vx"], lat, dx,
-                           confidence=cand.confidence, source=cand.source)
-        r = _rec(m, t0)
-        return m, {"motion": r, "pending": None, "used": r}
-    pend = (state or {}).get("pending")
-    if pend and (t0 - datetime.fromisoformat(pend["t"])).total_seconds() <= p.confirm_within_min * 60 and _agree(c, pend, p):
-        # two frames in a row agree on a new motion: a genuine change; switch now
-        m = _motion_from_v((cand.vy + pend["vy"]) / 2, (cand.vx + pend["vx"]) / 2, lat, dx,
-                           confidence=cand.confidence, source=cand.source)
-        r = _rec(m, t0)
-        return m, {"motion": r, "pending": None, "used": r}
-    # disagrees with the carried motion and is not yet confirmed: keep the carried motion one more frame
-    conf = _CONF[max(0, _CONF.index(prior["confidence"]) - 1)]
-    m = _motion_from_v(prior["vy"], prior["vx"], lat, dx, confidence=conf, source=prior["source"],
-                       note="a new motion estimate awaits confirmation by the next frame")
-    return m, {"motion": prior, "pending": c, "used": {**_rec(m, t0), "note": m.note}}
 
 
 @dataclass
@@ -302,7 +210,6 @@ class Steps:
     R: np.ndarray | None = None               # (n_ext, positions) rate in/h along each sample path, by 5-min lead
     centre: list[tuple[int, int]] = field(default_factory=list)   # (row, col) of the central path, first n_steps leads
     extrapolated: bool = False                # False: echoes present but motion unknown, so no forecast
-    state: dict | None = None                 # motion state to carry to the next run (None: not tracking)
 
     def rates(self, k: int) -> np.ndarray:
         """Member rates (in/h) at lead k * STEP_MIN: positions x timing shifts x intensity factors, as `run` uses."""
@@ -324,10 +231,9 @@ def coverage_of(f: Frame) -> float:
 
 
 def steps(frames: list[Frame], lat: float, lon: float, max_h: float,
-          steering: tuple[float, float] | None = None, state: dict | None = None,
-          params: TrackParams = TRACK, candidate: Motion | None = None) -> Steps:
-    """`state`: the motion carried from earlier runs (track()); None means this run stands alone. The state to carry
-    forward is returned in Steps.state."""
+          steering: tuple[float, float] | None = None, candidate: Motion | None = None) -> Steps:
+    """`candidate`: a motion estimate already made for these frames (the replay gate shares one estimate between its
+    variants); None estimates it here, as production does."""
     L = frames[-1]
     r0, c0 = L.rc(lat, lon)
     h, w = L.dbz.shape
@@ -338,10 +244,7 @@ def steps(frames: list[Frame], lat: float, lon: float, max_h: float,
         dbz_now = float(np.nanmax(win)) if np.isfinite(win).any() else None
     coverage = float((np.nan_to_num(L.dbz, nan=-99) >= 15).mean())
     motion = candidate if candidate is not None else estimate(frames, lat, steering, coverage)
-    new_state = state
-    if state is not None and coverage >= 0.0005:   # an echo-free sky carries nothing and resets nothing
-        motion, new_state = track(motion, state, L.time, lat, L.dx, params)
-    out = Steps(motion, [f.time for f in frames], L.time, dbz_now, coverage, coverage < 0.0005, state=new_state)
+    out = Steps(motion, [f.time for f in frames], L.time, dbz_now, coverage, coverage < 0.0005)
     if not motion.known and not out.no_echo:
         return out
 
@@ -370,14 +273,14 @@ def steps(frames: list[Frame], lat: float, lon: float, max_h: float,
 
 
 def run(frames: list[Frame], lat: float, lon: float, max_h: float,
-        steering: tuple[float, float] | None = None, state: dict | None = None) -> Nowcast:
+        steering: tuple[float, float] | None = None) -> Nowcast:
     if not frames:
-        return Nowcast(None, Motion(reason="no radar frames"), status="radar unavailable", state=state)
-    st = steps(frames, lat, lon, max_h, steering, state)
+        return Nowcast(None, Motion(reason="no radar frames"), status="radar unavailable")
+    st = steps(frames, lat, lon, max_h, steering)
     L, motion, times, t0, dbz_now, coverage, no_echo = frames[-1], st.motion, st.times, st.t0, st.dbz_now, st.coverage, st.no_echo
     if not st.extrapolated:
         return Nowcast(None, motion, times, dbz_now,
-                       status=f"echoes present but {motion.describe()}; no extrapolation", coverage=coverage, state=st.state)
+                       status=f"echoes present but {motion.describe()}; no extrapolation", coverage=coverage)
 
     n_steps, R = st.n_steps, st.R
     n_ext = R.shape[0]
@@ -417,7 +320,7 @@ def run(frames: list[Frame], lat: float, lon: float, max_h: float,
                values=med, members=members,
                note="Extrapolation of the latest radar frame with ±20 min timing and ±25% intensity spread; ignores growth/decay. Current hour covers only the time from the latest frame onward.")
     status = "no echoes in view" if no_echo else motion.describe()
-    return Nowcast(s, motion, times, dbz_now, basis, status, coverage, state=st.state)
+    return Nowcast(s, motion, times, dbz_now, basis, status, coverage)
 
 
 # ---------- rendering ----------

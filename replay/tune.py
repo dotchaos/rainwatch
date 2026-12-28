@@ -2,11 +2,11 @@
 and regression storms. The rule was fixed before any tuning run (Dec 27):
 
   1. Forecast accuracy first: lowest mean wet Brier at 15, 30, 45 and 60 min on the tune storms.
-  2. Never at the expense of what the stateless nowcast already recognised on the tune storms: arrivals recognised
+  2. Never at the expense of what production already recognised on the tune storms: arrivals recognised
      at all, and cessations recognised stably, no fewer.
   3. Responsive to genuine changes: at least 90% of sustained changes in storm motion followed within one frame.
   4. Ties (within 0.001 Brier): fewer 60-minute swings.
-Motion-vector stability (jumps) is reported, not optimised. The stateless nowcast (no change) is eligible: if nothing
+Motion-vector stability (jumps) is reported, not optimised. Production (the stateless nowcast, unchanged) is eligible: if nothing
 beats it, the answer is to keep it. Round 2 (estimator alternatives, E-*) was declared after round 1 and is picked by
 the same rule.
 
@@ -40,7 +40,7 @@ def main(path: str, md: str):
     truth = json.loads(TRUTH.read_text())["storms"]
     names = list(raw["params"])
     res = {v: score(select(raw, v), truth) for v in names}
-    ref = res["stateless"]["sets"]["tune"]
+    ref = res[PRODUCTION]["sets"]["tune"]
     rows, ok = [], []
     for v in names:
         S = res[v]["sets"]["tune"]
@@ -62,7 +62,7 @@ def main(path: str, md: str):
                  f"{tr['cessation']['stable']} | {resp:.0%} | {_f(S['stability']['motion_jump'])} | "
                  f"{_f(S['stability']['swing60'])} | {'yes' if passes else 'no'} |")
     L += ["", f"Pick: **{pick}** {raw['params'].get(pick)}", ""]
-    for v in [x for x in ("stateless", PRODUCTION, pick) if x]:
+    for v in [x for x in dict.fromkeys((PRODUCTION, pick)) if x]:
         rep = select(raw, v)
         L += [f"## {v}: all roles", "", "| set | mean wet Brier 15–60 | Brier 5 / 30 / 60 / 120 | arrivals seen / stable / never | "
               "cessations stable | heavy POD/FAR 30 | jumps | swings | changes followed within 1 |", "|---|---|---|---|---|---|---|---|---|"]

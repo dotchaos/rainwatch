@@ -49,16 +49,17 @@ def test_replay_carries_state_from_one_frame_to_the_next(tmp_path):
                         steering=np.array(json.dumps({NOW.replace(minute=0).isoformat(): [270.0, 45.0]})))
     out = gate.replay_storm("Dec 26", str(tmp_path))
     assert out["role"] == "regression" and out["frames"] == 10
-    assert set(out["variants"]) == {"production", "stateless"} and out["issues"] == out["variants"]["production"]
-    prod, alone = out["variants"]["production"], out["variants"]["stateless"]
+    assert set(out["variants"]) == {"production"} and out["issues"] == out["variants"]["production"]
+    prod = out["variants"]["production"]
     assert len(prod) == 10 + 6          # frames every 5 min, then 30 min of lookback after the last
     rec = prod[NOW.isoformat()]
     assert len(rec["pw"]) == 25 and rec["m"][0] is True and rec["c"][0] is True
-    # stateless = each frame on its own: the motion used is the frame's own estimate
-    assert all(r["m"][:5] == r["c"] for r in alone.values())
-    # production carried motion: the steady band is refined, not replaced, from the second frame on
-    ks = sorted(prod)
-    assert any(prod[k]["m"][3] != prod[k]["c"][3] for k in ks[1:10])
+    # production: each frame on its own, so the motion used is the frame's own estimate
+    assert all(r["m"][:5] == r["c"] for r in prod.values())
+    # the comparison grid carries motion between frames (gate-only): a steady band is refined, not replaced
+    grid = gate.replay_storm("Dec 26", str(tmp_path), grid=True)["variants"]["a45-w-mid"]
+    ks = sorted(grid)
+    assert any(grid[k]["m"][3] != grid[k]["c"][3] for k in ks[1:10])
 
 
 def test_roles_keep_regression_scenarios_out_of_tuning_and_holdout():
