@@ -1,0 +1,158 @@
+{
+ "run": "20261228T151418Z",
+ "collector_version": "1.2",
+ "started": "2026-12-28T15:14:18.828221+00:00",
+ "sources": {
+  "nws_gridpoint": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 0.1,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "wpc_ero": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 2.6,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "refs": {
+   "execution": "ok with request failures",
+   "collection": "incomplete",
+   "incomplete_reason": "listing or retrieval failures",
+   "seconds": 300.3,
+   "failures": 5,
+   "health": "catching_up",
+   "health_reason": "incomplete this run (listing or retrieval failures); 1 consecutive run(s) so far",
+   "incomplete_runs": 1,
+   "incomplete_since": "2026-12-28T15:14:18.828221+00:00"
+  },
+  "wpc_qpf": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 3.6,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  }
+ },
+ "failures": [
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261228/12/ensprod/refs.t12z.avrg.f45.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261228/12/ensprod/refs.t12z.pmmn.f45.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261228/12/ensprod/refs.t12z.ffri.f46.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261228/12/ensprod/refs.t12z.eas.f47.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261228/12/ensprod/refs.t12z.lpmm.f47.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  }
+ ],
+ "coverage": {
+  "nws_gridpoint": {
+   "complete": true,
+   "empty_products": []
+  },
+  "wpc_ero": {
+   "days_ok": 5,
+   "days_failed": 0,
+   "unknown": 0,
+   "complete": true
+  },
+  "refs": {
+   "listed_on_server": 2842,
+   "collected": 2837,
+   "outstanding": 5,
+   "collected_this_run": 284,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "oldest_outstanding_cycle": null,
+   "awaiting_publication": 98,
+   "awaiting_sample": [
+    "2026122812 pmmn f48",
+    "2026122812 pmmn f49",
+    "2026122812 pmmn f50",
+    "2026122812 pmmn f51",
+    "2026122812 pmmn f52"
+   ],
+   "expired_declared": 0,
+   "complete": false,
+   "reason": "listing or retrieval failures"
+  },
+  "wpc_qpf": {
+   "listed_on_server": 844,
+   "collected": 844,
+   "outstanding": 0,
+   "collected_this_run": 0,
+   "revised_this_run": 3,
+   "deferred_this_run": 0,
+   "awaiting_publication": 1,
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  }
+ },
+ "nws_update_time": "2026-12-28T11:56:57+00:00",
+ "finished": "2026-12-28T15:19:25.847844+00:00",
+ "http_requests": 599,
+ "requests_skipped_at_deadline": 0,
+ "execution_ok": true,
+ "collection_complete": false,
+ "declared": {
+  "refs": {
+   "failed": 5
+  }
+ },
+ "health": "catching_up",
+ "counts": {
+  "nws_gridpoint": {
+   "duplicate": 2
+  },
+  "wpc_ero": {
+   "duplicate": 5
+  },
+  "refs": {
+   "new": 1469
+  },
+  "wpc_qpf": {
+   "revision": 6
+  }
+ }
+}
