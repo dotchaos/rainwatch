@@ -79,7 +79,8 @@ export function nowBlock(s: Scenario, rn: RadarNow | null | undefined, nowMs: nu
   let condition = s.current.condition, icon: string = s.current.icon;
   const band = fr?.block?.band;
   if (band && band !== 'none' && !RAINY.test(condition)) { condition = `${cap(band)} rain`; icon = band === 'heavy' ? 'heavy-rain' : 'rain'; }
-  else if (band && band !== 'none' && RAINY.test(condition) && band !== 'light' && !condition.toLowerCase().includes(band)) { condition = `${cap(band)} rain`; icon = band === 'heavy' ? 'heavy-rain' : 'rain'; }
+  // a forecast intensity word that the fresh frame contradicts ("Heavy rain" over light echo) yields to the frame
+  else if (band && band !== 'none' && RAINY.test(condition) && /\b(light|moderate|heavy)\b/i.test(condition) && !condition.toLowerCase().includes(band)) { condition = `${cap(band)} rain`; icon = band === 'heavy' ? 'heavy-rain' : 'rain'; }
   else if (band === 'none' && RAINY.test(condition)) { condition = 'No rain showing on radar'; icon = 'overcast'; }
   return { temp: deg(s.current.temperatureF), icon, condition, observed: obs, prediction: radarPrediction(s, nowMs), disagree: nearDisagreement(s) };
 }
@@ -155,7 +156,10 @@ function startWindow(s: Scenario, h: number, notBefore: number, ref: number): st
 }
 /** A window for a period at native resolution: its model period's span (never a slice), or its own hours. */
 function spanText(s: Scenario, a0: number, b0: number, ref: number): string {
-  const x = block(s, a0), y = block(s, b0 - 1), from = x ? Math.max(x[0], ref) : a0, to = y ? y[1] : b0, w = rangeText(s, from, to, ref);
+  const x = block(s, a0), y = block(s, b0 - 1), to = y ? y[1] : b0;
+  // a model period already under way: no start time (the minute now is not the source's precision)
+  if (x && x[0] <= ref) return `through about ${clockOf(s, to)}`;
+  const from = x ? x[0] : a0, w = rangeText(s, from, to, ref);
   return `${x ? 'around ' : ''}${w[0].toLowerCase() + w.slice(1)}`;
 }
 const RANK: Partial<Record<PeriodClass, number>> = { possible: 1, light: 2, moderate: 3, heavy: 4 };

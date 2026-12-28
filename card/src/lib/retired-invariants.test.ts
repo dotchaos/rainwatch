@@ -124,6 +124,9 @@ describe('Now agrees with fresh radar; stale radar drives nothing (review item 2
     expect(r).toContain('No rain showing on radar');
     const w = renderToString(createElement(WeatherCard, { scenario: c7.s, nowMs: c7.nowMs, radarNow: { ...c7.radarNow!, block: { dbz: 30, band: 'moderate' } } } as never));
     expect(w).toContain('<span class="now-cond">Moderate rain</span>');
+    const s8 = archCases()[7];                                           // "Heavy rain" condition, light echo now
+    const l = renderToString(createElement(WeatherCard, { scenario: s8.s, nowMs: s8.nowMs, radarNow: { ...s8.radarNow!, block: { dbz: 22, band: 'light' } } } as never));
+    expect(l).toContain('<span class="now-cond">Light rain</span>');
   });
   it('a radar frame over 20 minutes old: no observation line, no radar forecast, no "Consider waiting"', () => {
     const late = c7.nowMs + 40 * 60000, h = html(c7.s, late);
