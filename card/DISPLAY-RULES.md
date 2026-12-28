@@ -3,6 +3,145 @@
 ## Source of truth
 The canonical scenario datasets are in `scenarios/*.json`; the typed contract is `src/types.ts`. Shared visibility rules are in `src/lib/rules.ts`. All visual changes should be made in shared components, never duplicated per scenario.
 
+## Card architecture: six core blocks (proposed Dec 28, for review; not implemented)
+Agreed with John on Dec 28 as the reference the card is built against. This section describes what each block
+communicates. Where it conflicts with an older rule below, this section is the target and the older rule is
+retired when the implementation lands. No new forecasting mechanism and no threshold change: every statement
+comes from existing classifications, daily rows, sky forecasts, radar and official alerts.
+
+### The blocks, in order
+Six core blocks are always present. Two conditional blocks appear when their existing safeguards are met, placed
+by urgency.
+
+| Block | Answers | Says |
+|---|---|---|
+| **Now** | Is it raining, how warm is it, what is radar about to bring? | Temperature and observed condition; the radar observation with its frame time; when radar supports it, one immediate radar prediction with a bounded window, visibly a forecast |
+| **Going outside** | What do I wear if I go out now? | The personal-protection call for now, then at most one change ahead ("Usual clothes now · Rain jacket from late morning") |
+| **Today** | What does the calendar day look like? | Weather pattern, high and low, and the day's rain amount on rain days |
+| **Next event** | What meaningful change is coming? | A change from the prevailing pattern, adverse or improving; omitted when there is none |
+| **Hourly forecast** | Hour by hour | Unchanged |
+| **Looking ahead** | The rest of the week | Unchanged |
+| *Official alerts* (conditional) | Is there an official product? | Prominence by urgency and the action it calls for, not by the alert existing |
+| *Street flood risk / property protection* (conditional) | Should I protect my property? | Only under the existing eligibility safeguards; never inferred from a daily amount |
+
+### Block rules
+**Now**
+- Observations and predictions are separate lines.
+- Observation: "Radar 9:40 AM: heavy rain about 10 km west", with the frame time.
+- Prediction: "Heavy rain likely here within 20–30 minutes". It comes only from the radar nowcast, gives a bounded
+  window and is visibly a forecast. Immediate radar prediction belongs here: it is the point of the five-minute
+  radar work.
+- The condition label stays an observation.
+- Never says dry or over; no echo is "no rain showing".
+- Never describes a previous forecast as an observed condition ("earlier than expected" is not an observation).
+
+**Going outside**
+- Personal protection only: usual clothes, rain jacket, rain boots.
+- Property protection is a separate responsibility and lives in its own block.
+- Official hazards such as wind are carried by Official alerts, not by this block, at this stage.
+
+**Today**
+- Always covers the calendar day, never truncated because another event is approaching.
+- Always says the weather pattern, high and low, and on rain days the day's amount ("About 0.2″ today").
+- A dry afternoon between showers is described here, never as a Next event.
+
+**Next event**
+- Defined as a meaningful change from the prevailing weather pattern. It is not defined by severity, precipitation
+  or the calendar: a storm arriving tonight is a Next event.
+- It never repeats what Today already communicates. Overlapping amounts are allowed when each is clearly labelled
+  for its own span: Today's amount for daily planning, the event's total for the larger development.
+- **Prevailing pattern:** recent observed weather where available, today's forecast and the upcoming outlook.
+- **Qualifies:**
+  - a storm (heavy rain or official alerts);
+  - the first measurable rain after dry days;
+  - a heatwave, with overnight temperatures as well as highs;
+  - dry weather returning: 2 or more dry days following a prolonged wet period.
+- **Prolonged wet period:** 2 or more consecutive wet days, by the established rain classifications and daily
+  forecasts. Possible rain alone does not make a day wet.
+- **Does not qualify:**
+  - more of the same, e.g. an already dry week staying dry (Looking ahead covers it);
+  - a dry afternoon between showers (Today covers it).
+- Wording of an improvement is a forecast, with its days named: "Dry weather returning Wednesday · Mostly sunny
+  through the weekend", never "the rain is over".
+
+**Timing everywhere**
+- Never imply precision beyond the source.
+- Clock times only from radar or hourly data. Model periods give parts of day ("late morning to early
+  afternoon").
+- Ending times are never all-clears.
+
+### The nine scenarios (illustrative forecasts)
+Hourly forecast and Looking ahead are present in every scenario and are not repeated below. Numbers are
+illustrative.
+
+1. **Completely dry week**
+   - Now: 62° · Sunny
+   - Going outside: Usual clothes
+   - Today: Sunny and dry. High 65°, low 48°.
+   - Next event: omitted (no change from the prevailing pattern).
+2. **Heatwave approaching**
+   - Now: 72° · Sunny
+   - Going outside: Usual clothes
+   - Today: Sunny and warm. High 84°, low 58°.
+   - Next event: Heatwave Thursday–Saturday · Highs near 98° Friday; nights staying near 70°.
+   - Official alerts: a Heat Advisory, if issued.
+3. **Last day of a stormy week**
+   - Now: 54° · Light rain
+   - Going outside: Rain jacket now
+   - Today: Rain easing this morning; mostly dry from early afternoon. High 58°, low 46°. About 0.2″ today.
+   - Next event: Dry weather returning tomorrow · Mostly sunny through the weekend. (Qualifies under the rule
+     above: 2+ dry days after 2+ wet days.)
+4. **Intermittent showers**
+   - Now: 55° · Cloudy
+   - Going outside: Usual clothes now · Rain jacket from late morning
+   - Today: Rain at times, most likely late morning to early afternoon; dry breaks possible later this afternoon.
+     High 60°, low 50°. About 0.3″ today.
+   - Next event: omitted.
+5. **Dry today, rain in three days**
+   - Now: 60° · Partly cloudy
+   - Going outside: Usual clothes
+   - Today: Dry. High 63°, low 49°.
+   - Next event: Rain Thursday · Likely from Thursday afternoon. About 0.4″.
+6. **Rain today, major storm tomorrow**
+   - Now: 57° · Light rain
+   - Going outside: Rain jacket
+   - Today: Rain easing around 10 AM, heavier again late morning to early afternoon (moderate at its heaviest),
+     lighter through the evening. High 57°, low 49°. About 0.5″ today.
+   - Next event: Storm Tuesday–Friday · From Tuesday morning; heaviest Tuesday afternoon, with heavy bursts
+     possible; rain at times until Friday afternoon. About 3.3″ over the storm.
+   - Official alerts: Flood Watch and High Wind Watch from Tuesday afternoon.
+   - Street flood risk: as the existing safeguards allow (e.g. consider flood barriers before Tuesday afternoon).
+7. **Intense rain approaching**
+   - Now: 56° · Cloudy
+     - Radar 9:40 AM: heavy rain about 10 km west (observed)
+     - Heavy rain likely here within 20–30 minutes (radar forecast)
+   - Going outside: Usual clothes now · Rain boots likely within 30 minutes
+   - Today: Heavy rain likely this morning, easing to lighter rain this afternoon. High 58°, low 50°. About 0.8″
+     today.
+   - Next event: omitted; the change is already in Now and Today.
+   - Street flood risk: only if the existing eligibility safeguards are met; the daily amount alone does not
+     establish it.
+8. **Severe storm underway**
+   - Now: 55° · Heavy rain
+   - Going outside: Rain boots
+   - Today: Heavy rain underway; another potentially heavy round around midday, easing this evening. High 57°,
+     low 50°. About 2.1″ today.
+   - Official alerts: Flood Advisory until 3 PM. Prominent here because it is active now and calls for action.
+   - Street flood risk: Potential localized flooding. If your property is prone to flooding, flood barriers
+     should be in place now.
+   - Next event: omitted; the significant event is already underway.
+9. **Storm changes course**
+   - Now: 56° · Light rain
+     - Radar 11:40 AM: heavier rain south of your location (observed)
+   - Going outside: Rain jacket
+   - Today: Rain easing late morning; light rain possible this afternoon; further heavy rain now less likely. High
+     58°, low 50°. About 0.3″ today.
+   - Next event: omitted.
+
+**Storm arriving tonight** (the calendar-day rule):
+- Today: Dry until evening, then rain developing. High 58°, low 50°. About 0.2″ today.
+- Next event: Storm tonight through Friday · Heaviest Tuesday afternoon. About 3.3″ over the storm.
+
 ## Prioritization
 - When `alert` exists, show the alert first and reduce current temperature to a compact supporting line.
 - When no alert exists, show the current condition and temperature as the hero.
