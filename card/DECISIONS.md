@@ -455,3 +455,11 @@ full run is 14+ minutes old. Radar frames are cached between runs (about one IEM
 are archived with the next full run's data commit (no commit per fast run). The card shows observed conditions only,
 with the frame time, in Current conditions; no new permanent block. Motion stays the production algorithm (step 2
 concluded); the fast mode runs no nowcast because nothing on the card reads one between full runs yet.
+## Card architecture (Dec 28, final)
+Accepted with John: four persistent blocks (Now, Today, Hourly forecast, Looking ahead) and four conditional ones
+(Going outside, Next event, Official alerts, Street flood risk), with official alerts and property protection placed
+by urgency. Going outside becomes a conditional precaution (Take rain gear / … if out past … / Consider waiting); the
+clothing ladder is no longer shown, and the gear thresholds are unchanged. Next event is a meaningful change from the
+prevailing pattern, adverse or improving. Today always covers the calendar day. Retired: the event hero, the Next rain
+section, the clothing ladder in view, and today's high and low in the Now line. Specification and the nine acceptance
+scenarios: DISPLAY-RULES "Card architecture"; tests: src/lib/card-architecture.test.ts.

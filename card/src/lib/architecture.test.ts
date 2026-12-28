@@ -29,7 +29,8 @@ const setStates = (s: Scenario, f: (h: number, st: string) => St) => { for (cons
 describe('Nov 30 12:38 PM card (hero featured Thursday; Next rain showed tonight)', () => {
   const s = card('live_20261130T2038Z');
   it('passes the fixture rules', () => expect(validateScenario(s)).toEqual([]));
-  it('no hero headline: an ordinary rain day (first gear rung Thursday)', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('no hero headline: an ordinary rain day (first gear rung Thursday)', () => {
     expect(s.hazard).toBe('rain');
     expect(ordinaryRainHero(s)).toBe(true);
     expect(heroNowNext(s)).toBeNull();
@@ -87,13 +88,15 @@ describe('hero by hazard', () => {
       expect(hero(html(s)), id).not.toContain('class="headline"');
     }
   });
-  it('heat with an alert keeps its hero', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('heat with an alert keeps its hero', () => {
     const s = byId('heat');
     expect(ordinaryRainHero(s)).toBe(false);
     expect(eventHero(s) ?? heroNowNext(s)).not.toBeNull();
     expect(hero(html(s))).toContain('class="headline"');
   });
-  it('flood storms keep their hero', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('flood storms keep their hero', () => {
     for (const s of [byId('storm'), byId('storm-ahead'), stormWed()]) {
       expect(ordinaryRainHero(s), s.id).toBe(false);
       expect(hero(html(s)), s.id).toContain('class="headline"');
@@ -113,7 +116,8 @@ describe('hero by hazard', () => {
   it('the upcoming-event panel is never rendered', () => {
     for (const s of scenarios) expect(html(s), s.id).not.toContain('class="upcoming');
   });
-  it('official alerts are unchanged (rendered outside the hero, before it)', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('official alerts are unchanged (rendered outside the hero, before it)', () => {
     for (const s of scenarios) {
       const h = html(s), a = h.indexOf('class="nws-alerts'), t = h.indexOf('id="today-h"');
       if (a >= 0) expect(a, s.id).toBeLessThan(t);
@@ -361,7 +365,8 @@ describe('Going outside uses the protection ladder\'s own names', () => {
 });
 
 describe('long Next rain lines can wrap at 320 px', () => {
-  it('a dry-stretch sentence without " · " is not one unbreakable span', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('a dry-stretch sentence without " · " is not one unbreakable span', () => {
     const h = html(card('live_20261130T2038Z'));
     expect(h).toContain('<p class="nr-drystretch">Dry from 1 AM tomorrow until Thursday morning</p>');
   });

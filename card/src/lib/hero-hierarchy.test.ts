@@ -38,7 +38,8 @@ describe('rain across midnight: one start-to-end range', () => {
 });
 
 describe('hero order: conditions row, divider, one label, headline', () => {
-  it('ordinary rain day (first gear rung): conditions row only, no divider, label or headline (Nov 30)', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('ordinary rain day (first gear rung): conditions row only, no divider, label or headline (Nov 30)', () => {
     for (const sc of [spell(28, 37), spell(0, 6), spell(1, 6)]) {
       const h = hero(html(sc));
       expect(h).not.toContain('<h2');
@@ -51,7 +52,8 @@ describe('hero order: conditions row, divider, one label, headline', () => {
     for (const a of [0, 1]) expect(nowNext(spell(a, 6))!.upcoming, `start ${a}`).toBeUndefined();
     expect(nowNext(liveThu())!.upcoming).toBe(true);                      // 7 AM card, rain from about 9 AM
   });
-  it('storm view: same order, its own label only (never stacked), high/low kept in the row', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('storm view: same order, its own label only (never stacked), high/low kept in the row', () => {
     const h = hero(html(stormWed()));
     const order = ['class="now"', 'class="now-hilo"', 'class="hero-divider"', 'class="event-label"', 'class="headline"'].map(x => h.indexOf(x));
     expect(order.every(i => i >= 0)).toBe(true);

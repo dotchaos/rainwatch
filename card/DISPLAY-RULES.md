@@ -3,6 +3,149 @@
 ## Source of truth
 The canonical scenario datasets are in `scenarios/*.json`; the typed contract is `src/types.ts`. Shared visibility rules are in `src/lib/rules.ts`. All visual changes should be made in shared components, never duplicated per scenario.
 
+## Card architecture (final, Dec 28)
+The reference the card is built against. Superseded rules below are retired where this section says so.
+Presentation only: the forecasting mechanisms, classifications and thresholds are unchanged. Every block must say
+something distinct and useful; nothing is repeated across blocks.
+
+### Blocks and visibility
+| Block | Presence | Default place |
+|---|---|---|
+| Now | always | first |
+| Going outside | conditional: a useful precaution exists | after Now |
+| Today | always | after Now (and Going outside) |
+| Next event | conditional: a meaningful change ahead | after Today |
+| Official alerts | conditional: an official product is in force | by urgency: first when it calls for action now (a warning, or a flood product in effect now); otherwise after Next event |
+| Street flood risk / property protection | conditional: the existing eligibility safeguards | by urgency: after Now when the risk window is within the six-hour planning boundary or underway; otherwise after Next event |
+| Hourly forecast | always | after the blocks above |
+| Looking ahead | always | last |
+
+### Now
+- One coherent statement of the current temperature and conditions.
+- Radar observations and immediate radar predictions are separate lines. The observation has its frame time
+  ("Radar 9:40 AM: light rain at your block; heavy rain about 8 km south"). An imminent development, when the
+  radar nowcast supports it, has a bounded window and is visibly a forecast ("Heavy rain likely here by 10 AM ·
+  radar forecast").
+- Live radar, observation timestamps and the freshness safeguards stay. No echo does not establish dry conditions.
+- **One coherent statement:** where a fresh radar frame (now.json, else the card's own; at most 20 minutes old)
+  contradicts the forecast's condition, the frame wins: "Light rain" over a "Heavy rain" forecast; "No rain
+  showing on radar" when it shows no echo. A stale frame drives no observation, radar forecast or advice.
+- The five-minute radar awareness is integrated here as it becomes available.
+- The radar/model disagreement note sits here: it is about the next hours.
+
+### Going outside
+A conditional precaution, not a clothing forecast. Readouts:
+- **Take rain gear.** Rain gear is warranted now.
+- **Take rain gear if out past {time}.** Not needed now, warranted later inside the six hours. The time follows the
+  source: a clock time only from hourly data, a part of day from a model period.
+- A fresh radar frame showing rain at the block (the echo line) gives **Take rain gear** now, whatever the last full
+  forecast said: rain can develop between full updates, and Going outside follows the same fresh observation as Now.
+- **Consider waiting**, added to the rain gear line, only for credible immediate heavy rain: heavy at the block on
+  a fresh radar frame, or a fresh radar nowcast hour (now or next) that is heavy. A model period never makes it.
+
+Rules:
+- The block is omitted when no useful precaution exists.
+- The visible clothing ladder is gone: no Usual clothes, Rain jacket or Rain boots distinctions.
+- The six-hour planning boundary stays. No successive protection windows, optimal outdoor windows or weather
+  descriptions.
+- Property protection stays separate. The underlying intensity calculations and thresholds are unchanged.
+
+### Today
+The shape of the whole local calendar day, where supported:
+- the overall pattern;
+- rainfall timing;
+- the heaviest period and its intensity;
+- subsequent rounds;
+- meaningful dry breaks, or that their timing is uncertain;
+- high and low;
+- rain measured so far today, labelled as observed ("0.5″ so far today at the Mint gauge, through 11 AM"), and the
+  forecast for the rest of the day ("About 0.2″ more today"). The engine's Today figure runs from now to midnight, so it
+  is never called the day's total; after the rain ends the measured amount stays.
+
+Rules:
+- Always the calendar day, even when a distinct storm arrives tonight. Today's total is labelled as today's; the
+  event's accumulation belongs to Next event.
+- In order: rain so far, rain now, each later round with its peak where it lies, possible rain after, dry breaks or
+  their uncertainty. A model period already under way has no start time ("heaviest through about 1 PM").
+- Hours with no forecast are named ("No forecast this evening"), never described as dry.
+- No timing precision beyond the source. No evening switch to "Tonight".
+- The forecast evidence for today's rain sits here, collapsed.
+- **Rain return:** a next round's window starts no earlier than the end of the current rain. This fixes the
+  Dec 28 10:10 AM defect, "Until 11 AM" followed by "returns between 10 AM and 1 PM".
+
+### Next event
+A conditional block for a meaningful change from the prevailing weather pattern, adverse or improving.
+
+Qualifying developments:
+- **An approaching storm:** the existing storm event, not yet underway.
+- **First measurable rain after dry days:** today and the days before the rain are not wet.
+- **Significant heat:** the existing heat event, not yet underway, with overnight lows where supported.
+- **Significant wind:** an official wind product starting later, when no storm carries it.
+- **Dry weather returning:** 2 or more dry days following 2 or more consecutive wet days.
+
+Definitions:
+- **Wet day:** measurable rain by the established classifications and daily forecasts. Possible rain alone does
+  not make a day wet.
+- **Prevailing pattern:** recent observed weather (`recentDays`: the Mint gauge's last three local days, from the
+  archived hourly totals; wet at 0.01″ or more, dry only with 22+ reported hours, otherwise unknown), rain measured
+  today, today's forecast and the outlook. Previous forecasts are never described as observed conditions.
+- **Unknown is not dry:** a day with unknown hours, no daily amount or an unknown observation is neither wet nor dry,
+  so it can neither make dry weather return nor count as a dry day before rain.
+
+Rules:
+- A temporary lull in today's rain is not an event; more of the same does not qualify.
+- Midnight is not an eligibility boundary: a distinct storm arriving tonight qualifies.
+- Say the event's timing, duration, peak intensity and total accumulation as applicable. A total that stops short of
+  the event's end says how far it goes ("the total covers rain through the end of Thursday only"), in Next event and
+  in Looking ahead ("Included in 2.8″ total through Thu"); no full-event total is invented.
+- Never duplicate Today. Never present an improvement as an all-clear.
+- When several qualify, the earliest is shown.
+
+### Hourly forecast and Looking ahead
+- Unchanged: the scrollable 72-hour hourly forecast starting now; seven future days with amounts, temperatures and
+  strips; the shared classifications, native-resolution safeguards and evidence.
+- Repetition is removed without losing meaning: the storm-total figure appears on the storm's first day only
+  ("Included in 2.8″ storm total"); later days read "In storm total". "Continues overnight" stays, because each
+  row's says something different.
+
+### Official alerts and property protection
+- Official alerts keep their severity, source, links and exact validity times.
+- Prominence goes by urgency and required action, not by the alert existing.
+- Official regional alerts stay independent of the local property-protection prediction.
+- Property protection keeps its eligibility, validation caveats and conditional action language. Definitive local
+  instructions are never given for unvalidated risk.
+- A daily amount alone never establishes localized flood risk.
+- Radar corroboration and notification safeguards are unchanged.
+
+### Retired by this section
+- The event hero in Now ("Upcoming storm · …"): its content moves to Next event.
+- The Next rain section: its content moves to Today and Next event.
+- The Going outside clothing ladder: replaced by the precaution readouts above.
+- Today's high and low in the Now line: they appear in Today only.
+
+### Acceptance scenarios
+Illustrative fixtures, each rendered whole at 390px and checked at 320px:
+1. Completely dry week.
+2. Heatwave approaching.
+3. Last day of a stormy week.
+4. Intermittent showers today.
+5. Dry today, ordinary rain in three days.
+6. Rain today, significant storm tomorrow.
+7. Intense rain approaching within 30 minutes.
+8. Severe storm underway with elevated flood potential.
+9. Approaching storm changes course.
+
+Missing data, stale observations and forecast uncertainty are checked across them.
+
+Acceptance criteria:
+- The immediate situation is clear within five seconds.
+- Today is coherent.
+- Next event names a meaningful development.
+- Going outside appears only with a useful precaution.
+- Ordinary weather is quiet and compact; significant weather is prominent.
+- All readouts are mutually consistent.
+- No unsupported precision or certainty, and no contradictory guidance.
+
 ## Prioritization
 - When `alert` exists, show the alert first and reduce current temperature to a compact supporting line.
 - When no alert exists, show the current condition and temperature as the hero.

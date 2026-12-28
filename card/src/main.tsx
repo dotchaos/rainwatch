@@ -10,6 +10,7 @@ import { Timeline } from './components/Timeline';
 import { validateScenario } from './lib/rules';
 import { ageCard, elapsedHours, floodPotentials } from './lib/derive';
 import * as NR from './lib/nextrain-cases';
+import { archCases } from './lib/arch-cases';
 import './styles.css';
 const CHIP:Record<string,string>={october:'Calm',rain:'Intermittent','rain-soon':'Starting soon',storm:'Extreme storm',heat:'Heatwave',incomplete:'Incomplete',upcoming:'Bigger storm ahead'};
 function Lab(){const [selected,setSelected]=useState(scenarios[0].id);
@@ -102,10 +103,14 @@ function NextRainLab(){
  return <main className="event-lab"><section className="event-case"><h3>{c[0]}{q.has('burst')?' · with burst annotation':''}</h3>
   <WeatherCard scenario={s} potential="outline" nowMs={Number.isNaN(nowMs)?undefined:nowMs} burst={q.has('burst')?NR.A_BURST:undefined} selected={sel}/>
   {err.length>0&&<div className="validation">{err.join('; ')}</div>}</section></main>}
+/** ?lab&arch[&case=N]: the nine acceptance scenarios of the card architecture (Dec 28), one whole card each. */
+function ArchLab(){const q=new URLSearchParams(location.search),n=Number(q.get('case'))||0,cs=archCases().filter(c=>!n||c.n===n);
+ return <main className="event-lab">{cs.map(c=><section key={c.id} className="event-case"><h3>{c.n}. {c.title}</h3><WeatherCard scenario={c.s} nowMs={c.nowMs} radarNow={c.radarNow}/></section>)}</main>}
 const lab=new URLSearchParams(location.search).has('lab');
+const archLab=lab&&new URLSearchParams(location.search).has('arch');
 const nextRainLab=lab&&new URLSearchParams(location.search).has('nextrain');
 const eventLab=lab&&new URLSearchParams(location.search).has('event');
 const narrativeLab=lab&&new URLSearchParams(location.search).has('narrative');
 const graphLab=lab&&new URLSearchParams(location.search).has('graph');
 const potentialLab=lab&&new URLSearchParams(location.search).has('potential');
-ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>{nextRainLab?<NextRainLab/>:eventLab?<EventLab/>:narrativeLab?<NarrativeLab/>:graphLab?<GraphLab/>:potentialLab?<PotentialLab/>:lab?<Lab/>:<Live/>}</React.StrictMode>);
+ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode>{archLab?<ArchLab/>:nextRainLab?<NextRainLab/>:eventLab?<EventLab/>:narrativeLab?<NarrativeLab/>:graphLab?<GraphLab/>:potentialLab?<PotentialLab/>:lab?<Lab/>:<Live/>}</React.StrictMode>);

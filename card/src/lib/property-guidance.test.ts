@@ -26,7 +26,9 @@ const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) 
 const html = (s: Scenario) => renderToString(createElement(WeatherCard, { scenario: s }));
 const IF_PRONE = /^If your property is prone to flooding, consider preparing flood barriers /;
 /** The NWS module's HTML, and the rest of the card after it. */
-const parts = (h: string) => { const i = h.indexOf('id="today-h"'); return { nws: h.slice(0, i), rest: h.slice(i) }; };
+// the NWS module is its own element, placed by urgency (card architecture, Dec 28): split it out wherever it sits
+const parts = (h: string) => { const a = h.indexOf('<details class="nws-alerts'); if (a < 0) return { nws: '', rest: h };
+  const b = h.indexOf('</details>', a) + '</details>'.length; return { nws: h.slice(a, b), rest: h.slice(0, a) + h.slice(b) }; };
 /** No contradictory guidance anywhere on the card: never a definitive driveway instruction next to the unvalidated
  *  caveat, never Sandbags without a validated level. */
 function noContradiction(s: Scenario) {
@@ -59,7 +61,7 @@ describe('#51 acceptance cases', () => {
     expect(h).toContain('fstate-potential');
   });
 
-  it('2 · Flood Advisory overlapping an unvalidated model flood signal: the advisory in the NWS module, guidance unchanged', () => {
+    it('2 · Flood Advisory overlapping an unvalidated model flood signal: the advisory in the NWS module, guidance unchanged', () => {
     const plain = likelyHeavy(), s = withOfficial(likelyHeavy(), 'Flood Advisory', 38, 60);
     expect(eventHero(s)).toEqual(eventHero(plain));
     expect(propertyFlood(s)).toEqual(propertyFlood(plain));
@@ -71,7 +73,7 @@ describe('#51 acceptance cases', () => {
     expect(sandbagsCallouts(s)).toEqual([]);
   });
 
-  it('3 · Flood Watch for a future storm: shown as a watch, from its onset; no local action state', () => {
+    it('3 · Flood Watch for a future storm: shown as a watch, from its onset; no local action state', () => {
     const s = withOfficial(byId('storm-ahead'), 'Flood Watch', 38, 60);
     const [w] = officialAlerts(s);
     expect(w).toMatchObject({ event: 'Flood Watch', kind: 'watch', now: false });
@@ -129,7 +131,7 @@ describe('#51 acceptance cases', () => {
     expect(eventHero(withOfficial(validatedLocal(likelyHeavy()), 'Flood Watch', 38, 60))).toEqual(e);
   });
 
-  it('7 · coastal flood advisory without a local drainage signal: the NWS module only', () => {
+    it('7 · coastal flood advisory without a local drainage signal: the NWS module only', () => {
     for (const s of [calmWith('october', [{ event: 'Coastal Flood Advisory', startHour: 0, endHour: 9, flood: false }]),
                      withOfficial(byId('rain'), 'Coastal Flood Advisory', 0, 9)]) {
       expect(officialAlerts(s).map(a => [a.event, a.kind])).toEqual([['Coastal Flood Advisory', 'advisory']]);
@@ -174,7 +176,7 @@ describe('#51: a transient burst keeps the rain-day hero and still gets its cond
   const bursts = { 'Nov 18 2:07 PM': burst1, 'Nov 18 10:03 PM': burst2 } as unknown as Record<string, Scenario>;
   const fresh = (x: Scenario) => structuredClone(x) as Scenario;
   for (const [when, b] of Object.entries(bursts)) {
-    it(`${when}: ordinary rain presentation and Rain boots; conditional Street flood risk with the caveat; advisory independent`, () => {
+    it(`${when}: conditional Street flood risk with the caveat; advisory independent`, () => {
       const s = fresh(b);
       // the hero is not promoted: one top-rung hour (the current one), heavy rain under 2 hours
       expect(floodStorm(s)).toBeNull();
@@ -193,11 +195,13 @@ describe('#51: a transient burst keeps the rain-day hero and still gets its cond
       expect(officialAlerts(s).map(a => [a.event, a.kind])).toEqual([['Flood Advisory', 'advisory']]);
       const none = fresh(b); delete none.evidence!.official; delete none.evidence!.alerts;
       expect(propertyFlood(none)).toEqual(f);
-      const h = noContradiction(s), p = parts(h);
-      expect(p.nws).toContain('nws-alerts nws-advisory');
-      expect(p.rest).toContain('fstate-potential');
-      expect(p.rest).not.toContain('Flood Advisory');
-      expect(p.rest).not.toMatch(/STORM UNDERWAY|Upcoming storm/i);              // no storm hero
+      // card architecture (Dec 28): placement by urgency; the invariants are the same: the advisory in the NWS module
+      // only, Street flood risk with its own conditional guidance and no copy of the advisory, ahead of Going outside
+      const h = noContradiction(s), flood = h.slice(h.indexOf('id="flood-h"'), h.indexOf('</section>', h.indexOf('id="flood-h"')));
+      expect(h).toContain('nws-alerts nws-advisory');
+      expect(flood).toContain('Potential localized flooding');
+      expect(flood).not.toContain('Flood Advisory');
+      expect(h).not.toMatch(/STORM UNDERWAY|Upcoming storm/i);
       expect(h.indexOf('id="flood-h"')).toBeLessThan(h.indexOf('id="outside-h"'));  // a signal keeps its place
     });
   }

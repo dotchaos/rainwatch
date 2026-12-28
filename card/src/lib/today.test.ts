@@ -76,7 +76,8 @@ describe('Today First (PR B): one forecast state', () => {
       else expect(h.indexOf('id="flood-h"'), id).toBeLessThan(h.indexOf('id="outside-h"'));
     }
   });
-  it('every scenario renders the Today First headings, in order', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('every scenario renders the Today First headings, in order', () => {
     for (const s of [...FOUR.map(byId), stormWed()]) {
       const h = html(s), idx = ['Rainwatch', 'Weather when it matters', 'id="today-h"', '>Going outside<', '>Hourly forecast<', '>Looking ahead<', 'Forecast evidence →'].map(x => h.indexOf(x));
       expect(idx.every(i => i >= 0), s.id).toBe(true);

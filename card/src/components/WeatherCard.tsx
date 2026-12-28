@@ -1,15 +1,16 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type React from 'react';
-import { MapPin, Radar, ShieldAlert, Footprints, Sun, ChevronDown, Umbrella, Shirt, Droplets, TriangleAlert, Info } from 'lucide-react';
+import { MapPin, Radar, ShieldAlert,  ChevronDown,  Droplets, TriangleAlert, Info } from 'lucide-react';
 import type { Scenario } from '../types';
 import { isUnknown, showTimeline } from '../lib/rules';
 import { edgeNote, eventHero, fiveDays, heroNowNext, hourLabel, hourlyIcon, type EventHero, rainAmount, stripCoverageNote, stripWords, type FiveDayRow } from '../lib/derive';
 import { WeatherIcon } from './WeatherIcon';
-import { NextRain } from './NextRain';
 import { isStale, type Burst } from '../lib/nextrain';
 import { radarNowLine, type RadarNow } from '../lib/radarnow';
+import { alertsUrgent, floodUrgent } from '../lib/blocks';
+import { NextEventView, NowView, PrecautionView, TodayView } from './Blocks';
 import type { GraphStyle, PotentialStyle } from './Timeline';
-import { hourlyGrid, alertSummary, coastalFloodActive, firstVisibleTile, hourlyDayHeading, clockRange, dayClock, dayCoverage, dayInStormTotal, stormTotalWindow, nearDisagreement, officialAlerts, goingOutside, periodNote, propertyFlood } from '../lib/today';
+import { hourlyGrid, alertSummary, coastalFloodActive, firstVisibleTile, hourlyDayHeading, clockRange, dayClock, dayCoverage, dayInStormTotal, stormTotalWindow, officialAlerts, periodNote, propertyFlood } from '../lib/today';
 
 /**
  * The integrated card (v0.12). One composition for every scenario:
@@ -93,27 +94,6 @@ function OfficialAlerts({ s }: { s: Scenario }) {
         {a.url && <a href={a.url} target="_blank" rel="noopener noreferrer">Official alert</a>}</li>)}</ul>
     </div>
   </details>;
-}
-
-/** The engine's next-hours radar/model comparison in plain words, only when it matters for a near-term decision. */
-function NearDisagreement({ s }: { s: Scenario }) {
-  const t = nearDisagreement(s);
-  return t ? <p className="near-disagree" role="note"><strong>Radar and models differ.</strong> {t}</p> : null;
-}
-
-const OUTSIDE_ICON = { 0: Shirt, 1: Umbrella, 2: Footprints, heat: Sun } as const;
-/** Going outside: one clothing call for the next six hours, with when it starts if it is not needed now (Nov 30). A
- *  recommendation, not a visualization: the hourly forecast is where the hours are explored. */
-function GoingOutside({ s }: { s: Scenario }) {
-  const g = goingOutside(s), Icon = OUTSIDE_ICON[g.level];
-  return <section className="todo todo-outside" aria-labelledby="outside-h">
-    <h2 className="section-title" id="outside-h">Going outside</h2>
-    {g.now && (() => { const NowIcon = OUTSIDE_ICON[g.now.level]; return <div className="todo-row todo-now"><NowIcon size={20} aria-hidden />
-      <span className="todo-text"><strong>{g.now.label}</strong><span>Now</span></span></div>; })()}
-    {g.then && <div className="todo-row todo-now"><Umbrella size={20} aria-hidden />
-      <span className="todo-text"><strong>{g.then.label}</strong><span>{g.then.detail}</span></span></div>}
-    <div className="todo-row"><Icon size={20} aria-hidden /><span className="todo-text"><strong>{g.label}</strong>{g.detail && <span>{g.detail}</span>}</span></div>
-  </section>;
 }
 
 /** Flood risk (property flooding): prominent, and placed before Going outside, when there is a signal; nothing when
@@ -276,14 +256,16 @@ function MoreInformation({ s, detailsHref, linksOnly = false }: { s: Scenario; d
   </section>;
 }
 
-export function WeatherCard({ scenario: s, detailsHref, selected, nowMs, burst }: { scenario: Scenario; detailsHref?: string;
+export function WeatherCard({ scenario: s, detailsHref, nowMs, radarNow }: { scenario: Scenario; detailsHref?: string;
+  /** The latest now.json (live card, five-minute cycle); fixtures pass their own or none. */
+  radarNow?: RadarNow | null;
   /** Going out chart styles (labs only): the chart left Going outside on Nov 30, so these no longer change the card. */
   potential?: PotentialStyle; graph?: GraphStyle; selected?: number;
   /** The device clock (live card); fixtures and tests default to the card's generation time. */
   nowMs?: number;
   /** Fixture-only uncertain-burst annotation (spec section 9); never derived from live data. */
   burst?: Burst }) {
-  const flood = propertyFlood(s), urgent = flood && flood.state !== 'none';
+  const liveNow = useContext(RadarNowContext);       // the live page's latest now.json (five-minute cycle)
   // one effective time for every section: past the hours ageCard can advance a card to (its age limit, local midnight),
   // nothing time-sensitive is shown as current; official NWS products (with their own times) and the links stay
   if (isStale(s, nowMs)) return <article className="weather-card">
@@ -295,15 +277,19 @@ export function WeatherCard({ scenario: s, detailsHref, selected, nowMs, burst }
     </section>
     <MoreInformation s={s} detailsHref={detailsHref} linksOnly />
   </article>;
+  // final architecture (DISPLAY-RULES "Card architecture", Dec 28): four persistent blocks (Now, Today, Hourly
+  // forecast, Looking ahead) and four conditional ones, official alerts and property protection placed by urgency
+  const alertsFirst = alertsUrgent(s), floodFirst = floodUrgent(s), clock = nowMs ?? Date.parse(s.provenance?.generated ?? '');
   return <article className="weather-card">
     <Header s={s} />
-    <OfficialAlerts s={s} />
-    <NowAndNext s={s} />
-    <NearDisagreement s={s} />
-    {urgent && <FloodRisk s={s} />}
-    <GoingOutside s={s} />
-    <NextRain s={s} nowMs={nowMs} burst={burst} selected={selected} />
-    {!urgent && <FloodRisk s={s} />}
+    {alertsFirst && <OfficialAlerts s={s} />}
+    <NowView s={s} rn={radarNow ?? liveNow.rn} nowMs={liveNow.rn && !radarNow ? liveNow.nowMs : clock} />
+    {floodFirst && <FloodRisk s={s} />}
+    <PrecautionView s={s} rn={radarNow ?? liveNow.rn} nowMs={liveNow.rn && !radarNow ? liveNow.nowMs : clock} />
+    <TodayView s={s} nowMs={nowMs} />
+    <NextEventView s={s} nowMs={nowMs} />
+    {!alertsFirst && <OfficialAlerts s={s} />}
+    {!floodFirst && <FloodRisk s={s} />}
     <Hourly s={s} />
     <MoreInformation s={s} detailsHref={detailsHref} />
   </article>;

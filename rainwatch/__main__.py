@@ -13,6 +13,7 @@ from pathlib import Path
 
 from . import alerts, archive, forecast, nowcast, provenance, render, shading, storms
 from . import now as now_mod
+from . import observed as observed_mod
 from .config import Config
 from .model import UTC
 from .net import session
@@ -80,6 +81,13 @@ def main(argv=None) -> int:
     report, nb, ens, det, errors, meta_sources = fc.report, fc.nws, fc.ensemble, fc.deterministic, fc.errors, fc.sources
     if fc.card is not None:
         live_card = fc.card
+        # observed rain at the gauge (card architecture, Dec 28): rain so far today and recent wet days, from the
+        # archived hourly totals plus this run's completed hours; observation only
+        try:
+            hist = json.loads((Path(a.data) / "obs.json").read_text()) if (Path(a.data) / "obs.json").is_file() else {}
+            live_card.update(observed_mod.observed(hist, gs, cfg.site.hads_station if cfg.site else None, cfg.tz, now, cfg.any_in))
+        except Exception as e:  # noqa: BLE001 - an observation problem never stops the card
+            print("observed rain unavailable:", e)
         (out / "live.json").write_text(json.dumps(live_card, indent=1))
         print("card:", live_card["hazard"], "·", len((live_card.get("timeline") or {}).get("intervals", [])), "intervals")
         for d in live_card["_diagnostics"]["rain_periods"]:

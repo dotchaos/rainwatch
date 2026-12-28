@@ -42,13 +42,8 @@ export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
     <p className="nr-headline">Rain forecast unavailable</p>
     <p className="nr-summary">This forecast doesn’t include the hourly rain states this section is built from.</p>
   </section>;
-  const hl = headline(s, n), dry = hl ? dryWindows(s, n) : null, rec = amountsVsTotal(s);
+  const hl = headline(s, n), dry = hl ? dryWindows(s, n) : null;
   const none = hl ? null : dryStatement(s, n);
-  // evidence: the event's own periods and forecast intervals only
-  const ev = hl ? n.periods.filter(p => p.start < hl.through && hl.start < p.end) : [];      // the event and its rain at times
-  const intervals = ev.flatMap(p => p.intervals).filter((v, i, a) => a.findIndex(q => q.start === v.start && q.src === v.src) === i);
-  // each model period's own chance (Nov 30): measurable rain at some time in the period, as a count of forecast runs
-  const chances = ev.flatMap(p => p.chances).filter((v, i, a) => a.findIndex(q => q.start === v.start) === i && v.p !== null && v.end - v.start > 1);
   return <section className="nr" aria-labelledby="nr-h">
     <h2 className="section-title" id="nr-h">Next rain</h2>
     {hl ? <><p className="nr-headline">{hl.text}</p>{hl.summary && <p className="nr-summary">{nowrapRange(hl.summary)}</p>}
@@ -59,15 +54,25 @@ export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
         {hl.continues && <p className="nr-continues">{hl.continues}</p>}
         {dry?.line && <p className={hl.continues ? 'nr-drystretch nr-after' : 'nr-drystretch'}>{nowrapRange(dry.line)}</p>}</>
       : <><p className="nr-headline">{none!.text}</p>{none!.note && <p className="nr-summary">{none!.note}</p>}</>}
-    {hl && <details className="nr-evidence"><summary>Forecast evidence</summary>
+    {hl && <RainEvidence s={s} n={n} a={hl.start} b={hl.through} dryEvidence={dry?.evidence ?? null} />}
+  </section>;
+}
+
+/** The forecast evidence for rain between a and b (Next rain's, and Today's in the final architecture). */
+export function RainEvidence({ s, n, a, b, dryEvidence }: { s: Scenario; n: NonNullable<ReturnType<typeof nextRain>>; a: number; b: number; dryEvidence: string | null }) {
+  const rec = amountsVsTotal(s);
+  const ev = n.periods.filter(p => p.start < b && a < p.end);
+  const intervals = ev.flatMap(p => p.intervals).filter((v, i, x) => x.findIndex(q => q.start === v.start && q.src === v.src) === i);
+  const chances = ev.flatMap(p => p.chances).filter((v, i, x) => x.findIndex(q => q.start === v.start) === i && v.p !== null && v.end - v.start > 1);
+  if (!intervals.length && !chances.length) return null;
+  return <details className="nr-evidence"><summary>Forecast evidence</summary>
       {intervals.length > 0 && <><p>Forecast amounts, at the resolution each source reports. Each amount is for its own interval:</p>
         <ul className="nr-intervals">{intervals.map(v => <li key={`${v.src}-${v.start}`}>{intervalLine(s, v, n.from)}</li>)}</ul></>}
       {chances.length > 0 && <><p>Model forecast periods: measurable rain at some time in the period, not throughout it:</p>
         <ul className="nr-intervals">{chances.map(c => <li key={`c-${c.start}`}>{chanceLine(s, c, n.from)}</li>)}</ul></>}
-      {dry?.evidence && <p>{dry.evidence}</p>}
+      {dryEvidence && <p>{dryEvidence}</p>}
       {chances.length > 0 && <p>In the hourly forecast and the day bars, a model period is drawn from these figures, not hour by hour: possible rain where rain is likely only at some time in the period, otherwise its average intensity. Neither means rain in every hour.</p>}
       <p>Intensity: {INTENSITY_LEGEND.map(l => `${l.name} ${l.range}`).join(' · ')}; over a model period, its average rate. Possible rain: the forecast can’t rule out measurable rain in that period.</p>
       {rec && <p>The storm total is {tenths(rec.totalIn)}″ from {rec.from} through {rec.to}; event amounts are sums of whole forecast intervals and are not the storm total.</p>}
-    </details>}
-  </section>;
+    </details>;
 }

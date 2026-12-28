@@ -51,7 +51,8 @@ describe('Dec 28, 7:14 AM: a prolonged wet pattern', () => {
     expect(sat.total.kind).not.toBe('dry');
     expect(sat.segs.some(g => g.kind === 'possible')).toBe(true);
   });
-  it('the rendered card says it, in this order', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('the rendered card says it, in this order', () => {
     const html = renderToString(createElement(WeatherCard, { scenario: s, nowMs: DEC28_NOW } as never)).replace(/<[^>]+>/g, '\n');
     const order = ['Usual clothes', 'Rain jacket', 'Rain at times today', 'Between 10 AM and 10 PM', 'About 0.6″',
       'Heaviest around 11 AM–1 PM (moderate).', 'Rain possible before 10 AM.', 'Rain at times through Friday.',
@@ -167,7 +168,8 @@ describe('Dec 28, 9:00 AM live card: rain resuming after a short gap', () => {
     expect(h.continues).toBe('Rain at times through Friday, with heavier periods.');
     expect(h.through).toBeGreaterThan(90);
   });
-  it('reads in order: current rain and its easing, the next round, today’s total, the pattern through Friday', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('reads in order: current rain and its easing, the next round, today’s total, the pattern through Friday', () => {
     const html = renderToString(createElement(WeatherCard, { scenario: s, nowMs: DEC28_9AM_NOW } as never)).replace(/&#x27;|&#39;/g, "'");
     const at = (x: string) => { const k = html.indexOf(x); expect(k, x).toBeGreaterThan(-1); return k; };
     const order = ['Light rain continuing', 'Until 10 AM', 'Moderate rain returns between 10\u00a0AM and 1\u00a0PM.',
