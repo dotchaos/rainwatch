@@ -26,7 +26,9 @@ const byId = (id: string) => structuredClone(scenarios.find(s => s.id === id)!) 
 const html = (s: Scenario) => renderToString(createElement(WeatherCard, { scenario: s }));
 const IF_PRONE = /^If your property is prone to flooding, consider preparing flood barriers /;
 /** The NWS module's HTML, and the rest of the card after it. */
-const parts = (h: string) => { const i = h.indexOf('id="today-h"'); return { nws: h.slice(0, i), rest: h.slice(i) }; };
+// the NWS module is its own element, placed by urgency (card architecture, Dec 28): split it out wherever it sits
+const parts = (h: string) => { const a = h.indexOf('<details class="nws-alerts'); if (a < 0) return { nws: '', rest: h };
+  const b = h.indexOf('</details>', a) + '</details>'.length; return { nws: h.slice(a, b), rest: h.slice(0, a) + h.slice(b) }; };
 /** No contradictory guidance anywhere on the card: never a definitive driveway instruction next to the unvalidated
  *  caveat, never Sandbags without a validated level. */
 function noContradiction(s: Scenario) {
@@ -59,8 +61,7 @@ describe('#51 acceptance cases', () => {
     expect(h).toContain('fstate-potential');
   });
 
-  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
-  it.skip('2 · Flood Advisory overlapping an unvalidated model flood signal: the advisory in the NWS module, guidance unchanged', () => {
+    it('2 · Flood Advisory overlapping an unvalidated model flood signal: the advisory in the NWS module, guidance unchanged', () => {
     const plain = likelyHeavy(), s = withOfficial(likelyHeavy(), 'Flood Advisory', 38, 60);
     expect(eventHero(s)).toEqual(eventHero(plain));
     expect(propertyFlood(s)).toEqual(propertyFlood(plain));
@@ -72,8 +73,7 @@ describe('#51 acceptance cases', () => {
     expect(sandbagsCallouts(s)).toEqual([]);
   });
 
-  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
-  it.skip('3 · Flood Watch for a future storm: shown as a watch, from its onset; no local action state', () => {
+    it('3 · Flood Watch for a future storm: shown as a watch, from its onset; no local action state', () => {
     const s = withOfficial(byId('storm-ahead'), 'Flood Watch', 38, 60);
     const [w] = officialAlerts(s);
     expect(w).toMatchObject({ event: 'Flood Watch', kind: 'watch', now: false });
@@ -131,8 +131,7 @@ describe('#51 acceptance cases', () => {
     expect(eventHero(withOfficial(validatedLocal(likelyHeavy()), 'Flood Watch', 38, 60))).toEqual(e);
   });
 
-  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
-  it.skip('7 · coastal flood advisory without a local drainage signal: the NWS module only', () => {
+    it('7 · coastal flood advisory without a local drainage signal: the NWS module only', () => {
     for (const s of [calmWith('october', [{ event: 'Coastal Flood Advisory', startHour: 0, endHour: 9, flood: false }]),
                      withOfficial(byId('rain'), 'Coastal Flood Advisory', 0, 9)]) {
       expect(officialAlerts(s).map(a => [a.event, a.kind])).toEqual([['Coastal Flood Advisory', 'advisory']]);

@@ -158,7 +158,9 @@ export interface Scenario {
   observedNow?: { rainingNow: boolean | null; recentRain: boolean | null };
   /** Observed recent days, oldest first (card architecture, Dec 28: the prevailing pattern uses recent observed
    *  weather where available). Optional: the engine does not supply it yet; fixtures may. */
-  recentDays?: { label: string; wet: boolean }[];
+  recentDays?: { label: string; wet: boolean | null; date?: string; in?: number; hours?: number }[];
+  /** Rain measured so far today at the gauge (rainwatch/observed.py): observation, apart from the forecast. */
+  observedToday?: { in: number; hours: number; through: string; station: string };
   evidence?: Evidence;
   /** Set on the device only (ageCard): hours the card has aged since its first hour. Never in live.json. */
   nowOffset?: number;

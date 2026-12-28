@@ -2,7 +2,7 @@ import { Radar, Umbrella, Hourglass } from 'lucide-react';
 import type { Scenario } from '../types';
 import { WeatherIcon } from './WeatherIcon';
 import { RainEvidence } from './NextRain';
-import { nextEvent, nowBlock, precaution, todayBlock } from '../lib/blocks';
+import { nextEvent, nowBlock, precautions, todayBlock } from '../lib/blocks';
 import { dryWindows } from '../lib/nextrain';
 import type { RadarNow } from '../lib/radarnow';
 
@@ -21,13 +21,13 @@ export function NowView({ s, rn, nowMs }: { s: Scenario; rn?: RadarNow | null; n
 }
 
 /** Going outside: a conditional precaution; nothing at all when there is no useful one. */
-export function PrecautionView({ s }: { s: Scenario }) {
-  const p = precaution(s);
-  if (!p) return null;
-  const Icon = p.kind === 'wait' ? Hourglass : Umbrella;
+export function PrecautionView({ s, rn, nowMs }: { s: Scenario; rn?: RadarNow | null; nowMs?: number }) {
+  const ps = precautions(s, rn, nowMs);
+  if (!ps.length) return null;
   return <section className="todo todo-outside" aria-labelledby="outside-h">
     <h2 className="section-title" id="outside-h">Going outside</h2>
-    <div className="todo-row"><Icon size={20} aria-hidden /><span className="todo-text"><strong>{p.text}</strong></span></div>
+    {ps.map(p => { const Icon = p.kind === 'wait' ? Hourglass : Umbrella;
+      return <div className="todo-row" key={p.kind}><Icon size={20} aria-hidden /><span className="todo-text"><strong>{nb(p.text)}</strong></span></div>; })}
   </section>;
 }
 
@@ -39,6 +39,7 @@ export function TodayView({ s, nowMs }: { s: Scenario; nowMs?: number }) {
   const dry = t.n ? dryWindows(s, t.n) : null;
   return <section className="nr blk-today" aria-labelledby="today-block-h">
     <h2 className="section-title" id="today-block-h">Today</h2>
+    {t.observed && <p className="today-observed">{nb(t.observed)}</p>}
     {t.text.map((x, i) => <p key={i} className={i === 0 ? 'today-pattern' : 'today-detail'}>{nb(x)}</p>)}
     {(t.temps || t.amount) && <p className="today-facts">{[t.temps, t.amount].filter(Boolean).join(' ')}</p>}
     {t.n && <RainEvidence s={s} n={t.n} a={t.a} b={t.b} dryEvidence={dry?.evidence ?? null} />}

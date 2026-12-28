@@ -7,7 +7,6 @@ import type { Scenario } from '../types';
 import type { RadarNow } from './radarnow';
 import { scenarios } from '../data/scenarios';
 import { withOfficial } from './cases';
-import { ageCard } from './derive';
 import { DEC28_9AM, DEC28_9AM_NOW } from './nextrain-cases';
 
 type Cls = 'possible' | 'light' | 'moderate' | 'heavy';
@@ -41,8 +40,9 @@ export function build(sp: Spec): Scenario {
   const at = (h: number) => segs.filter(x => x.from <= h && h < x.to).reduce<Cls | null>((m, x) => !m || RANK[x.cls] > RANK[m] ? x.cls : m, null);
   // model periods, aligned to the local clock: 3 hours to 48 h, then 6 hours
   const blocks: { a: number; b: number; res: 3 | 6 }[] = [];
-  for (let L = 0; L - SH < end; ) {
-    const res = L - SH < 48 ? 3 : 6, a = L - SH, b = a + res;
+  // like the live feed: 3-hour periods at 1, 4, 7 … local, then 6-hour periods at 4 AM, 10 AM, 4 PM, 10 PM
+  for (let L = 1; L - SH < end; ) {
+    const res = L - SH >= 48 && L % 6 === 4 ? 6 : (blocks.at(-1)?.res === 6 ? 6 : 3), a = L - SH, b = a + res;
     if (b > radarH) blocks.push({ a, b, res });
     L += res;
   }
@@ -56,7 +56,8 @@ export function build(sp: Spec): Scenario {
   }
   blocks.forEach((bl, k) => {
     let top: Cls | null = null, sum = 0;
-    for (let h = bl.a; h < bl.b; h++) { const c = at(h); if (c) { sum += RATE[c]; if (!top || RANK[c] > RANK[top]) top = c; } }
+    // the model's part of the period only
+    for (let h = Math.max(bl.a, radarH); h < bl.b; h++) { const c = at(h); if (c) { sum += RATE[c]; if (!top || RANK[c] > RANK[top]) top = c; } }
     const occ = top && top !== 'possible' ? 'measurable' : top ? 'possible' : 'dry';
     const avg = sum / bl.res >= 0.01 ? 'measurable' : top ? 'possible' : 'dry';
     intervals.push({ startHour: bl.a, endHour: bl.b, hours: bl.res, members: 122, configuredMembers: 122, models: { ECMWF: 51, GFS: 31, ICON: 40 },
@@ -112,16 +113,16 @@ export function archCases(): ArchCase[] {
   heat.timeline = { title: 'Heat outlook', intervals: [1, 2].map(d => ({ startHour: d * 24 - SH + 12, endHour: d * 24 - SH + 18, severity: 3 as const, confidence: 'unknown' as const, pattern: 'intermittent' as const })) } as never;
 
   const lastStorm = build({ id: 'last-storm-day', title: 'Last day of a stormy week', temp: 54, cond: 'Light rain', icon: 'rain', radarHours: 2,
-    segs: [{ from: 0, to: 3, cls: 'light' }, { from: 3, to: 6, cls: 'possible' }],
+    segs: [{ from: 0, to: 2, cls: 'light' }, { from: 2, to: 7, cls: 'possible' }],
     recentDays: [{ label: 'Saturday', wet: true }, { label: 'Sunday', wet: true }],
     days: week([['Rain easing', 58, 46, 0.2], ['Sunny', 60, 45, 0], ['Sunny', 61, 46, 0], ['Mostly sunny', 62, 47, 0], ['Sunny', 61, 47, 0], ['Partly cloudy', 60, 48, 0], ['Sunny', 61, 48, 0], ['Sunny', 62, 49, 0]]) });
 
   const showers = build({ id: 'intermittent', title: 'Intermittent showers today', temp: 55, cond: 'Cloudy', icon: 'overcast', radarHours: 2,
-    segs: [{ from: 1, to: 2, cls: 'possible' }, { from: 3, to: 6, cls: 'light' }, { from: 6, to: 9, cls: 'possible' }, { from: 9, to: 12, cls: 'light' }],
+    segs: [{ from: 1, to: 4, cls: 'possible' }, { from: 4, to: 7, cls: 'light' }, { from: 7, to: 10, cls: 'possible' }, { from: 10, to: 13, cls: 'light' }],
     days: week([['Rain at times', 60, 50, 0.3], ['Partly cloudy', 61, 49, 0], ['Cloudy', 60, 50, 0], ['Partly cloudy', 62, 50, 0], ['Sunny', 63, 49, 0], ['Sunny', 62, 48, 0], ['Partly cloudy', 61, 49, 0], ['Sunny', 62, 49, 0]]) });
 
   const thursday = build({ id: 'dry-then-rain', title: 'Dry today, ordinary rain in three days', temp: 60, cond: 'Partly cloudy', icon: 'partly-day',
-    segs: [{ from: 3 * 24 - SH + 12, to: 3 * 24 - SH + 24, cls: 'light' }],
+    segs: [{ from: 3 * 24 - SH + 12, to: 3 * 24 - SH + 22, cls: 'light' }],
     days: week([['Partly cloudy', 63, 49, 0], ['Partly cloudy', 62, 48, 0], ['Cloudy', 61, 50, 0], ['Rain', 58, 52, 0.4], ['Partly cloudy', 60, 50, 0], ['Sunny', 62, 49, 0], ['Sunny', 63, 49, 0], ['Sunny', 63, 50, 0]]) });
 
   const intense = build({ id: 'intense-approaching', title: 'Intense rain approaching within 30 minutes', temp: 56, cond: 'Cloudy', icon: 'overcast', radarHours: 2,
@@ -129,15 +130,28 @@ export function archCases(): ArchCase[] {
     days: week([['Heavy rain at times', 58, 50, 0.8], ['Partly cloudy', 60, 49, 0], ['Sunny', 62, 48, 0], ['Sunny', 63, 49, 0], ['Partly cloudy', 61, 50, 0], ['Cloudy', 60, 51, 0], ['Partly cloudy', 61, 50, 0], ['Sunny', 62, 49, 0]]) });
 
   const course = build({ id: 'course-change', title: 'Approaching storm changes course', temp: 56, cond: 'Light rain', icon: 'rain', radarHours: 2,
-    segs: [{ from: 0, to: 2, cls: 'light' }, { from: 2, to: 6, cls: 'possible' }],
+    segs: [{ from: 0, to: 2, cls: 'light' }, { from: 2, to: 7, cls: 'possible' }],
     days: week([['Showers easing', 58, 50, 0.3], ['Cloudy', 59, 50, 0], ['Partly cloudy', 60, 49, 0], ['Sunny', 61, 48, 0], ['Sunny', 62, 49, 0], ['Partly cloudy', 61, 50, 0], ['Sunny', 62, 50, 0], ['Sunny', 62, 49, 0]]) });
 
-  // 8: the extreme storm fixture with its heaviest rain moved to now, and an official Flood Advisory in effect
-  // the card as it reads at 4 PM, seven hours after it was built (ageCard: the same forecast, an older "now")
-  const severe = ageCard(withOfficial(structuredClone(scenarios.find(x => x.id === 'storm')!) as Scenario, 'Flood Advisory', 0, 13), 7);
-  const fa = severe.evidence!.alerts!.find(a => a.event === 'Flood Advisory')!;
-  Object.assign(fa, { onsetText: '9 AM', endsText: '10 PM', severity: 'Moderate' });
+  // 8: the extreme storm fixture, rebuilt as a card made at 4 PM (its heaviest rain then underway): every hour-indexed
+  // field moves seven hours earlier and the clock moves with it, so header, hourly forecast and radar agree
+  const severe = structuredClone(scenarios.find(x => x.id === 'storm')!) as Scenario;
+  const by = 7, mv = <T extends { startHour: number; endHour: number }>(xs?: T[]) =>
+    xs?.map(x => ({ ...x, startHour: Math.max(0, x.startHour - by), endHour: x.endHour - by })).filter(x => x.endHour > 0);
+  severe.timeline!.intervals = mv(severe.timeline!.intervals)!;
+  // the graph's 72 hours end seven hours sooner: rain hours past it are forecast hours not in this card
+  const graphEnd = 72 - by;
+  severe.rainHours = mv(severe.rainHours)!.filter(r => r.startHour < graphEnd).map(r => ({ ...r, endHour: Math.min(r.endHour, graphEnd) }));
+  severe.unknownHours = [{ startHour: graphEnd, endHour: 72 }];
+  severe.hourly = severe.hourly.slice(by).map((h, i) => ({ ...h, hour: i }));
+  severe.evidence!.pHeavy = severe.evidence!.pHeavy.slice(by); severe.evidence!.pFlood = severe.evidence!.pFlood?.slice(by);
+  severe.days = severe.days.map((d, i) => i === 0 ? { ...d, rainIn: 1.4 } : d);
+  Object.assign(severe, { startHourLocal: 16, observedAt: 'Thursday · 4 PM', title: 'Extreme storm (illustrative), as of 4 PM' });
+  severe.provenance = { type: 'illustrative', note: 'Illustrative scenario only', generated: '2026-11-19T00:00:00Z' };
+  withOfficial(severe, 'Flood Advisory', 0, 6);
+  Object.assign(severe.evidence!.alerts!.at(-1)!, { onsetText: '1 PM', endsText: '10 PM', severity: 'Moderate' });
   severe.current = { ...severe.current, condition: 'Heavy rain', icon: 'heavy-rain' };
+  const SEVERE_NOW = Date.parse('2026-11-19T00:05:00Z');
 
   // 6: the Dec 28 9 AM card with the official products the live card carried (its rebuild has no NWS input)
   const stormTomorrow = DEC28_9AM();
@@ -151,9 +165,10 @@ export function archCases(): ArchCase[] {
     { n: 3, id: 'last-storm-day', title: 'Last day of a stormy week', s: lastStorm, nowMs: ARCH_NOW, radarNow: rn({ dbz: 24, band: 'light' }) },
     { n: 4, id: 'intermittent', title: 'Intermittent showers today', s: showers, nowMs: ARCH_NOW, radarNow: rn({ dbz: 8, band: 'none' }, { band: 'light', km: 14, dir: 'west' }) },
     { n: 5, id: 'dry-then-rain', title: 'Dry today, ordinary rain in three days', s: thursday, nowMs: ARCH_NOW },
-    { n: 6, id: 'storm-tomorrow', title: 'Rain today, significant storm tomorrow', s: stormTomorrow, nowMs: DEC28_9AM_NOW, radarNow: { ...rn({ dbz: 24, band: 'light' }), frameTime: '2026-12-28T17:00:00Z' } },
+    { n: 6, id: 'storm-tomorrow', title: 'Rain today, significant storm tomorrow (reconstructed: the Dec 28 9 AM forecast rebuilt from archived runs; hourly temperatures are placeholders)', s: stormTomorrow, nowMs: DEC28_9AM_NOW, radarNow: { ...rn({ dbz: 24, band: 'light' }), frameTime: '2026-12-28T17:00:00Z' } },
     { n: 7, id: 'intense-approaching', title: 'Intense rain approaching within 30 minutes', s: intense, nowMs: ARCH_NOW, radarNow: rn({ dbz: 9, band: 'none' }, { band: 'heavy', km: 10, dir: 'west' }) },
-    { n: 8, id: 'severe-underway', title: 'Severe storm underway with elevated flood potential', s: severe, nowMs: (Date.parse(scenarios.find(x => x.id === 'storm')!.provenance.generated ?? '') || ARCH_NOW) + 7 * 3600000 },
+    { n: 8, id: 'severe-underway', title: 'Severe storm underway with elevated flood potential (illustrative fixture, re-timed to 4 PM)', s: severe, nowMs: SEVERE_NOW,
+      radarNow: { generated: '2026-11-19T00:01:00Z', frameTime: '2026-11-19T00:00:00Z', fresh: true, block: { dbz: 44, band: 'heavy' }, nearby: null, nearKm: 25 } },
     { n: 9, id: 'course-change', title: 'Approaching storm changes course', s: course, nowMs: ARCH_NOW, radarNow: rn({ dbz: 22, band: 'light' }, { band: 'heavy', km: 18, dir: 'south' }) },
   ];
 }

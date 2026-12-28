@@ -20,7 +20,8 @@ function offsetMin(s: Scenario): number | null {
   const u = new Date(g).getUTCHours();
   return ((((s.startHourLocal - u) % 24) + 36) % 24 - 12) * 60;
 }
-function clock(s: Scenario, iso: string): string | null {
+/** A time in the card's local clock, from an ISO instant. */
+export function clock(s: Scenario, iso: string): string | null {
   const off = offsetMin(s);
   if (off === null) return null;
   const d = new Date(new Date(iso).getTime() + off * 60000), h = d.getUTCHours(), m = d.getUTCMinutes();

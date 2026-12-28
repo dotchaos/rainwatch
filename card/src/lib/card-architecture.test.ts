@@ -7,7 +7,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { WeatherCard } from '../components/WeatherCard';
 import { archCases, type ArchCase } from './arch-cases';
-import { alertsUrgent, floodUrgent, nextEvent, nowBlock, precaution, todayBlock } from './blocks';
+import { alertsUrgent, floodUrgent, nextEvent, nowBlock, precaution, precautions, todayBlock } from './blocks';
 import { validateScenario } from './rules';
 import { propertyFlood } from './today';
 import { scenarios } from '../data/scenarios';
@@ -28,7 +28,7 @@ describe('blocks: presence and order in every scenario', () => {
     expect(at.every(x => x >= 0)).toBe(true);
     expect([...at].sort((x, y) => x - y)).toEqual(at);
     // conditional blocks: present exactly when their derivation says so, in their default or urgent place
-    expect(h.includes('id="outside-h"')).toBe(precaution(c.s) !== null);
+    expect(h.includes('id="outside-h"')).toBe(precautions(c.s, c.radarNow, c.nowMs).length > 0);
     expect(h.includes('id="next-event-h"')).toBe(nextEvent(c.s, c.nowMs) !== null);
     if (h.includes('id="outside-h"')) expect(pos(h, 'id="outside-h"')).toBeLessThan(pos(h, 'id="today-block-h"'));
     if (h.includes('id="next-event-h"')) expect(pos(h, 'id="next-event-h"')).toBeGreaterThan(pos(h, 'id="today-block-h"'));
@@ -53,13 +53,13 @@ describe('the nine scenarios', () => {
     expect(precaution(C(2).s)).toBeNull();
   });
   it('3 · last stormy day: rain easing, then dry weather returning (2+ dry days after 2+ wet)', () => {
-    expect(T(3)).toBe('Rain easing this morning, a few showers possible this afternoon. High 58°, low 46°. About 0.2″ today.');
+    expect(T(3)).toBe('Rain now, easing around 11 AM, a few showers possible this afternoon. High 58°, low 46°. About 0.2″ more today.');
     const e = nextEvent(C(3).s, C(3).nowMs)!;
     expect(e.title).toBe('Dry weather returning tomorrow'); expect(e.lines[0]).toMatch(/^Mostly sunny through /);
-    expect(precaution(C(3).s)!.text).toBe('Take rain gear');
+    expect(precautions(C(3).s, C(3).radarNow, C(3).nowMs).map(p => p.text)).toEqual(['Take rain gear']);
   });
   it('4 · intermittent showers: rounds by their model periods; gear only for later; no Next event', () => {
-    expect(T(4)).toMatch(/^Rain developing between noon and 3 PM, .*rain returning between 6 and 9 PM/);
+    expect(T(4)).toMatch(/^Rain developing between 1 and 4 PM, .*rain returning between 7 and 10 PM/);
     expect(T(4)).toMatch(/Timing of dry breaks today is uncertain\./);
     expect(precaution(C(4).s)!.text).toBe('Take rain gear if out this afternoon');
     expect(nextEvent(C(4).s, C(4).nowMs)).toBeNull();
@@ -70,8 +70,8 @@ describe('the nine scenarios', () => {
     expect(e.title).toBe('Rain Thursday'); expect(e.lines[0]).toMatch(/^Likely starting Thursday .*About 0\.4″\./);
   });
   it('6 · rain today, storm tomorrow: Today covers the day, Next event the storm (Dec 28 9 AM card)', () => {
-    expect(T(6)).toMatch(/^Rain easing around 10 AM, moderate rain returning between 11 AM and 1 PM/);
-    expect(T(6)).toMatch(/About 0\.5″ today\.$/);
+    expect(T(6)).toMatch(/^Rain now, easing around 10 AM, moderate rain returning between 11 AM and 1 PM/);
+    expect(T(6)).toMatch(/About 0\.5″ more today\.$/);
     const e = nextEvent(C(6).s, C(6).nowMs)!;
     expect(e.title).toBe('Storm Tuesday–Friday'); expect(e.lines.join(' ')).toMatch(/heavy bursts possible Tuesday afternoon/);
   });
@@ -80,7 +80,7 @@ describe('the nine scenarios', () => {
     expect(n.observed).toBe('Radar 9:00 AM: no rain showing at your block; heavy rain about 10 km west');
     expect(n.prediction).toBe('Heavy rain likely here before 11 AM');
     expect(text(html(C(7))).replace(/\u00a0/g, " ")).toMatch(/Radar forecast\s+Heavy rain likely here before 11 AM/);
-    expect(precaution(C(7).s)!.text).toBe('Consider waiting');
+    expect(precautions(C(7).s, C(7).radarNow, C(7).nowMs).map(p => p.text)).toEqual(['Take rain gear if out past 10 AM', 'Consider waiting']);
     expect(nextEvent(C(7).s, C(7).nowMs)).toBeNull();
     expect(propertyFlood(C(7).s)?.state ?? 'none').toBe('none');       // a daily amount alone is not flood risk
   });
@@ -88,13 +88,13 @@ describe('the nine scenarios', () => {
     const h = html(C(8));
     expect(pos(h, 'nws-alerts')).toBeLessThan(pos(h, 'aria-label="Now"'));
     expect(pos(h, 'id="flood-h"')).toBeLessThan(pos(h, 'id="today-block-h"'));
-    expect(precaution(C(8).s)!.text).toBe('Consider waiting');
+    expect(precautions(C(8).s, C(8).radarNow, C(8).nowMs).map(p => p.text)).toEqual(['Take rain gear', 'Consider waiting']);
     expect(nextEvent(C(8).s, C(8).nowMs)).toBeNull();
-    expect(T(8)).toMatch(/Heaviest now \(heavy\)/);
+    expect(T(8)).toMatch(/^Heavy rain now/);
   });
   it('9 · storm changes course: heavier rain observed to the south; easing today; no Next event', () => {
     expect(nowBlock(C(9).s, C(9).radarNow, C(9).nowMs).observed).toBe('Radar 9:00 AM: light rain at your block; heavy rain about 18 km south');
-    expect(T(9)).toBe('Rain easing this morning, a few showers possible this afternoon. High 58°, low 50°. About 0.3″ today.');
+    expect(T(9)).toBe('Rain now, easing around 11 AM, a few showers possible this afternoon. High 58°, low 50°. About 0.3″ more today.');
     expect(nextEvent(C(9).s, C(9).nowMs)).toBeNull();
   });
 });
@@ -111,7 +111,7 @@ describe('consistency, precision and safeguards', () => {
     expect(T(6)).not.toMatch(/returning between 10 AM/);
   });
   it('Today always covers the calendar day and labels its total as today’s', () => {
-    for (const c of cases) { const t = todayBlock(c.s, c.nowMs); if (t.amount) expect(t.amount).toMatch(/ today\.$/); }
+    for (const c of cases) { const t = todayBlock(c.s, c.nowMs); if (t.amount) expect(t.amount).toMatch(/ more today\.$/); }
   });
   it('a dry Today shows no amount', () => {
     for (const n of [1, 5]) expect(T(n)).not.toMatch(/″/);

@@ -32,13 +32,13 @@ describe('heavy rain now (Nov 19)', () => {
 describe('official NWS alerts, apart from Rainwatch signals', () => {
   const s = withEv(stormWed(), { alerts: [{ event: 'Wind Advisory', startHour: 0, endHour: 9, flood: false },
                                           { event: 'Flood Watch', startHour: 12, endHour: 30, flood: true }] });
-  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
-  it.skip('lists every alert with the issuer named, flood products included (#51): one place for official products', () => {
+    it('lists every alert with the issuer named, flood products included (#51): one place for official products', () => {
     expect(officialAlerts(s)).toEqual([{ event: 'Wind Advisory', kind: 'advisory', now: true, when: 'Until 8 PM' },
                                        { event: 'Flood Watch', kind: 'watch', now: false, when: 'From 11 PM until 5 PM Wed' }]);
     const h = html(s);
     expect(h).toContain('<summary aria-label="National Weather Service: 1 watch · 1 advisory: Flood watch · Wind advisory">');
-    expect(h.indexOf('nws-alerts')).toBeLessThan(h.indexOf('id="today-h"'));
+    // placed by urgency (card architecture, Dec 28): a watch and an advisory are not urgent, so after Today
+    expect(h.indexOf('nws-alerts')).toBeGreaterThan(h.indexOf('id="today-block-h"'));
     expect(h.match(/Flood Watch/g)).toHaveLength(1);                                     // not repeated in Street flood risk
   });
   it('no panel without alerts', () => { expect(html(stormWed())).not.toContain('nws-alerts'); });

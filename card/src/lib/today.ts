@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { isUnknown, knownUntil } from './rules';
-import { coarseAt, hourClass, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, propertyStorm, sevAt, stormAdvisory, type EventHero } from './derive';
+import { coarseAt, hourClass, intervalAt, hourLabel, hourlyIcon, tenths, clockOf, isNowAt, fullDay, dayIndexAt, eventHero, floodStorm, fmtAmount, localHour, nowAt, nowNext, propertyStorm, sevAt, stormAdvisory, stormFigure, type EventHero } from './derive';
 
 /**
  * Today First (PR B). The homepage is composed from one forecast state: every piece here reads the same derivations
@@ -343,9 +343,12 @@ export function dayInStormTotal(s: Scenario, dayIndex: number): string | null {
   if (!w || dayIndex < 1) return null;
   const start = 24 - s.startHourLocal + (dayIndex - 1) * 24, end = start + 24;
   if (!(start < w.to && w.from < end)) return null;
-  // the figure once, on the storm's first day; later days say only that they are part of it (card architecture, Dec 28)
+  // the figure once, on the storm's first day; later days say only that they are part of it (card architecture, Dec 28).
+  // A total that stops short of the storm's end says how far it goes, never "storm total" (Dec 28 review)
+  const st = floodStorm(s), fig = st ? stormFigure(s, st) : null, whole = !fig || fig.label.startsWith('the whole storm');
+  const name = whole ? 'storm total' : `total through ${dayName(s, w.to - 1)}`;
   const first = w.from < start ? dayInStormTotal(s, dayIndex - 1) === null : true;
-  return first ? `Included in ${tenths(w.inches)}" storm total` : 'In storm total';
+  return first ? `Included in ${tenths(w.inches)}" ${name}` : `In ${name.replace(/^total/, 'the total')}`;
 }
 
 /** "Wed 12 AM": weekday and clock time, always explicit (no "midnight", "noon" or "today"). */

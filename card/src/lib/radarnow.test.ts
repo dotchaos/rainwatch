@@ -33,7 +33,8 @@ describe('observed radar now (five-minute cycle)', () => {
     const plain = renderToString(createElement(WeatherCard, { scenario: s, nowMs: DEC28_9AM_NOW } as never));
     const html = renderToString(createElement(RadarNowContext.Provider, { value: { rn: rn({}), nowMs: T } },
       createElement(WeatherCard, { scenario: s, nowMs: DEC28_9AM_NOW } as never)));
-    const cur = html.slice(html.indexOf('Current conditions'), html.indexOf('Live radar') + 20);
+    // the Now block (card architecture, Dec 28): observation above Live radar
+    const cur = html.slice(html.indexOf('aria-label="Now"'), html.indexOf('Live radar') + 20);
     expect(cur).toContain('Radar 9:40 AM: light rain at your block');
     expect(html.replace(/<p class="now-radar-obs"[^>]*>[^<]*<\/p>/, '')).toBe(plain);
   });

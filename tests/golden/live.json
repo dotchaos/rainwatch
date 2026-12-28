@@ -6142,5 +6142,34 @@
     "end_local": "Sat 10 PM"
    }
   ]
+ },
+ "recentDays": [
+  {
+   "date": "2026-11-11",
+   "label": "Wednesday",
+   "wet": null,
+   "in": 0,
+   "hours": 0
+  },
+  {
+   "date": "2026-11-12",
+   "label": "Thursday",
+   "wet": null,
+   "in": 0,
+   "hours": 0
+  },
+  {
+   "date": "2026-11-13",
+   "label": "Friday",
+   "wet": null,
+   "in": 0,
+   "hours": 0
+  }
+ ],
+ "observedToday": {
+  "in": 0.24,
+  "hours": 2,
+  "through": "2026-11-14T19:00:00+00:00",
+  "station": "Mint gauge"
  }
 }
