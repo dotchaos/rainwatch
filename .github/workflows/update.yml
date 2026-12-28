@@ -1,8 +1,19 @@
 name: update
+# Five-minute cycle (plan step 3). One workflow, so one deployer; two modes:
+#   fast  every tick (5 min): newest radar frame (cached frames reused), observed conditions -> now.json,
+#         redeploy the last full site with it. No forecast, no data commit.
+#   full  the complete forecast, unchanged, when the last full run is 14+ minutes old (about every third tick),
+#         on push and on schedule; also writes now.json and archives the fast-cycle records in its data commit.
+# State between runs (radar frames, the last full site, the fast-cycle log, the last full time) lives in the
+# Actions cache under rw-state-*.
 on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "auto (full when the last full run is 14+ min old), fast or full"
+        default: auto
   push:
     branches: [main]
 
@@ -25,6 +36,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Restore cycle state (radar frames, last full site, fast-cycle log)
+        uses: actions/cache/restore@v4
+        with:
+          path: .rw
+          key: rw-state-${{ github.run_id }}
+          restore-keys: rw-state-
+
+      - name: Choose the mode
+        id: mode
+        run: |
+          want="${{ inputs.mode || 'auto' }}"
+          [ "${{ github.event_name }}" = workflow_dispatch ] || want=full
+          last=$(cat .rw/last_full 2>/dev/null || echo 0)
+          age=$(( $(date +%s) - last ))
+          if [ "$want" = auto ]; then
+            if [ $age -ge 840 ] || [ ! -f .rw/site/index.html ]; then want=full; else want=fast; fi
+          fi
+          [ "$want" = fast ] && [ ! -f .rw/site/index.html ] && want=full
+          echo "mode=$want" >> "$GITHUB_OUTPUT"
+          echo "mode: $want (last full run $age s ago)"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -32,11 +64,19 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Fast cycle (observed radar now)
+        id: fast
+        if: steps.mode.outputs.mode == 'fast'
+        env:
+          RAINWATCH_CONTACT: ${{ vars.RAINWATCH_CONTACT || github.repository }}
+        run: timeout -s INT 3m python -u -m rainwatch.now --out .rw/site --frames .rw/frames --log .rw/now-log.jsonl
+
       - name: Tests
-        if: github.event_name != 'schedule'
+        if: steps.mode.outputs.mode == 'full' && github.event_name != 'schedule'
         run: pytest -q
 
       - name: Check out data branch (forecast archive, gauge history, alert state)
+        if: steps.mode.outputs.mode == 'full'
         run: |
           git config user.name "rainwatch-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -49,6 +89,7 @@ jobs:
           fi
 
       - name: Forecast
+        if: steps.mode.outputs.mode == 'full'
         id: forecast
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
@@ -56,16 +97,18 @@ jobs:
           RAINWATCH_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
         # Normally < 1 min. If an upstream request stalls, interrupt at 10 min (before the 12-min job limit kills it
         # silently) so the log shows a traceback naming the blocked call. Diagnostic only; no change to the forecast.
-        run: timeout -s INT 10m python -u -m rainwatch --out site --data data
+        run: timeout -s INT 10m python -u -m rainwatch --out site --data data --frames .rw/frames --now-log .rw/now-log.jsonl
 
       # The card app (one adaptive UI, 4 scenario fixtures as its regression suite) reads site/live.json and becomes the front page (Python writes a fallback that forwards to /details/).
       # A broken card build never blocks publishing the main page.
       - uses: actions/setup-node@v4
+        if: steps.mode.outputs.mode == 'full'
         with:
           node-version: "20"
           cache: npm
           cache-dependency-path: card/package-lock.json
       - name: Card app (tests against the 4 scenarios, build to the front page)
+        if: steps.mode.outputs.mode == 'full'
         id: card
         continue-on-error: true
         working-directory: card
@@ -75,21 +118,28 @@ jobs:
           npm run build
           cp -r dist/. ../site/
       - name: Check the live card against the same rules as the fixtures
+        if: steps.mode.outputs.mode == 'full'
         id: cardcheck
         continue-on-error: true
         working-directory: card
         run: LIVE_JSON=../site/live.json npx vitest run src/lib/live.test.ts
 
       - name: Archive what the card says (headline, gear line, gear per hour) next to the forecast
-        if: steps.card.outcome == 'success'
+        if: steps.mode.outputs.mode == 'full' && steps.card.outcome == 'success'
         continue-on-error: true
         run: |
           (cd card && npx vite-node scripts/card-text.ts ../site/live.json > ../site/card_text.json)
           python -m rainwatch.scorecard archive-card site/card_text.json data
 
+      - name: Keep this site for the fast cycle
+        if: steps.mode.outputs.mode == 'full' && steps.forecast.outcome == 'success'
+        run: |
+          rm -rf .rw/site && mkdir -p .rw && cp -r site .rw/site
+          date +%s > .rw/last_full
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ${{ steps.mode.outputs.mode == 'fast' && '.rw/site' || 'site' }}
       - id: deploy
         uses: actions/deploy-pages@v4
         continue-on-error: true
@@ -102,8 +152,15 @@ jobs:
         continue-on-error: true
         uses: actions/deploy-pages@v4
 
+      - name: Save cycle state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .rw
+          key: rw-state-${{ github.run_id }}
+
       - name: Save archive (retries if another job pushed at the same moment)
-        if: always() && steps.forecast.outcome == 'success'
+        if: always() && steps.mode.outputs.mode == 'full' && steps.forecast.outcome == 'success'
         run: |
           cd data
           git add -A
@@ -117,7 +174,8 @@ jobs:
           echo "::error::could not save archive after 5 attempts"; exit 1
 
       - name: Flag the run as failed if the page could not be published
-        if: steps.deploy.outcome == 'failure' && steps.deploy2.outcome != 'success'
+        # neither attempt succeeded (failed, or never ran because an earlier step stopped it): the run reports failure
+        if: always() && steps.deploy.outcome != 'success' && steps.deploy2.outcome != 'success'
         run: |
           echo "::error::Page was not published (both attempts failed); archive was still saved."
           exit 1

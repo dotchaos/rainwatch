@@ -447,3 +447,11 @@ Ensemble members are pooled over common native-compatible intervals instead of h
   first and say when today's breaks can't be resolved; Going outside shows the current recommendation first; hourly
   icons show light, moderate and heavy. No forecast, threshold, flood safeguard or horizon change. Regression fixture:
   the Dec 28 7:14 AM archived forecast (card/scenarios/nextrain/dec28-0714.json; the 6:58 AM card is not archived).
+
+## Five-minute cycle (Dec 28, plan step 3)
+Accepted plan step 3: one dispatch chain every 5 minutes; one update workflow with a fast mode (newest radar frame,
+observed conditions to now.json, redeploy of the last full site) and the full forecast, unchanged, when the last
+full run is 14+ minutes old. Radar frames are cached between runs (about one IEM download per run). Fast-cycle records
+are archived with the next full run's data commit (no commit per fast run). The card shows observed conditions only,
+with the frame time, in Current conditions; no new permanent block. Motion stays the production algorithm (step 2
+concluded); the fast mode runs no nowcast because nothing on the card reads one between full runs yet.
