@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Scenario } from '../types';
-import { ageCard, coarseAt, fiveDays, hourClass, hourlyIcon, intervalAt, periodClass, sevAt } from './derive';
+import { ageCard, coarseAt, fiveDays, hourClass, hourDepiction, hourlyIcon, intervalAt, periodClass, sevAt } from './derive';
 import { dryStretch, headline, nextRain } from './nextrain';
 import { goingOutside, periodNote } from './today';
 
@@ -134,7 +134,7 @@ describe('the five persistent modules agree', () => {
     for (const s of ALL) {
       for (let h = 0; h < 72; h++) {
         const c = hourClass(s, h), icon = hourlyIcon(s, h, 'overcast');
-        expect(icon).toBe(ICON[periodClass(s, h)]);
+        expect(icon).toBe(ICON[hourDepiction(s, h)]);                 // drawn from the period's class (Dec 28 convention)
         // protection stays a separate decision: the hour's average rain is the gear rung's, as before
         if (c === 'light' || c === 'moderate' || c === 'heavy') expect(sevAt(s, h)).toBeGreaterThanOrEqual(1);
         // every model hour of one interval reads the same, by either statistic

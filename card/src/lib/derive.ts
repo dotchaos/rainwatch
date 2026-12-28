@@ -614,6 +614,22 @@ export function periodClass(s: Scenario, h: number): PeriodClass {
  *  protection) and are not derived from either. */
 export const rainClass = (s: Scenario, h: number): PeriodClass => periodClass(s, h);
 
+/** How one hour is drawn (hourly icons and Looking ahead strips; a presentation convention, Dec 28 review). It is not
+ *  hourly forecast resolution: inside a 3- or 6-hour model period the forecast says how likely rain is at some time
+ *  in the period and how much falls on average, never which hours it falls in.
+ *   - A model hour whose period is wet only by occurrence (its average rate is below measurable) is drawn "possible":
+ *     rain is likely somewhere in the period, so any one hour can only claim possible rain.
+ *   - A model hour whose period has a measurable average rate is drawn at that average's intensity (light, moderate,
+ *     heavy): a period-level expectation, not continuous rain through the period.
+ *   - Radar hours are hourly and drawn as classified.
+ *  Next rain and the daily words keep the period's class ("Rain at times"); Forecast evidence keeps each period's
+ *  likelihood (runs with rain at some time in it) and its average intensity. */
+export function hourDepiction(s: Scenario, h: number): PeriodClass {
+  const c = rainClass(s, h);
+  if ((c === 'light' || c === 'moderate' || c === 'heavy') && coarseAt(s, h) && intensityAt(s, h) === 0) return 'possible';
+  return c;
+}
+
 /** The precipitation icon of one hour from the card's classification (rainClass), so the hourly row, Next rain and
  *  Looking ahead agree. Intensity is visible (Dec 28): possible, light, moderate and heavy rain each have their own
  *  glyph. The producer's icon still supplies the sky on dry hours and the precipitation type (snow, hail, freezing
@@ -627,7 +643,7 @@ export const rainClass = (s: Scenario, h: number): PeriodClass => periodClass(s,
 const PLAIN_RAIN = new Set(['rain', 'heavy-rain', 'drizzle', 'light-rain', 'moderate-rain']);
 export function hourlyIcon(s: Scenario, h: number, producer: string): string {
   if (!s.rainSignals) return producer;
-  const c = rainClass(s, h), icon = resolveIcon(producer), typed = PRECIP.has(icon) && !PLAIN_RAIN.has(icon);
+  const c = hourDepiction(s, h), icon = resolveIcon(producer), typed = PRECIP.has(icon) && !PLAIN_RAIN.has(icon);
   if (c === 'unknown') return 'unknown';
   if (c === 'dry') return PRECIP.has(icon) ? 'overcast' : producer;
   if (c === 'possible') return 'possible-rain';
@@ -695,7 +711,7 @@ function stripSegs(s: Scenario, d: ReturnType<typeof stripDays>[number]): StripS
     const past = h < nowAt(s);                              // before now: the card's start, or later as it ages
     let kind: StripKind, i: number;
     if (past) { kind = 'past'; i = 0; }
-    else if (byState) [kind, i] = CLASS_STRIP[rainClass(s, h)];     // the card's one classification (Dec 28)
+    else if (byState) [kind, i] = CLASS_STRIP[hourDepiction(s, h)];   // drawn as the hourly icons are (Dec 28)
     else { i = intensityAt(s, h); kind = isUnknown(s, h) ? 'unknown' : i ? 'rain' : 'dry'; }
     const last = out[out.length - 1];
     if (last && last.kind === kind && (last.intensity ?? 0) === i) last.to = L + 1;

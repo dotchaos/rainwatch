@@ -249,6 +249,8 @@ export interface Headline {
   /** Possible rain before a model-derived event (Dec 28 review): "Rain possible before 10 AM." Its own line, so the
    *  headline names the rain itself. */
   onset: string | null;
+  /** Where the event's evidence ends: the end of the rain at times after it, else the event's end (Dec 28 review). */
+  through: number;
 }
 
 /** Steady rain in a period: some hour with the engine's interval-average intensity (rainHours), as opposed to rain
@@ -394,7 +396,7 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
     cont = `Rain at times through ${until}${strongest > Math.max(...wet.map(p => RANK[p.cls])) ? ', with heavier periods' : ''}.`;
   }
   return { text, summary: [range, shown === null ? '' : amountText(shown)].filter(Boolean).join(' · '),
-           start: a, end: b, cls, heaviest, continues: cont, today, onset: onsetLine };
+           start: a, end: b, cls, heaviest, continues: cont, today, onset: onsetLine, through: continues?.b ?? b };
 }
 
 /** A useful dry stretch (spec section 10; Nov 30): the first run of engine-dry periods of at least DRY_STRETCH_MIN_H

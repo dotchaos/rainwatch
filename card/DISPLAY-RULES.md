@@ -117,6 +117,18 @@ Conditional modules: official alerts (NWS products, as before), significant weat
   is never drawn dry. Intensity is visible: possible (one outlined drop), light (two short drops), moderate (three
   lines), heavy (three slanted lines). Protection levels stay a separate decision (gear rungs, `protection`).
 
+## Hours inside model periods: a presentation convention (Dec 28 review)
+Not hourly forecast resolution. Inside a 3- or 6-hour model period the forecast gives the chance of rain at some time
+in the period and the period's average amount, never which hours it falls in. Hourly icons and Looking ahead strips
+draw each model hour from its period (`hourDepiction`):
+- rain likely at some time in the period but an average rate below measurable: possible (one outlined drop);
+- a measurable average rate: that average's intensity (light, moderate, heavy). A period-level expectation, not
+  continuous rain through the period;
+- radar hours are hourly and drawn as classified.
+Next rain and the daily words keep the period's class ("Rain at times"). Forecast evidence keeps each period's
+likelihood (runs with rain at some time in it) and its average intensity, and says that the hourly drawing is not hour
+by hour.
+
 ## Next rain: the next meaningful period (Dec 28; wording revised in review the same day)
 - The event ends with its steady rain (hours with the engine's interval-average intensity). Monday's onset and
   Friday's end are never one time range.

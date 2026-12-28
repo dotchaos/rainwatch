@@ -10,7 +10,7 @@ import { renderToString } from 'react-dom/server';
 import type { Scenario } from '../types';
 import { WeatherCard } from '../components/WeatherCard';
 import { scenarios } from '../data/scenarios';
-import { fiveDays, hourlyIcon, periodClass, rainClass } from './derive';
+import { fiveDays, hourDepiction, hourlyIcon, periodClass, rainClass } from './derive';
 import { dryStatement, dryWindows, headline, nextRain } from './nextrain';
 import { A, B, D, DEC28, DEC28_NOW, S } from './nextrain-cases';
 import { goingOutside } from './today';
@@ -63,11 +63,11 @@ describe('Dec 28, 7:14 AM: a prolonged wet pattern', () => {
 });
 
 describe('one classification across the modules', () => {
-  it('hourly icons, strips, Next rain periods and daily words all read rainClass', () => {
+  it('hourly icons and strips draw the period class (hourDepiction); Next rain periods and daily words read rainClass', () => {
     for (const [id, s] of ALL()) {
       if (!s.rainSignals) continue;
       for (let h = 0; h < Math.min(72, s.hourly.length); h++) {
-        const c = rainClass(s, h), want = ICON[c];
+        const c = hourDepiction(s, h), want = ICON[c];
         if (want) expect(hourlyIcon(s, h, 'overcast'), `${id} hour ${h}`).toBe(want);
       }
       const n = nextRain(s);
@@ -82,7 +82,7 @@ describe('one classification across the modules', () => {
     const s = DEC28(), rows = fiveDays(s)!;
     rows.slice(1).forEach((r, k) => {
       const start = 24 * (k + 1) - s.startHourLocal;
-      for (const g of r.segs) for (let L = g.from; L < g.to; L++) expect(g.kind, `${r.label} ${L}`).toBe(STRIP[rainClass(s, start + L)]);
+      for (const g of r.segs) for (let L = g.from; L < g.to; L++) expect(g.kind, `${r.label} ${L}`).toBe(STRIP[hourDepiction(s, start + L)]);
     });
   });
   it('no daily row is contradictory: "Dry" only beside dry hours and dry words; possible words never beside "Dry"', () => {
@@ -97,6 +97,30 @@ describe('one classification across the modules', () => {
   it('protection stays a separate decision: Going outside is unchanged by the classification', () => {
     // a possible-rain hour (occurrence) does not by itself raise the clothing call
     expect(goingOutside(D())).toEqual({ level: 0, label: 'Usual clothes', detail: null });
+  });
+});
+
+describe('hours inside model periods: a presentation convention, not hourly resolution', () => {
+  const s = DEC28();
+  it('rain at some time in a period with a sub-measurable average is drawn possible in each hour, never as rain', () => {
+    // Mon 10 PM–4 AM (0.05″, 108 of 122 runs) and Tue 4–10 AM (0.02″, 90 of 122): rain at some time, not each hour
+    for (let h = 15; h < 27; h++) {
+      expect(rainClass(s, h), `hour ${h}`).toBe('light');                     // the period's class: rain at times
+      expect(hourDepiction(s, h), `hour ${h}`).toBe('possible');
+      expect(hourlyIcon(s, h, 'overcast')).toBe('possible-rain');
+    }
+  });
+  it('a measurable average is drawn at its intensity: 10 AM–10 PM keeps light and moderate', () => {
+    expect([3, 4, 5, 6, 9, 12].map(h => hourlyIcon(s, h, 'overcast')))
+      .toEqual(['light-rain', 'moderate-rain', 'moderate-rain', 'light-rain', 'light-rain', 'light-rain']);
+  });
+  it('Next rain and the daily words keep the period class; the evidence keeps likelihood and average intensity', () => {
+    expect(headline(s, nextRain(s, DEC28_NOW)!)!.continues).toBe('Rain at times through Friday.');
+    expect(fiveDays(s)![1].description).toMatch(/^Rain/);
+    const html = renderToString(createElement(WeatherCard, { scenario: s, nowMs: DEC28_NOW } as never)).replace(/<[^>]+>/g, '\n');
+    expect(html).toContain('10 PM–4 AM: 0.051″ · 6-hour model interval · below measurable on average');
+    expect(html).toContain('10 PM–4 AM: 108 of 122 forecast runs');
+    expect(html).toContain('Neither means rain in every hour.');
   });
 });
 
