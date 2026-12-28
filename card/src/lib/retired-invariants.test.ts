@@ -180,3 +180,27 @@ describe('storm events, totals and flood safeguards (architecture 92, 99; hero-h
     expect(html(storm())).not.toMatch(/Sandbags|Protect your driveway now/);   // unvalidated: never a definitive instruction
   });
 });
+
+describe('rain developing between full forecast updates (Dec 28 review)', () => {
+  const rn = (band: 'none' | 'light' | 'moderate' | 'heavy', frameTime = '2026-12-28T17:00:00Z') =>
+    ({ generated: frameTime, frameTime, fresh: true, block: { dbz: band === 'none' ? 5 : band === 'light' ? 22 : band === 'moderate' ? 30 : 42, band }, nearby: null, nearKm: 25 });
+  const dry = archCases()[0], later = archCases()[3];            // a dry forecast; a forecast with rain only from 1 PM
+  it('a dry forecast with fresh radar rain at the block: Now and Going outside both say rain now', () => {
+    expect(precautions(dry.s, null, dry.nowMs)).toEqual([]);
+    const h = renderToString(createElement(WeatherCard, { scenario: dry.s, nowMs: dry.nowMs, radarNow: rn('light') } as never));
+    expect(h).toContain('<span class="now-cond">Light rain</span>');
+    expect(precautions(dry.s, rn('light'), dry.nowMs).map(p => p.text)).toEqual(['Take rain gear']);
+    expect(h).toContain('Take rain gear');
+  });
+  it('a forecast deferring rain to later is not allowed to defer the gear while radar shows rain now', () => {
+    expect(precautions(later.s, null, later.nowMs).map(p => p.text)).toEqual(['Take rain gear if out this afternoon']);
+    expect(precautions(later.s, rn('moderate'), later.nowMs).map(p => p.text)).toEqual(['Take rain gear']);
+  });
+  it('heavy echo arriving between updates adds Consider waiting', () => {
+    expect(precautions(dry.s, rn('heavy'), dry.nowMs).map(p => p.text)).toEqual(['Take rain gear', 'Consider waiting']);
+  });
+  it('no echo, or a stale frame, changes nothing', () => {
+    expect(precautions(dry.s, rn('none'), dry.nowMs)).toEqual([]);
+    expect(precautions(dry.s, rn('light', '2026-12-28T16:20:00Z'), dry.nowMs)).toEqual([]);
+  });
+});

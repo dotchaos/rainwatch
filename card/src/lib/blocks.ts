@@ -96,7 +96,11 @@ export function precautions(s: Scenario, rn?: RadarNow | null, nowMs?: number): 
   if (s.hazard === 'heat') return [];                        // heat is carried by Next event and official alerts
   const g = goingOutside(s), h0 = nowAt(s), ms = nowMs ?? Date.parse(s.provenance?.generated ?? ''), out: Precaution[] = [];
   if (g.level === 'heat') return [];
-  if (g.level !== 0) {
+  // a fresh radar frame showing rain at the block (the engine's echo line, as for Now and observedNow.rainingNow)
+  // warrants rain gear now, whatever the last full forecast said: rain can develop between full updates
+  const fr = freshRadar(s, rn, ms), rainingNow = Boolean(fr?.block && fr.block.band !== 'none');
+  if (rainingNow) out.push({ kind: 'gear', text: 'Take rain gear' });
+  else if (g.level !== 0) {
     const nowLevel = g.now ? g.now.level : g.level;
     if (nowLevel >= 1) out.push({ kind: 'gear', text: 'Take rain gear' });
     else {
@@ -105,7 +109,6 @@ export function precautions(s: Scenario, rn?: RadarNow | null, nowMs?: number): 
       out.push({ kind: 'gear-later', text: `Take rain gear if out ${when}` });
     }
   }
-  const fr = freshRadar(s, rn, ms);
   const radarHeavy = cardRadarFresh(s, ms) && [h0, h0 + 1].some(h => !coarseAt(s, h)
     && (s.rainBlocks ?? []).some(b => b.src === 'radar' && b.startHour <= h && h < b.endHour) && rainClass(s, h) === 'heavy');
   if (fr?.block?.band === 'heavy' || radarHeavy) {

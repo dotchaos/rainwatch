@@ -38,6 +38,8 @@ A conditional precaution, not a clothing forecast. Readouts:
 - **Take rain gear.** Rain gear is warranted now.
 - **Take rain gear if out past {time}.** Not needed now, warranted later inside the six hours. The time follows the
   source: a clock time only from hourly data, a part of day from a model period.
+- A fresh radar frame showing rain at the block (the echo line) gives **Take rain gear** now, whatever the last full
+  forecast said: rain can develop between full updates, and Going outside follows the same fresh observation as Now.
 - **Consider waiting**, added to the rain gear line, only for credible immediate heavy rain: heavy at the block on
   a fresh radar frame, or a fresh radar nowcast hour (now or next) that is heavy. A model period never makes it.
 
