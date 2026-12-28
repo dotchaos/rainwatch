@@ -45,11 +45,12 @@ describe('interval figures belong to intervals', () => {
 });
 
 describe('two statistics, one evidence base (calc 0.29)', () => {
-  it('hourly icons follow the interval average; Next rain and daily words follow occurrence', () => {
-    // 7–10 PM: rain possible at some time (occurrence 0.30), not on average: the icon stays dry, Next rain names it
+  it('one classification (Dec 28): hourly icons, Next rain and daily words all follow occurrence', () => {
+    // 7–10 PM: rain possible at some time (occurrence 0.30), not on average. Before Dec 28 the icon stayed dry while
+    // Next rain named possible rain; now every module reads the period's class (rainClass)
     expect(hourClass(NOV30, 8)).toBe('dry');
     expect(periodClass(NOV30, 8)).toBe('possible');
-    expect(hourlyIcon(NOV30, 8, 'overcast')).toBe('overcast');
+    expect(hourlyIcon(NOV30, 8, 'overcast')).toBe('possible-rain');
     // occurrence is never below the average: wherever the hour has rain, its period has at least as much
     const rank = { unknown: -1, dry: 0, possible: 1, light: 2, moderate: 3, heavy: 4 } as const;
     for (const s of ALL) for (let h = 0; h < 72; h++)
@@ -91,17 +92,17 @@ describe('Going outside: the six-hour window', () => {
     const p = TOUCH.protection![0];
     expect(p.rainJacket).toBe('touching');
     expect(p.pInside).toBeLessThan(0.5); expect(p.pTouching).toBeGreaterThanOrEqual(0.5);
-    expect(goingOutside(TOUCH)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Timing uncertain' });
+    expect(goingOutside(TOUCH)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Timing uncertain', now: { level: 0, label: 'Usual clothes' } });
   });
   it('an hour later the period is inside the window: a window, never an onset from its boundary', () => {
     const a = ageCard(TOUCH, 1), p = a.protection!.find(x => x.fromHour === 1)!;
     expect(p.rainJacket).toBe('inside');
-    expect(goingOutside(a)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Sometime between 7 and 10 PM' });
+    expect(goingOutside(a)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Sometime between 7 and 10 PM', now: { level: 0, label: 'Usual clothes' } });
   });
   it('several intervals together, none alone: Rain jacket with uncertain timing', () => {
     const p = UNION.protection![0];
     expect(p.rainJacket).toBe('inside');
-    expect(goingOutside(UNION)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Timing uncertain' });
+    expect(goingOutside(UNION)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Timing uncertain', now: { level: 0, label: 'Usual clothes' } });
   });
   it('a period that starts now: "Sometime before", no end time from its boundary', () => {
     expect(goingOutside(RADAR).detail).toBe('Sometime before 10 AM');
@@ -119,18 +120,22 @@ describe('wording far ahead and for long windows', () => {
   });
   it('a long model window is named by where it starts and ends', () => {
     const h = headline(LONG, nextRain(LONG)!)!;
-    expect(h.text).toBe('Light rain this afternoon to tomorrow afternoon');
-    expect(h.summary).toBe('Between 1 PM and 4 PM Mon · About 0.3″');
+    // Dec 28: the event ends with its steady rain (1–7 PM); the occurrence-only rain after it is said separately,
+    // never folded into one window from this afternoon to tomorrow afternoon
+    expect(h.text).toBe('Light rain this afternoon');
+    expect(h.summary).toBe('Between 1 and 7 PM · About 0.2″');
+    expect(h.continues).toBe('Then rain on and off ending by 4 PM Mon');
   });
 });
 
 describe('the five persistent modules agree', () => {
-  it('hourly icons, strips, Next rain, Looking ahead and Going outside agree within their statistics', () => {
+  it('hourly icons, strips, Next rain, Looking ahead and Going outside agree: one classification (Dec 28)', () => {
+    const ICON = { dry: 'overcast', possible: 'possible-rain', light: 'light-rain', moderate: 'moderate-rain', heavy: 'heavy-rain', unknown: 'unknown' } as const;
     for (const s of ALL) {
       for (let h = 0; h < 72; h++) {
         const c = hourClass(s, h), icon = hourlyIcon(s, h, 'overcast');
-        expect(icon).toBe(c === 'dry' ? 'overcast' : c === 'possible' ? 'possible-rain' : c === 'heavy' ? 'heavy-rain' : c === 'unknown' ? 'unknown' : 'rain');
-        // the hour's rain (average rate) is the gear rung's, as before the correction
+        expect(icon).toBe(ICON[periodClass(s, h)]);
+        // protection stays a separate decision: the hour's average rain is the gear rung's, as before
         if (c === 'light' || c === 'moderate' || c === 'heavy') expect(sevAt(s, h)).toBeGreaterThanOrEqual(1);
         // every model hour of one interval reads the same, by either statistic
         const iv = intervalAt(s, h);
@@ -169,13 +174,13 @@ describe('live forecast, Mon Nov 30 8:01 PM (tools/native_live_check.py)', () =>
     const h = headline(LIVE, nextRain(LIVE)!)!;
     expect([h.text, h.summary]).toEqual(['Light rain overnight', 'Between 10 PM and 4 AM · About 0.03″']);
   });
-  it('hourly icons show the periods\u2019 average (possible), not occurrence (likely)', () => {
+  it('the two statistics still differ underneath (average possible, occurrence likely); the icons show occurrence (Dec 28)', () => {
     expect([2, 3, 4].map(h => hourClass(LIVE, h))).toEqual(['possible', 'possible', 'possible']);
     expect([2, 3, 4].map(h => periodClass(LIVE, h))).toEqual(['light', 'light', 'light']);
   });
   it('Going outside: Rain jacket from a period inside the window, with more past its end: a bound, not an onset', () => {
     expect(LIVE.protection![0].rainJacket).toBe('inside');
-    expect(goingOutside(LIVE)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Sometime after 10 PM' });
+    expect(goingOutside(LIVE)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Sometime after 10 PM', now: { level: 0, label: 'Usual clothes' } });
   });
 });
 

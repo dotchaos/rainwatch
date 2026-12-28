@@ -3,7 +3,7 @@ import type { Scenario } from '../types';
 import { amountsVsTotal, tenths } from '../lib/derive';
 import { INTENSITY_LEGEND } from '../lib/today';
 import {
-  dryStatement, dryStretch, headline, nextRain, rangeText,
+  dryStatement, dryWindows, headline, nextRain, rangeText,
   type Burst, type NativeInterval,
 } from '../lib/nextrain';
 
@@ -35,7 +35,7 @@ export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
     <p className="nr-headline">Rain forecast unavailable</p>
     <p className="nr-summary">This forecast doesn’t include the hourly rain states this section is built from.</p>
   </section>;
-  const hl = headline(s, n), dry = hl ? dryStretch(s, n) : null, rec = amountsVsTotal(s);
+  const hl = headline(s, n), dry = hl ? dryWindows(s, n) : null, rec = amountsVsTotal(s);
   const none = hl ? null : dryStatement(s, n);
   // evidence: the event's own periods and forecast intervals only
   const ev = hl ? n.periods.filter(p => p.start < hl.end && hl.start < p.end) : [];
@@ -46,7 +46,10 @@ export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
     <h2 className="section-title" id="nr-h">Next rain</h2>
     {hl ? <><p className="nr-headline">{hl.text}</p>{hl.summary && <p className="nr-summary">{nowrapRange(hl.summary)}</p>}
         {hl.heaviest && <p className="nr-heaviest">{hl.heaviest}</p>}
-        {dry && <p className="nr-drystretch">{nowrapRange(dry)}</p>}</>
+        {hl.today && <p className="nr-today">{hl.today}</p>}
+        {hl.continues && <p className="nr-continues">{hl.continues}</p>}
+        {dry?.today && <p className="nr-drystretch">{nowrapRange(dry.today)}</p>}
+        {dry?.later && <p className="nr-drystretch">{nowrapRange(dry.later)}</p>}</>
       : <><p className="nr-headline">{none!.text}</p>{none!.note && <p className="nr-summary">{none!.note}</p>}</>}
     {hl && <details className="nr-evidence"><summary>Forecast evidence</summary>
       {intervals.length > 0 && <><p>Forecast amounts, at the resolution each source reports. Each amount is for its own interval:</p>

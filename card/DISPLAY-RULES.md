@@ -59,7 +59,7 @@ Three independent signals, each in its own place, none standing in for another:
 - Prototype fixtures include illustrative warnings solely for UI testing. Do not display these as actionable real-world advice.
 
 ## Responsibilities and horizons (architecture check-in, Nov 30)
-Each module answers one question from the same engine evidence and the shared hourly classes (`hourClass`); none
+Each module answers one question from the same engine evidence and the card's one precipitation class (`rainClass`, Dec 28: occurrence sets the class, the interval average names its intensity); none
 reinterprets the weather on its own. The horizons are product requirements. Where the card's data is shorter, the
 module says so; nothing is extrapolated.
 
@@ -67,7 +67,7 @@ module says so; nothing is extrapolated.
 |---|---|---|---|
 | Current conditions | What is happening outside? | now | unchanged; observation research is separate |
 | Going outside | What should I wear or bring? | next 6 hours | Rain jacket / Rain boots (unchanged thresholds), clipped to the window |
-| Hourly forecast | How will weather evolve hour by hour? | next 72 hours | 72 hours; icons from the hourly class |
+| Hourly forecast | How will weather evolve hour by hour? | next 72 hours | 72 hours; icons from the card's class (`rainClass`), possible / light / moderate / heavy each its own glyph |
 | Next rain ("next weather event") | When is the next weather event? | 7 days | from now through the end of the seventh future day, the same endpoint as Looking ahead (`nextRainDays` 8), within contiguous coverage |
 | Looking ahead (daily forecast) | What does a particular day look like? | 7 days | seven future local days, Tomorrow through the seventh (`stripDays` 8 includes today, not shown) |
 
@@ -111,6 +111,27 @@ Conditional modules: official alerts (NWS products, as before), significant weat
   period boundaries). Its accessible description names the period and its occurrence: "forecast average for 7–10 PM;
   rain possible at some time in that period". Strips in Looking ahead use the same hourly representation. An interval
   probability is never shown as an hourly probability.
+- One classification (Dec 28; supersedes the icon and strip half of calc 0.29): icons and Looking ahead strips read the
+  same class as Next rain and the daily words (`rainClass`): occurrence sets it (rain at some time in the hour's native
+  period), the interval average names its intensity. An hour inside a model period with rain likely at some time in it
+  is never drawn dry. Intensity is visible: possible (one outlined drop), light (two short drops), moderate (three
+  lines), heavy (three slanted lines). Protection levels stay a separate decision (gear rungs, `protection`).
+
+## Next rain: the next meaningful period (Dec 28)
+- The event ends with its steady rain (hours with the engine's interval-average intensity). Occurrence-only rain after
+  it is said separately: "Then rain on and off through Friday afternoon" ("…, heavier at times" when it holds a stronger
+  class). Monday's onset and Friday's end are never one time range.
+- Heaviest: heavy keeps "Heaviest rain: 7–11 AM"; moderate at most reads "Heaviest: moderate rain around 11 AM–1 PM".
+- "Today's total: about 0.6″" (the `Today` daily total) for an event that starts today, always labelled as today's. The
+  event keeps its own amount when it is supported; when the two read the same, only the labelled total is shown.
+- Dry windows answer today first: a useful dry stretch starting today; otherwise, when today's rain comes from model
+  periods, "Dry breaks today can't be pinpointed: the forecast comes in 3-hour periods". A later dry stretch follows,
+  never as today's answer.
+
+## Going outside: now first (Dec 28)
+- When the current hour needs less than the six-hour call, the current recommendation comes first ("Usual clothes ·
+  Now"), then the call with its timing. A Rain jacket hour before a later Rain boots call is shown with its onset when
+  that hour is hourly-resolved ("Rain jacket · From 2 AM today"). Thresholds and horizons unchanged.
 
 ## Now & next (integrated design, v0.12)
 Since Nov 30 ordinary rain days and calm days show none of the headline, detail or label below (see Responsibilities

@@ -1,6 +1,6 @@
 import type { Scenario } from '../types';
 import { timeAt } from './rules';
-import { CLASS_NAME, clockOf, coarseAt, criticalWindows, intervalAt, nextRainEnd, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, periodClass, sevAt, type PeriodClass } from './derive';
+import { CLASS_NAME, clockOf, coarseAt, criticalWindows, intensityAt, intervalAt, nextRainEnd, stripEnd, floodStorm, fullDay, hourClass, localHour, nowAt, periodClass, sevAt, type PeriodClass } from './derive';
 // the hourly classification lives in derive.ts, shared with Looking ahead (Nov 30); re-exported for existing imports
 export { CLASS_NAME, hourClass, type PeriodClass };
 import { absHour } from './today';
@@ -236,8 +236,25 @@ export function amountText(x: number): string {
 
 export interface Headline {
   text: string; summary: string; start: number; end: number; cls: PeriodClass | 'mixed';
-  /** "Heaviest rain: 7–11 AM": the first heavy window, only when the event mixes classes and contains heavy rain. */
+  /** "Heaviest rain: 7–11 AM": the first heavy window, only when the event mixes classes and contains heavy rain;
+   *  "Heaviest: moderate rain around 11 AM–1 PM" when its strongest rain is moderate (Dec 28). */
   heaviest: string | null;
+  /** Rain that carries on intermittently after the event's steady rain (Dec 28): "Then on and off through Friday
+   *  afternoon". The event itself ends where the steady rain does; the pattern after it is said separately. */
+  continues: string | null;
+  /** "Today's total: about 0.6″": the forecast total for today's calendar day, when the event starts today (Dec 28).
+   *  Always labelled as today's; never the event's or the storm's total. */
+  today: string | null;
+}
+
+/** Steady rain in a period: some hour with the engine's interval-average intensity (rainHours), as opposed to rain
+ *  that is only likely at some time in a long model period (occurrence) with an average below measurable. */
+const steady = (s: Scenario, p: Period) => { for (let h = Math.floor(p.start); h < p.end; h++) if (intensityAt(s, h) > 0) return true; return false; };
+const RANK: Record<PeriodClass, number> = { unknown: -1, dry: 0, possible: 1, light: 2, moderate: 3, heavy: 4 };
+/** The forecast total for today's calendar day (the daily row `Today`), shown only with its label (Dec 28). */
+export function todayTotal(s: Scenario): number | null {
+  const d = s.days?.[0];
+  return d && d.label === 'Today' && typeof d.rainIn === 'number' && d.rainIn >= 0.005 ? d.rainIn : null;
 }
 /**
  * The plain-language headline (spec section 7; review corrections Nov 29; module "Next weather event", Nov 30). The
@@ -266,6 +283,17 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   // own words ("Possible rain from 1 AM · Rain 2–4 AM"), never folded into the measurable rain (Nov 30)
   let m = -1;
   if (ps[i].cls === 'possible' && next(j, c => WET.includes(c))) { m = j + 1; j = m; while (next(j, c => WET.includes(c))) j++; }
+  // the next meaningful rainfall period (Dec 28): measurable rain that carries on intermittently for days is not one
+  // event from Monday's onset to Friday's end. The event ends with its steady rain (the engine's interval-average
+  // intensity); occurrence-only rain after it is reported separately ("Then on and off through Friday afternoon").
+  let continues: { a: number; b: number } | null = null;
+  {
+    const w = m >= 0 ? m : i;
+    if (WET.includes(ps[w].cls) && steady(s, ps[w])) {
+      let k = w; while (k + 1 <= j && WET.includes(ps[k + 1].cls) && steady(s, ps[k + 1])) k++;
+      if (k < j) { continues = { a: ps[k].end, b: ps[j].end }; j = k; }
+    }
+  }
   const run = ps.slice(i, j + 1), a = run[0].start, b = run[run.length - 1].end;
   const wet = m >= 0 ? ps.slice(m, j + 1) : run;                    // the measurable part, or the whole single-kind run
   const uniform = wet.every(p => p.cls === wet[0].cls);
@@ -287,6 +315,15 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
       let q = k; while (q + 1 < wet.length && wet[q + 1].cls === 'heavy') q++;      // the whole first heavy window
       const ha = wet[k].start, hb = wet[q].end;
       heaviest = `Heaviest rain: ${ha <= n.from + 1e-9 ? `until ${clockAtFrac(s, hb)}` : far(ha) ? partPhrase(s, ha, hb, n.from) : rangeText(s, ha, hb, n.from)}`;
+    } else {
+      // moderate at most (Dec 28): the first moderate window, "around" (the engine's shading inside a model period)
+      const km = wet.findIndex(p => p.cls === 'moderate');
+      if (km >= 0) {
+        let q = km; while (q + 1 < wet.length && wet[q + 1].cls === 'moderate') q++;
+        const ha = wet[km].start, hb = wet[q].end;
+        heaviest = `Heaviest: moderate rain ${ha <= n.from + 1e-9 ? `until ${clockAtFrac(s, hb)}`
+          : far(ha) ? partPhrase(s, ha, hb, n.from) : `around ${rangeText(s, ha, hb, n.from)}`}`;
+      }
     }
   }
   // far ahead the start carries the timing: the part of day it begins in ("from Tuesday night"), as the upcoming-event
@@ -322,9 +359,23 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
       : `Possible rain ${onset} · ${name} ${wetText}`;
     range = '';
   }
-  const shown = shownAmount(amount);
+  // today's total (Dec 28): labelled, for an event that starts today; the event keeps its own amount (whole model
+  // periods only; with a possible onset, the measurable part's). When the two would read the same, only the labelled
+  // today's total is shown, so the card never repeats one figure for two different spans
+  const tt = calDay(s, Math.floor(a)) === calDay(s, Math.floor(n.from)) ? todayTotal(s) : null;
+  const today = tt === null ? null : `Today’s total: ${amountText(tt).toLowerCase()}`;
+  const own = shownAmount(amount ?? (m >= 0 ? periodAmount(nativeIntervals(s), ps[m].start, b) : null));
+  const shown = own !== null && tt !== null && amountText(own) === amountText(tt) ? null : own;
+  let cont: string | null = null;
+  if (continues) {
+    const cb = continues.b, last = Math.ceil(cb) - 1;
+    const strongest = ps.filter(p => p.start >= continues!.a && p.end <= cb).reduce((x, p) => Math.max(x, RANK[p.cls]), 0);
+    const until = far(last) ? `through ${partPhrase(s, last, last + 1, n.from)}`
+      : `${coarseB(cb) ? 'ending by' : 'until'} ${clockAtFrac(s, cb)}${calDay(s, last) === calDay(s, Math.floor(n.from)) ? '' : ` ${dayName(s, last)}`}`;
+    cont = `Then rain on and off ${until}${strongest > Math.max(...wet.map(p => RANK[p.cls])) ? ', heavier at times' : ''}`;
+  }
   return { text, summary: [range, shown === null ? '' : amountText(shown)].filter(Boolean).join(' · '),
-           start: a, end: b, cls, heaviest };
+           start: a, end: b, cls, heaviest, continues: cont, today };
 }
 
 /** A useful dry stretch (spec section 10; Nov 30): the first run of engine-dry periods of at least DRY_STRETCH_MIN_H
@@ -334,6 +385,37 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
  *    today and tomorrow      "Dry stretch overnight · 10 PM–4 AM" (as before)
  *    a far start or end      clock times only where near: "Dry from 1 AM tomorrow until Thursday morning" */
 export function dryStretch(s: Scenario, n: NextRain): string | null {
+  return dryStretchAt(s, n)?.text ?? null;
+}
+
+/**
+ * Dry windows for planning (Dec 28). Today's question first: a useful dry stretch that starts today is today's
+ * answer. When none does and today's rain comes from multi-hour model periods, the card says the breaks can't be
+ * pinpointed, rather than implying there are none or inventing one; occurrence over a 3-hour period does not
+ * resolve a dry hour inside it. A later dry stretch is still shown, after today's line, never as today's answer.
+ */
+export function dryWindows(s: Scenario, n: NextRain): { today: string | null; later: string | null } {
+  const found = dryStretchAt(s, n);
+  const endToday = (calDay(s, Math.floor(n.from)) + 1) * 24 - s.startHourLocal;
+  if (found && found.a < endToday) return { today: found.text, later: null };
+  const first = n.periods.find(p => p.start < endToday && WET.includes(p.cls));
+  let today: string | null = null;
+  if (first) {
+    const from = Math.max(Math.ceil(first.start), Math.ceil(n.from)), coarse = [] as number[];
+    for (let h = from; h < Math.min(endToday, n.to); h++) if (coarseAt(s, h)) {
+      const iv = (s.rainBlocks ?? []).find(b => (b.blockStartHour ?? b.startHour) <= h && h < (b.blockEndHour ?? b.endHour));
+      coarse.push(iv?.res ?? 3);
+    }
+    if (coarse.length) {
+      const lo = Math.min(...coarse), hi = Math.max(...coarse);
+      today = `Dry breaks today can’t be pinpointed: the forecast comes in ${lo === hi ? lo : `${lo}- to ${hi}`}-hour periods`;
+    }
+  }
+  return { today, later: found?.text ?? null };
+}
+
+function dryStretchAt(s: Scenario, n: NextRain): { a: number; text: string } | null {
+  const r = (a: number, text: string) => ({ a, text });
   const ps = n.periods, firstWet = ps.findIndex(p => p.cls !== 'dry' && p.cls !== 'unknown');
   if (firstWet < 0) return null;
   for (let i = firstWet + 1; i < ps.length; i++) {
@@ -342,16 +424,16 @@ export function dryStretch(s: Scenario, n: NextRain): string | null {
     const a = ps[i].start, b = ps[j].end, after = ps[j + 1];
     if (b - a >= DRY_STRETCH_MIN_H && after && after.cls !== 'unknown') {
       const far = (h: number) => calDay(s, Math.floor(h)) - calDay(s, Math.floor(n.from)) >= 2;
-      if (!far(a) && !far(b - 1e-9)) return `Dry stretch ${partPhrase(s, a, b, n.from)} · ${rangeText(s, a, b, n.from)}`;
+      if (!far(a) && !far(b - 1e-9)) return r(a, `Dry stretch ${partPhrase(s, a, b, n.from)} · ${rangeText(s, a, b, n.from)}`);
       const at = (h: number) => far(h) ? partPhrase(s, h, h + 1, n.from)
         : `${clockAtFrac(s, h)}${calDay(s, Math.floor(h)) === calDay(s, Math.floor(n.from)) ? '' : ' tomorrow'}`;
       // an edge from a multi-hour forecast period far ahead is not when rain stops or starts (Nov 30): the stretch is
       // named by the whole parts of days it covers ("Dry from 4 AM tomorrow through Wednesday night")
       const wp = wholeParts(s, a, b);
       if (wp && ((far(a) && coarseAt(s, Math.floor(a) - 1)) || (far(b - 1e-9) && coarseAt(s, Math.ceil(b)))))
-        return `Dry from ${far(a) && coarseAt(s, Math.floor(a) - 1) ? partPhrase(s, wp.first[0], wp.first[1], n.from) : at(a)}`
-          + (far(b - 1e-9) && coarseAt(s, Math.ceil(b)) ? ` through ${partPhrase(s, wp.last[0], wp.last[1], n.from)}` : ` until ${at(b)}`);
-      return `Dry from ${at(a)} until ${at(b)}`;
+        return r(a, `Dry from ${far(a) && coarseAt(s, Math.floor(a) - 1) ? partPhrase(s, wp.first[0], wp.first[1], n.from) : at(a)}`
+          + (far(b - 1e-9) && coarseAt(s, Math.ceil(b)) ? ` through ${partPhrase(s, wp.last[0], wp.last[1], n.from)}` : ` until ${at(b)}`));
+      return r(a, `Dry from ${at(a)} until ${at(b)}`);
     }
     i = j;
   }

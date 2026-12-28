@@ -606,22 +606,33 @@ export function periodClass(s: Scenario, h: number): PeriodClass {
   return hr.occurrence === 'possible' ? 'possible' : 'dry';
 }
 
-/** The precipitation icon of one hour from the shared hourly class, not the gear rung (Nov 30), so the hourly row,
- *  Next rain and Looking ahead agree. The producer's icon still supplies the sky on dry hours and the precipitation
- *  type (snow, hail, freezing rain …) on wet ones. Cards without hourly states keep the producer's icon.
+/** The card's one precipitation classification (Dec 28): `periodClass`. Occurrence sets the class (measurable rain at
+ *  some time in the hour's native period; DECISIONS, calc 0.29) and the engine's interval-average intensity names it.
+ *  Next rain, the daily words, the hourly icons and the Looking ahead strips and amounts all read it, so no section can
+ *  call an hour dry that another calls possible or wet. `hourClass` (the interval-average rate alone) remains for the
+ *  checks that need it; protection levels (gear rungs, Rain jacket, Rain boots) are a separate decision (sevAt,
+ *  protection) and are not derived from either. */
+export const rainClass = (s: Scenario, h: number): PeriodClass => periodClass(s, h);
+
+/** The precipitation icon of one hour from the card's classification (rainClass), so the hourly row, Next rain and
+ *  Looking ahead agree. Intensity is visible (Dec 28): possible, light, moderate and heavy rain each have their own
+ *  glyph. The producer's icon still supplies the sky on dry hours and the precipitation type (snow, hail, freezing
+ *  rain …) on wet ones. Cards without hourly states keep the producer's icon.
  *   unknown          'unknown' (dashed cloud), never a dry sky
  *   dry              the producer's sky; a precipitation icon there falls back to 'overcast'
  *   possible         'possible-rain' (cloud with one outlined drop)
- *   light, moderate  the producer's precipitation type, else 'rain' (a gear-rung 'heavy-rain' is not intensity)
+ *   light            the producer's precipitation type, else 'light-rain'
+ *   moderate         the producer's precipitation type, else 'moderate-rain'
  *   heavy            the producer's precipitation type, else 'heavy-rain' */
+const PLAIN_RAIN = new Set(['rain', 'heavy-rain', 'drizzle', 'light-rain', 'moderate-rain']);
 export function hourlyIcon(s: Scenario, h: number, producer: string): string {
   if (!s.rainSignals) return producer;
-  const c = hourClass(s, h), icon = resolveIcon(producer), typed = PRECIP.has(icon) && icon !== 'rain' && icon !== 'heavy-rain';
+  const c = rainClass(s, h), icon = resolveIcon(producer), typed = PRECIP.has(icon) && !PLAIN_RAIN.has(icon);
   if (c === 'unknown') return 'unknown';
   if (c === 'dry') return PRECIP.has(icon) ? 'overcast' : producer;
   if (c === 'possible') return 'possible-rain';
   if (typed) return icon;
-  return c === 'heavy' ? 'heavy-rain' : 'rain';
+  return c === 'heavy' ? 'heavy-rain' : c === 'moderate' ? 'moderate-rain' : 'light-rain';
 }
 
 /* ---------- Daily rows (five from v0.13, seven with `stripDays`) ---------- */
@@ -684,7 +695,7 @@ function stripSegs(s: Scenario, d: ReturnType<typeof stripDays>[number]): StripS
     const past = h < nowAt(s);                              // before now: the card's start, or later as it ages
     let kind: StripKind, i: number;
     if (past) { kind = 'past'; i = 0; }
-    else if (byState) [kind, i] = CLASS_STRIP[hourClass(s, h)];
+    else if (byState) [kind, i] = CLASS_STRIP[rainClass(s, h)];     // the card's one classification (Dec 28)
     else { i = intensityAt(s, h); kind = isUnknown(s, h) ? 'unknown' : i ? 'rain' : 'dry'; }
     const last = out[out.length - 1];
     if (last && last.kind === kind && (last.intensity ?? 0) === i) last.to = L + 1;

@@ -17,7 +17,13 @@ export const todayRange = (s: Scenario) => {
 };
 
 /* ---------- Going outside: Usual clothes / Rain jacket / Rain boots ---------- */
-export interface GoingOutside { level: 0 | 1 | 2 | 'heat'; label: string; detail: string | null }
+export interface GoingOutside { level: 0 | 1 | 2 | 'heat'; label: string; detail: string | null;
+  /** What to wear now, when it is less than the six-hour call (Dec 28): "Usual clothes" now, then "Rain jacket ·
+   *  Sometime between 10 AM and 1 PM". The current hour's own rung (sevAt), the existing thresholds. */
+  now?: { level: 0 | 1; label: string };
+  /** A change between now and the six-hour call (Dec 28): Rain jacket from 2 AM before Rain boots from 5 AM. Only from
+   *  hourly-resolved hours (a model period's edge is never an onset). */
+  then?: { level: 1; label: string; detail: string } }
 // the established protection ladder's own names (DECISIONS: Rain jacket, Rain boots), never a generic "Rain gear"
 // (Nov 30); Sandbags is property protection (Street flood risk), so a Sandbags hour reads Rain boots here
 const OUTSIDE = ['Usual clothes', 'Rain jacket', 'Rain boots'] as const;
@@ -55,7 +61,15 @@ export function goingOutside(s: Scenario): GoingOutside {
   let level = Math.min(top, 2) as 0 | 1 | 2;
   if (pr && level < 2) level = pr.rainJacket ? 1 : 0;      // the window's chance replaces the hours' for Rain jacket
   if (!level) return { level, label: OUTSIDE[0], detail: null };
-  const res = { level, label: OUTSIDE[level] };
+  // the current recommendation first (Dec 28): what is needed now is never hidden behind a later, higher call
+  const nowLevel = Math.min(sevAt(s, from), 2);
+  let then: GoingOutside['then'];
+  if (level === 2 && nowLevel === 0) {
+    let k = from; while (k < to && Math.min(sevAt(s, k), 2) < 1) k++;
+    if (k < to && Math.min(sevAt(s, k), 2) === 1 && !coarseAt(s, k)) then = { level: 1, label: OUTSIDE[1], detail: `From ${atDay(s, k)}` };
+  }
+  const res = { level, label: OUTSIDE[level], ...(nowLevel < level ? { now: { level: nowLevel as 0 | 1, label: OUTSIDE[nowLevel] } } : {}),
+                ...(then ? { then } : {}) };
   // hourly-resolved hours at the rung: clock times as before, never past a model period's edge
   const hourly = (h: number) => !coarseAt(s, h) && Math.min(sevAt(s, h), 2) >= level;
   let a = from; while (a < to && !hourly(a)) a++;
