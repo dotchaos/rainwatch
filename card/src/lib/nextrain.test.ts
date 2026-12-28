@@ -254,7 +254,7 @@ describe('headline semantics', () => {
   });
   it('mixed classes without heavy rain: "Rain", the moderate window named as the heaviest (rain fixture; Dec 28)', () => {
     const s = byId('rain'), n = nextRain(s)!;
-    expect(headline(s, n)).toMatchObject({ text: 'Rain until 2 PM', summary: '', heaviest: 'Heaviest: moderate rain around 11 AM–1 PM' });
+    expect(headline(s, n)).toMatchObject({ text: 'Rain until 2 PM', summary: '', heaviest: 'Heaviest around 11 AM–1 PM (moderate).' });
   });
   it('two disjoint heavy windows in one event: the first is named, both stay on the bar', () => {
     const s = byId('rain-soon'); s.rainHours = [{ startHour: 2, endHour: 4, intensity: 3 }, { startHour: 4, endHour: 6, intensity: 1 }, { startHour: 6, endHour: 8, intensity: 3 }, { startHour: 8, endHour: 10, intensity: 1 }];

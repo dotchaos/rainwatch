@@ -22,20 +22,20 @@ const ALL = (): [string, Scenario][] => [['dec28', DEC28()], ['A', A()], ['B', B
 
 describe('Dec 28, 7:14 AM: a prolonged wet pattern', () => {
   const s = DEC28(), n = nextRain(s, DEC28_NOW)!, h = headline(s, n)!;
-  it('Next rain: onset, the day\u2019s rain, its heaviest window and today\u2019s total', () => {
-    expect(h.text).toBe('Possible rain now · Rain between 10 AM and 10 PM');         // the onset window, not Friday
-    expect(h.heaviest).toBe('Heaviest: moderate rain around 11 AM–1 PM');
-    expect(h.today).toBe('Today’s total: about 0.6″');                                  // labelled as today's
-    expect(h.summary).toBe('');                                                          // same figure: not repeated
+  it('Next rain: today\u2019s rain at times, its window and amount, the heaviest window, possible rain before it', () => {
+    expect(h.text).toBe('Rain at times today');
+    expect(h.summary).toBe('Between 10 AM and 10 PM · About 0.6″');                   // model edges: a window, not an onset
+    expect(h.heaviest).toBe('Heaviest around 11 AM–1 PM (moderate).');
+    expect(h.onset).toBe('Rain possible before 10 AM.');
+    expect(h.today).toBeNull();                                                          // the same figure: shown once
   });
   it('the multi-day pattern is said separately, never one window from Monday to Friday', () => {
-    expect(h.continues).toBe('Then rain on and off through Friday afternoon');
-    expect(h.text).not.toMatch(/Fri/);
+    expect(h.continues).toBe('Rain at times through Friday.');
+    expect(`${h.text} ${h.summary}`).not.toMatch(/Fri/);
   });
-  it('dry windows: today first; today\u2019s breaks are not resolvable; Saturday comes after, as later', () => {
-    expect(dryWindows(s, n)).toEqual({
-      today: 'Dry breaks today can’t be pinpointed: the forecast comes in 3- to 6-hour periods',
-      later: 'Dry from Saturday morning through Saturday evening' });
+  it('dry windows: no nearby dry stretch, so the uncertainty is said; Saturday is not substituted; the reason is evidence', () => {
+    expect(dryWindows(s, n)).toEqual({ line: 'Timing of dry breaks today is uncertain.',
+      evidence: 'Today’s forecast comes in 3- to 6-hour periods, so a dry break inside a period can’t be placed.' });
   });
   it('Going outside: usual clothes now, then a rain jacket in the model period that brings the rain', () => {
     expect(goingOutside(s)).toEqual({ level: 1, label: 'Rain jacket', detail: 'Sometime between 10 AM and 1 PM',
@@ -53,8 +53,10 @@ describe('Dec 28, 7:14 AM: a prolonged wet pattern', () => {
   });
   it('the rendered card says it, in this order', () => {
     const html = renderToString(createElement(WeatherCard, { scenario: s, nowMs: DEC28_NOW } as never)).replace(/<[^>]+>/g, '\n');
-    const order = ['Usual clothes', 'Rain jacket', 'Possible rain now · Rain between 10 AM and 10 PM', 'Heaviest: moderate rain around 11 AM–1 PM',
-      'Today’s total: about 0.6″', 'Then rain on and off through Friday afternoon', 'Dry breaks today can’t be pinpointed', 'Dry from Saturday morning'];
+    const order = ['Usual clothes', 'Rain jacket', 'Rain at times today', 'Between 10 AM and 10 PM', 'About 0.6″',
+      'Heaviest around 11 AM–1 PM (moderate).', 'Rain possible before 10 AM.', 'Rain at times through Friday.',
+      'Timing of dry breaks today is uncertain.', 'Forecast evidence', 'Today’s forecast comes in 3- to 6-hour periods'];
+    expect(html).not.toMatch(/Dry from Saturday|Today’s total/);
     let at = -1;
     for (const t of order) { const k = html.indexOf(t, at + 1); expect(k, t).toBeGreaterThan(at); at = k; }
   });
@@ -102,7 +104,7 @@ describe('regression shapes', () => {
   it('intermittent rain: a dry stretch today is today\u2019s answer', () => {
     const s = B(), n = nextRain(s)!;
     expect(headline(s, n)).toMatchObject({ text: 'Light rain this afternoon', continues: null });
-    expect(dryWindows(s, n)).toEqual({ today: 'Dry stretch this afternoon · 3–5 PM', later: null });
+    expect(dryWindows(s, n)).toEqual({ line: 'Dry stretch this afternoon · 3–5 PM', evidence: null });
   });
   it('a dry day: no event, no total, usual clothes', () => {
     const s = D(), n = nextRain(s)!;
@@ -120,7 +122,7 @@ describe('regression shapes', () => {
   it('mixed intensities: heavy keeps its established line; moderate at most is named as moderate', () => {
     expect(headline(S(), nextRain(S())!)!.heaviest).toBe('Heaviest rain: 7–11 AM');
     const rain = scenarios.find(x => x.id === 'rain')! as Scenario;
-    expect(headline(rain, nextRain(rain)!)!.heaviest).toBe('Heaviest: moderate rain around 11 AM–1 PM');
+    expect(headline(rain, nextRain(rain)!)!.heaviest).toBe('Heaviest around 11 AM–1 PM (moderate).');
   });
   it('one uniform class: no heaviest line; an event within today keeps its own amount beside today\u2019s', () => {
     const s = A(), h = headline(s, nextRain(s)!)!;

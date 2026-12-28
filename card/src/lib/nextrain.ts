@@ -243,8 +243,12 @@ export interface Headline {
    *  afternoon". The event itself ends where the steady rain does; the pattern after it is said separately. */
   continues: string | null;
   /** "Today's total: about 0.6″": the forecast total for today's calendar day, when the event starts today (Dec 28).
-   *  Always labelled as today's; never the event's or the storm's total. */
+   *  Always labelled as today's; never the event's or the storm's total. Shown only when it differs from the event's
+   *  own amount as displayed. */
   today: string | null;
+  /** Possible rain before a model-derived event (Dec 28 review): "Rain possible before 10 AM." Its own line, so the
+   *  headline names the rain itself. */
+  onset: string | null;
 }
 
 /** Steady rain in a period: some hour with the engine's interval-average intensity (rainHours), as opposed to rain
@@ -321,8 +325,8 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
       if (km >= 0) {
         let q = km; while (q + 1 < wet.length && wet[q + 1].cls === 'moderate') q++;
         const ha = wet[km].start, hb = wet[q].end;
-        heaviest = `Heaviest: moderate rain ${ha <= n.from + 1e-9 ? `until ${clockAtFrac(s, hb)}`
-          : far(ha) ? partPhrase(s, ha, hb, n.from) : `around ${rangeText(s, ha, hb, n.from)}`}`;
+        heaviest = `Heaviest ${ha <= n.from + 1e-9 ? `until ${clockAtFrac(s, hb)}`
+          : far(ha) ? partPhrase(s, ha, hb, n.from) : `around ${rangeText(s, ha, hb, n.from)}`} (moderate).`;
       }
     }
   }
@@ -335,8 +339,22 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   const coarseA = (h: number) => coarseAt(s, Math.floor(h)), coarseB = (h: number) => coarseAt(s, Math.ceil(h) - 1);
   const win = (x: number, y: number) => coarseA(x) || coarseB(y) ? betweenText(s, x, y, n.from) : rangeText(s, x, y, n.from);
   const farText = (x: number, y: number) => coarseA(x) ? partWindow(s, x, y, n.from) : fromPart(x);
-  let text: string, range: string;
-  if (m < 0) {
+  let text: string, range: string, onsetLine: string | null = null;
+  const wa = m >= 0 ? ps[m].start : a;
+  // a near event whose rain comes from model periods (Dec 28 review): occurrence says rain at some time in each
+  // period, not throughout, so it reads "Rain at times today", with the window ("Between 10 AM and 10 PM") and amount
+  // below; possible rain before it is its own line. Radar-resolved, under-way and far events keep their wording
+  const modelNear = WET.includes(wet[0].cls) && wa > n.from + 1e-9 && !far(wa) && coarseA(wa);
+  if (modelNear) {
+    const d = calDay(s, Math.floor(wa)) - calDay(s, Math.floor(n.from));
+    const oneDay = calDay(s, Math.floor(wa)) === calDay(s, Math.ceil(b) - 1);
+    const when = b - wa <= 6 ? partPhrase(s, wa, b, n.from)
+      : oneDay ? (d === 0 ? 'today' : d === 1 ? 'tomorrow' : fullDay[dayName(s, Math.floor(wa))]) : partWindow(s, wa, b, n.from);
+    text = `${name} at times ${when}`;
+    const w = betweenText(s, wa, b, n.from);
+    range = w[0].toUpperCase() + w.slice(1);
+    if (m >= 0) onsetLine = `Rain possible ${a <= n.from + 1e-9 ? `before ${clockAtFrac(s, wa)}` : betweenText(s, a, wa, n.from)}.`;
+  } else if (m < 0) {
     const til = coarseB(b) ? 'ending by' : 'until';
     // a model-derived window over 12 hours is named by where it starts and ends, not by its majority part ("Light rain this
     // afternoon to tomorrow afternoon", never "Light rain overnight" for rain from 1 PM to 4 PM tomorrow)
@@ -363,19 +381,20 @@ export function headline(s: Scenario, n: NextRain): Headline | null {
   // periods only; with a possible onset, the measurable part's). When the two would read the same, only the labelled
   // today's total is shown, so the card never repeats one figure for two different spans
   const tt = calDay(s, Math.floor(a)) === calDay(s, Math.floor(n.from)) ? todayTotal(s) : null;
-  const today = tt === null ? null : `Today’s total: ${amountText(tt).toLowerCase()}`;
   const own = shownAmount(amount ?? (m >= 0 ? periodAmount(nativeIntervals(s), ps[m].start, b) : null));
-  const shown = own !== null && tt !== null && amountText(own) === amountText(tt) ? null : own;
+  const today = tt === null || (own !== null && amountText(own) === amountText(tt)) ? null : `Today’s total: ${amountText(tt).toLowerCase()}`;
+  const shown = own;
   let cont: string | null = null;
   if (continues) {
+    // occurrence-only rain after the event (Dec 28 review): "Rain at times through Friday." Far ahead the day only;
+    // near, the part of day; never a clock time from a model period's edge
     const cb = continues.b, last = Math.ceil(cb) - 1;
     const strongest = ps.filter(p => p.start >= continues!.a && p.end <= cb).reduce((x, p) => Math.max(x, RANK[p.cls]), 0);
-    const until = far(last) ? `through ${partPhrase(s, last, last + 1, n.from)}`
-      : `${coarseB(cb) ? 'ending by' : 'until'} ${clockAtFrac(s, cb)}${calDay(s, last) === calDay(s, Math.floor(n.from)) ? '' : ` ${dayName(s, last)}`}`;
-    cont = `Then rain on and off ${until}${strongest > Math.max(...wet.map(p => RANK[p.cls])) ? ', heavier at times' : ''}`;
+    const until = far(last) ? fullDay[dayName(s, last)] : partPhrase(s, last, last + 1, n.from);
+    cont = `Rain at times through ${until}${strongest > Math.max(...wet.map(p => RANK[p.cls])) ? ', with heavier periods' : ''}.`;
   }
   return { text, summary: [range, shown === null ? '' : amountText(shown)].filter(Boolean).join(' · '),
-           start: a, end: b, cls, heaviest, continues: cont, today };
+           start: a, end: b, cls, heaviest, continues: cont, today, onset: onsetLine };
 }
 
 /** A useful dry stretch (spec section 10; Nov 30): the first run of engine-dry periods of at least DRY_STRETCH_MIN_H
@@ -389,29 +408,26 @@ export function dryStretch(s: Scenario, n: NextRain): string | null {
 }
 
 /**
- * Dry windows for planning (Dec 28). Today's question first: a useful dry stretch that starts today is today's
- * answer. When none does and today's rain comes from multi-hour model periods, the card says the breaks can't be
- * pinpointed, rather than implying there are none or inventing one; occurrence over a 3-hour period does not
- * resolve a dry hour inside it. A later dry stretch is still shown, after today's line, never as today's answer.
+ * Dry windows for planning (Dec 28; review the same day). A dry stretch is shown only when it is nearby: it starts
+ * within Next rain's horizon (HORIZON_H, the next 24 hours). A distant break is never substituted: Looking ahead
+ * already shows those days. When no nearby stretch is established and today's rain comes from multi-hour model
+ * periods, the card says the breaks' timing is uncertain; the reason (the periods' length) belongs to the evidence.
  */
-export function dryWindows(s: Scenario, n: NextRain): { today: string | null; later: string | null } {
+export function dryWindows(s: Scenario, n: NextRain): { line: string | null; evidence: string | null } {
   const found = dryStretchAt(s, n);
+  if (found && found.a < n.from + HORIZON_H) return { line: found.text, evidence: null };
   const endToday = (calDay(s, Math.floor(n.from)) + 1) * 24 - s.startHourLocal;
-  if (found && found.a < endToday) return { today: found.text, later: null };
   const first = n.periods.find(p => p.start < endToday && WET.includes(p.cls));
-  let today: string | null = null;
-  if (first) {
-    const from = Math.max(Math.ceil(first.start), Math.ceil(n.from)), coarse = [] as number[];
-    for (let h = from; h < Math.min(endToday, n.to); h++) if (coarseAt(s, h)) {
-      const iv = (s.rainBlocks ?? []).find(b => (b.blockStartHour ?? b.startHour) <= h && h < (b.blockEndHour ?? b.endHour));
-      coarse.push(iv?.res ?? 3);
-    }
-    if (coarse.length) {
-      const lo = Math.min(...coarse), hi = Math.max(...coarse);
-      today = `Dry breaks today can’t be pinpointed: the forecast comes in ${lo === hi ? lo : `${lo}- to ${hi}`}-hour periods`;
-    }
+  if (!first) return { line: null, evidence: null };
+  const res: number[] = [];
+  for (let h = Math.max(Math.ceil(first.start), Math.ceil(n.from)); h < Math.min(endToday, n.to); h++) if (coarseAt(s, h)) {
+    const iv = (s.rainBlocks ?? []).find(b => (b.blockStartHour ?? b.startHour) <= h && h < (b.blockEndHour ?? b.endHour));
+    res.push(iv?.res ?? 3);
   }
-  return { today, later: found?.text ?? null };
+  if (!res.length) return { line: null, evidence: null };
+  const lo = Math.min(...res), hi = Math.max(...res);
+  return { line: 'Timing of dry breaks today is uncertain.',
+           evidence: `Today’s forecast comes in ${lo === hi ? `${lo}-hour` : `${lo}- to ${hi}-hour`} periods, so a dry break inside a period can’t be placed.` };
 }
 
 function dryStretchAt(s: Scenario, n: NextRain): { a: number; text: string } | null {

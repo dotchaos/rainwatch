@@ -122,9 +122,9 @@ describe('wording far ahead and for long windows', () => {
     const h = headline(LONG, nextRain(LONG)!)!;
     // Dec 28: the event ends with its steady rain (1–7 PM); the occurrence-only rain after it is said separately,
     // never folded into one window from this afternoon to tomorrow afternoon
-    expect(h.text).toBe('Light rain this afternoon');
+    expect(h.text).toBe('Light rain at times this afternoon');                       // model periods: at times (Dec 28 review)
     expect(h.summary).toBe('Between 1 and 7 PM · About 0.2″');
-    expect(h.continues).toBe('Then rain on and off ending by 4 PM Mon');
+    expect(h.continues).toBe('Rain at times through tomorrow afternoon.');
   });
 });
 
@@ -172,7 +172,7 @@ describe('live forecast, Mon Nov 30 8:01 PM (tools/native_live_check.py)', () =>
   const LIVE = card('live_20261201T0401Z');
   it('Next rain: rain likely at some time in the 10 PM–4 AM periods, worded as a window', () => {
     const h = headline(LIVE, nextRain(LIVE)!)!;
-    expect([h.text, h.summary]).toEqual(['Light rain overnight', 'Between 10 PM and 4 AM · About 0.03″']);
+    expect([h.text, h.summary]).toEqual(['Light rain at times overnight', 'Between 10 PM and 4 AM · About 0.03″']);
   });
   it('the two statistics still differ underneath (average possible, occurrence likely); the icons show occurrence (Dec 28)', () => {
     expect([2, 3, 4].map(h => hourClass(LIVE, h))).toEqual(['possible', 'possible', 'possible']);

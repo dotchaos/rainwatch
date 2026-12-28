@@ -117,16 +117,19 @@ Conditional modules: official alerts (NWS products, as before), significant weat
   is never drawn dry. Intensity is visible: possible (one outlined drop), light (two short drops), moderate (three
   lines), heavy (three slanted lines). Protection levels stay a separate decision (gear rungs, `protection`).
 
-## Next rain: the next meaningful period (Dec 28)
-- The event ends with its steady rain (hours with the engine's interval-average intensity). Occurrence-only rain after
-  it is said separately: "Then rain on and off through Friday afternoon" ("…, heavier at times" when it holds a stronger
-  class). Monday's onset and Friday's end are never one time range.
-- Heaviest: heavy keeps "Heaviest rain: 7–11 AM"; moderate at most reads "Heaviest: moderate rain around 11 AM–1 PM".
-- "Today's total: about 0.6″" (the `Today` daily total) for an event that starts today, always labelled as today's. The
-  event keeps its own amount when it is supported; when the two read the same, only the labelled total is shown.
-- Dry windows answer today first: a useful dry stretch starting today; otherwise, when today's rain comes from model
-  periods, "Dry breaks today can't be pinpointed: the forecast comes in 3-hour periods". A later dry stretch follows,
-  never as today's answer.
+## Next rain: the next meaningful period (Dec 28; wording revised in review the same day)
+- The event ends with its steady rain (hours with the engine's interval-average intensity). Monday's onset and
+  Friday's end are never one time range.
+- A near event whose rain comes from model periods reads "Rain at times today" ("Light rain at times this afternoon";
+  the part of day when it lasts six hours or less, else the day). The window and amount follow, the window in the
+  existing native-resolution form: "Between 10 AM and 10 PM · About 0.6″". Possible rain before it is its own line:
+  "Rain possible before 10 AM." Radar-resolved, under-way and far events keep their wording.
+- Heaviest: heavy keeps "Heaviest rain: 7–11 AM"; moderate at most reads "Heaviest around 11 AM–1 PM (moderate)."
+- "Today's total: about 0.6″" only when it differs from the event's own amount as shown.
+- Occurrence-only rain after the event: "Rain at times through Friday." (far: the day; near: the part of day).
+- Dry windows: a dry stretch only when it starts within the next 24 hours. Otherwise, when today's rain comes from
+  model periods: "Timing of dry breaks today is uncertain."; a distant break is never substituted (Looking ahead shows
+  those days). Why (the periods' length) is in Forecast evidence.
 
 ## Going outside: now first (Dec 28)
 - When the current hour needs less than the six-hour call, the current recommendation comes first ("Usual clothes ·

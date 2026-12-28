@@ -46,16 +46,17 @@ export function NextRain({ s, nowMs }: { s: Scenario; nowMs?: number;
     <h2 className="section-title" id="nr-h">Next rain</h2>
     {hl ? <><p className="nr-headline">{hl.text}</p>{hl.summary && <p className="nr-summary">{nowrapRange(hl.summary)}</p>}
         {hl.heaviest && <p className="nr-heaviest">{hl.heaviest}</p>}
+        {hl.onset && <p className="nr-onset">{hl.onset}</p>}
         {hl.today && <p className="nr-today">{hl.today}</p>}
         {hl.continues && <p className="nr-continues">{hl.continues}</p>}
-        {dry?.today && <p className="nr-drystretch">{nowrapRange(dry.today)}</p>}
-        {dry?.later && <p className="nr-drystretch">{nowrapRange(dry.later)}</p>}</>
+        {dry?.line && <p className={hl.continues ? 'nr-drystretch nr-after' : 'nr-drystretch'}>{nowrapRange(dry.line)}</p>}</>
       : <><p className="nr-headline">{none!.text}</p>{none!.note && <p className="nr-summary">{none!.note}</p>}</>}
     {hl && <details className="nr-evidence"><summary>Forecast evidence</summary>
       {intervals.length > 0 && <><p>Forecast amounts, at the resolution each source reports. Each amount is for its own interval:</p>
         <ul className="nr-intervals">{intervals.map(v => <li key={`${v.src}-${v.start}`}>{intervalLine(s, v, n.from)}</li>)}</ul></>}
       {chances.length > 0 && <><p>Model forecast periods: measurable rain at some time in the period, not throughout it:</p>
         <ul className="nr-intervals">{chances.map(c => <li key={`c-${c.start}`}>{chanceLine(s, c, n.from)}</li>)}</ul></>}
+      {dry?.evidence && <p>{dry.evidence}</p>}
       <p>Intensity: {INTENSITY_LEGEND.map(l => `${l.name} ${l.range}`).join(' · ')}; over a model period, its average rate. Possible rain: the forecast can’t rule out measurable rain in that period.</p>
       {rec && <p>The storm total is {tenths(rec.totalIn)}″ from {rec.from} through {rec.to}; event amounts are sums of whole forecast intervals and are not the storm total.</p>}
     </details>}
