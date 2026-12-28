@@ -403,3 +403,19 @@ Timeline offsets are hours from `startDay` at `startHourLocal` (local clock time
 - Rain cards: a continuous shape over the next 72 hours, hour by hour. Bands bottom to top: Usual clothes, Umbrella or jacket, Rain gear, then the flood row ("Flood potential", or "Sandbags" when actionable). Each hour fills its band to the top in its own level's colour; level changes are vertical edges on the hour.
 - Visual rule: blue = clothing, warm = flood concern, dashed = potential, solid = actionable. Flood overlays occupy only the flood row, over their windows' exact hours, on top of Rain gear.
 - Missing hours: the shape stops; hatch. Approximate timing: dashed top edge. Calm days: no graph. Heat cards: unchanged columns.
+
+## Radar now: observed conditions every 5 minutes (step 3, Dec 28)
+- `now.json` (rainwatch/now.py) is written every 5 minutes, by fast and full runs alike. It describes the latest radar
+  frame only: the band at the block (the 5x5 window the nowcast reads) and the nearest stronger band within 25 km
+  (at least 5 pixels in a 3x3 patch, so single speckles don't count). No prediction, motion or rate.
+- Bands use existing scales only: no echo below the engine's echo line (15 dBZ); light, moderate and heavy by the
+  Marshall-Palmer rate against the card's intensity scale (0.10″/h, and the config's heavy hour, 0.20″/h). No rain
+  rate is shown and nothing is recalibrated.
+- The card checks it every minute and whenever the page comes back into view, and shows one line in Current
+  conditions, above Live radar: "Radar 9:40 AM: light rain at your block; heavy rain about 8 km south". The time is
+  the frame's, in the card's local time.
+- No echo reads "no rain showing at your block", never dry or over (the radar can miss drizzle).
+- Hidden when the frame is more than 20 minutes old on the device clock (the engine's RADAR_FRESH_MIN), missing,
+  or the block is outside it. Every other section still comes from live.json (full forecast, every 15 minutes).
+- Known limit for this step: the condition label ("Rain now") comes from the last full run and can lag a newer frame
+  by up to 15 minutes; the radar line carries its own time.

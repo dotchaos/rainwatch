@@ -3,7 +3,8 @@ import ReactDOM from 'react-dom/client';
 import { useEffect, useState } from 'react';
 import type { Scenario } from './types';
 import { scenarios } from './data/scenarios';
-import { NowAndNext, WeatherCard } from './components/WeatherCard';
+import { NowAndNext, RadarNowContext, WeatherCard } from './components/WeatherCard';
+import type { RadarNow } from './lib/radarnow';
 import { liveThu, liveThuLight, narrativeCases, shiftEarlier, stormCut, stormWed, stormWedNight } from './lib/cases';
 import { Timeline } from './components/Timeline';
 import { validateScenario } from './lib/rules';
@@ -23,16 +24,20 @@ function ago(iso:string){const m=Math.round((Date.now()-new Date(iso).getTime())
 function Live(){
  const [card,setCard]=useState<Scenario|null>(null),[err,setErr]=useState<string|null>(null),[,tick]=useState(0);
  const load=()=>fetch(`live.json?t=${Date.now()}`).then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()}).then((c:Scenario)=>{setCard(c);setErr(null)}).catch(e=>setErr(String(e)));
+ // observed radar now (five-minute cycle): checked every minute and when the page comes back into view; a failed
+ // check keeps the last one, which the card stops showing once its frame is 20 minutes old
+ const [rn,setRn]=useState<RadarNow|null>(null);
+ const loadNow=()=>fetch(`now.json?t=${Date.now()}`).then(r=>r.ok?r.json():null).then((x:RadarNow|null)=>{if(x)setRn(x)}).catch(()=>{});
  // reload every 5 minutes, re-age every 30 s, and both at once when the page comes back into view (phones pause
  // background tabs, so a card left open could otherwise show an old "now")
- useEffect(()=>{load();const a=setInterval(load,5*60000),b=setInterval(()=>tick(x=>x+1),30000);
-  const v=()=>{if(!document.hidden){load();tick(x=>x+1)}};document.addEventListener('visibilitychange',v);
-  return()=>{clearInterval(a);clearInterval(b);document.removeEventListener('visibilitychange',v)}},[]);
+ useEffect(()=>{load();loadNow();const a=setInterval(load,5*60000),b=setInterval(()=>tick(x=>x+1),30000),c=setInterval(loadNow,60000);
+  const v=()=>{if(!document.hidden){load();loadNow();tick(x=>x+1)}};document.addEventListener('visibilitychange',v);
+  return()=>{clearInterval(a);clearInterval(b);clearInterval(c);document.removeEventListener('visibilitychange',v)}},[]);
  if(err&&!card)return <main className="live"><p className="validation">Live forecast unavailable ({err}). <a href="details/">Open the detailed page</a>.</p></main>;
  if(!card)return <main className="live"><p className="muted">Loading the forecast…</p></main>;
  const shown=ageCard(card,elapsedHours(card,Date.now()));   // the card as of now on this device (v0.18)
  const errors=validateScenario(shown), gen=card.provenance.generated??'', stale=gen&&(Date.now()-new Date(gen).getTime())>45*60000;
- return <main className="live"><div className={`live-bar${stale?' stale':''}`}><span>{stale?`Late: last updated ${ago(gen)}`:''}</span></div><WeatherCard scenario={shown} detailsHref="details/" potential="outline" nowMs={Date.now()}/>{errors.length>0&&<div className="validation">Forecast data problem: {errors.join(', ')}</div>}</main>;
+ return <main className="live"><div className={`live-bar${stale?' stale':''}`}><span>{stale?`Late: last updated ${ago(gen)}`:''}</span></div><RadarNowContext.Provider value={{rn,nowMs:Date.now()}}><WeatherCard scenario={shown} detailsHref="details/" potential="outline" nowMs={Date.now()}/></RadarNowContext.Provider>{errors.length>0&&<div className="validation">Forecast data problem: {errors.join(', ')}</div>}</main>;
 }
 /** ?lab&potential: the flood-potential state (v0.19 exploration) on the Storm ahead fixture, three ways side by side. */
 function PotentialLab(){const s=scenarios.find(x=>x.id==='storm-ahead')!;const p=floodPotentials(s);

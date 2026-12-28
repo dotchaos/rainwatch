@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import time
+from pathlib import Path
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
@@ -57,14 +58,64 @@ def crop(full_idx: np.ndarray, lat: float, lon: float, half_deg: float, t: datet
     return Frame(time=t, dbz=decode(sub), west=WEST0 + c0 * DX, north=NORTH0 - r0 * DX)
 
 
+def encode(dbz: np.ndarray) -> np.ndarray:
+    """The mosaic's own palette index back from decoded dBZ (exact: dBZ = index * 0.5 - 32.5, NaN = 0)."""
+    idx = np.rint((np.nan_to_num(dbz, nan=-32.5) + 32.5) * 2.0)
+    return np.clip(idx, 0, 255).astype(np.uint8)
+
+
+def _cache_path(cache: Path, t: datetime, lat: float, lon: float, half_deg: float) -> Path:
+    return cache / f"n0q_{t:%Y%m%d%H%M}_{lat:.4f}_{lon:.4f}_{half_deg:.3f}.npz"
+
+
+def _cached(cache: Path | None, t: datetime, lat: float, lon: float, half_deg: float) -> Frame | None:
+    if cache is None:
+        return None
+    p = _cache_path(cache, t, lat, lon, half_deg)
+    try:
+        z = np.load(p)
+        return Frame(time=t, dbz=decode(z["idx"]), west=float(z["west"]), north=float(z["north"]))
+    except Exception:
+        return None
+
+
+def _store(cache: Path | None, f: Frame, lat: float, lon: float, half_deg: float) -> None:
+    if cache is None:
+        return
+    try:
+        cache.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(_cache_path(cache, f.time, lat, lon, half_deg), idx=encode(f.dbz), west=f.west, north=f.north)
+    except Exception:
+        pass
+
+
+def prune_cache(cache: Path, now: datetime, keep_min: int) -> None:
+    """Drop cached frames older than `keep_min` minutes."""
+    if not cache.is_dir():
+        return
+    cut = now.astimezone(UTC) - timedelta(minutes=keep_min)
+    for p in cache.glob("n0q_*.npz"):
+        try:
+            t = datetime.strptime(p.name[4:16], "%Y%m%d%H%M").replace(tzinfo=UTC)
+        except ValueError:
+            continue
+        if t < cut:
+            p.unlink(missing_ok=True)
+
+
 def fetch_frames(s, lat: float, lon: float, half_deg: float, now: datetime,
                  want: int, span_min: int, budget_s: float = 120.0,
-                 clock=time.monotonic) -> tuple[list[Frame], list[str]]:
+                 clock=time.monotonic, cache: Path | None = None,
+                 stats: dict | None = None) -> tuple[list[Frame], list[str]]:
     """Newest-first search back `span_min` minutes; returns frames oldest-first.
 
     `budget_s` caps the whole search: when IEM stalls on connect, each frame used to cost minutes of retries and
     the update job hit its time limit before publishing anything (Dec 21). Past the budget we stop with whatever
-    frames we have; no frames is the existing no-radar path."""
+    frames we have; no frames is the existing no-radar path.
+
+    `cache` (five-minute cycle, step 3): cropped frames already downloaded by an earlier run are read from disk, so a
+    run downloads only the frames it has not seen (about one). A cached frame is the same crop of the same mosaic, so
+    the frames returned are identical either way. `stats` counts downloads and cache hits."""
     t = now.astimezone(UTC).replace(second=0, microsecond=0)
     t -= timedelta(minutes=t.minute % 5)
     frames, errs = [], []
@@ -76,6 +127,12 @@ def fetch_frames(s, lat: float, lon: float, half_deg: float, now: datetime,
             errs.append(f"gave up after {budget_s:.0f} s (IEM slow or unreachable)")
             break
         tt = t - timedelta(minutes=5 * k)
+        hit = _cached(cache, tt, lat, lon, half_deg)
+        if hit is not None:
+            frames.append(hit)
+            if stats is not None:
+                stats["cached"] = stats.get("cached", 0) + 1
+            continue
         url = URL.format(t=tt)
         try:
             r = s.get(url, timeout=(10, 40))
@@ -85,7 +142,11 @@ def fetch_frames(s, lat: float, lon: float, half_deg: float, now: datetime,
             img = Image.open(io.BytesIO(r.content))
             if img.mode != "P":
                 raise ValueError(f"mode {img.mode}, expected palette PNG")
-            frames.append(crop(np.asarray(img), lat, lon, half_deg, tt))
+            f = crop(np.asarray(img), lat, lon, half_deg, tt)
+            frames.append(f)
+            _store(cache, f, lat, lon, half_deg)
+            if stats is not None:
+                stats["downloaded"] = stats.get("downloaded", 0) + 1
         except Exception as e:
             errs.append(f"{tt:%H:%M}Z: {e}")
     return sorted(frames, key=lambda f: f.time), errs

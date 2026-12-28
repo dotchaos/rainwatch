@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type React from 'react';
 import { MapPin, Radar, ShieldAlert, Footprints, Sun, ChevronDown, Umbrella, Shirt, Droplets, TriangleAlert, Info } from 'lucide-react';
 import type { Scenario } from '../types';
@@ -7,6 +7,7 @@ import { edgeNote, eventHero, fiveDays, heroNowNext, hourLabel, hourlyIcon, type
 import { WeatherIcon } from './WeatherIcon';
 import { NextRain } from './NextRain';
 import { isStale, type Burst } from '../lib/nextrain';
+import { radarNowLine, type RadarNow } from '../lib/radarnow';
 import type { GraphStyle, PotentialStyle } from './Timeline';
 import { hourlyGrid, alertSummary, coastalFloodActive, firstVisibleTile, hourlyDayHeading, clockRange, dayClock, dayCoverage, dayInStormTotal, stormTotalWindow, nearDisagreement, officialAlerts, goingOutside, periodNote, propertyFlood } from '../lib/today';
 
@@ -29,11 +30,17 @@ function Header({ s }: { s: Scenario }) {
 /** Current conditions' one-tap live radar (step 1, Dec 27): the animated loop centred on this place, in a new tab.
  *  An observation tool, not a forecast: it sits with what is happening now and says nothing about later. */
 function LiveRadar({ s }: { s: Scenario }) {
-  const u = s.current.radarUrl;
-  if (!u) return null;
-  return <a className="now-radar" href={u} target="_blank" rel="noopener noreferrer"
-    aria-label="Live radar loop around this location (opens the National Weather Service radar)"><Radar size={15} aria-hidden />Live radar</a>;
+  const u = s.current.radarUrl, obs = useContext(RadarNowContext), line = radarNowLine(s, obs.rn, obs.nowMs);
+  if (!u && !line) return null;
+  return <>
+    {line && <p className="now-radar-obs" role="status">{line}</p>}
+    {u && <a className="now-radar" href={u} target="_blank" rel="noopener noreferrer"
+      aria-label="Live radar loop around this location (opens the National Weather Service radar)"><Radar size={15} aria-hidden />Live radar</a>}
+  </>;
 }
+
+/** The latest now.json (live card only; fixtures and labs have none) and the device clock it is judged by. */
+export const RadarNowContext = createContext<{ rn: RadarNow | null; nowMs: number }>({ rn: null, nowMs: 0 });
 
 /** 1. Now & next: current conditions, then the headline, its detail and one actionable line. */
 /** 1a. Event-first hero (v0.26): "Next up" / "Now", the event, its amount and timing in one sentence, its duration,

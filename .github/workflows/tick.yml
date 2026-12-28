@@ -1,7 +1,8 @@
 name: tick
-# Self-sustaining 15-minute clock. GitHub's cron is best-effort and never fired for this repo,
-# so each tick waits, starts an update, then starts the next tick. Workflow dispatches made
-# with GITHUB_TOKEN are allowed to create runs, which is what keeps the chain alive.
+# Self-sustaining 5-minute clock (five-minute cycle, plan step 3; was 15 minutes). GitHub's cron is best-effort and
+# never fired for this repo, so each tick starts an update, waits until 5 minutes after it started, then starts the
+# next tick. Workflow dispatches made with GITHUB_TOKEN are allowed to create runs, which keeps the chain alive.
+# The update workflow picks its own mode (fast, or full when the last full run is 14+ minutes old).
 # cancel-in-progress guarantees only one chain exists: starting a new tick cancels any other.
 on:
   workflow_dispatch:
@@ -18,21 +19,35 @@ concurrency:
 jobs:
   tick:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
+      - name: Note the start
+        run: echo "T0=$(date +%s)" >> "$GITHUB_ENV"
+
+      # Watchdog: when nothing has published for 20 minutes (failed or stuck runs), ask for a full run rather than
+      # another fast one, and say so in the log.
       - name: Start an update now
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         # GitHub's dispatch API sometimes returns 5xx; retry instead of losing this update
         run: |
+          mode=auto
+          last=$(gh api "repos/${{ github.repository }}/actions/workflows/update.yml/runs?status=success&per_page=1" \
+                 --jq '.workflow_runs[0].updated_at // empty' 2>/dev/null || true)
+          if [ -n "$last" ] && [ $(( $(date +%s) - $(date -d "$last" +%s) )) -gt 1200 ]; then
+            echo "::warning::no successful update since $last; asking for a full run"
+            mode=full
+          fi
           for i in 1 2 3 4 5; do
-            gh workflow run update.yml -R ${{ github.repository }} --ref main && exit 0
-            sleep $((i * 15))
+            gh workflow run update.yml -R ${{ github.repository }} --ref main -f mode=$mode && exit 0
+            sleep $((i * 10))
           done
           exit 1
-      - name: Wait 15 minutes
-        run: sleep 900
+      - name: Wait until 5 minutes after this tick started
+        run: |
+          left=$(( 300 - ($(date +%s) - T0) ))
+          [ $left -gt 0 ] && sleep $left || true
       - name: Start the next tick
         if: always()
         env:
@@ -41,6 +56,6 @@ jobs:
         run: |
           for i in 1 2 3 4 5 6; do
             gh workflow run tick.yml -R ${{ github.repository }} --ref main && exit 0
-            sleep $((i * 20))
+            sleep $((i * 10))
           done
           exit 1

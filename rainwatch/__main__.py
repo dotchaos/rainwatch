@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import alerts, archive, forecast, nowcast, provenance, render, shading, storms
+from . import now as now_mod
 from .config import Config
 from .model import UTC
 from .net import session
@@ -31,6 +32,8 @@ def main(argv=None) -> int:
     ap.add_argument("--data", default="data")
     ap.add_argument("--config", default=None)
     ap.add_argument("--no-alerts", action="store_true")
+    ap.add_argument("--frames", default=None, help="radar frame cache shared with the fast cycle")
+    ap.add_argument("--now-log", default=None, help="fast-cycle records to archive in this run's data commit")
     a = ap.parse_args(argv)
 
     cfg = Config.load(a.config)
@@ -40,7 +43,14 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     # --- Local extras for this site: radar nowcast and gauges (general forecasts run without them)
     ex = forecast.Extras()
-    frames, errs = radar.fetch_frames(s, cfg.lat, cfg.lon, cfg.radar_box_deg, now, cfg.radar_frames, cfg.radar_span_min)
+    fstats: dict = {}
+    cache = Path(a.frames) if a.frames else None
+    frames, errs = radar.fetch_frames(s, cfg.lat, cfg.lon, cfg.radar_box_deg, now, cfg.radar_frames, cfg.radar_span_min,
+                                      cache=cache, stats=fstats)
+    if cache:
+        radar.prune_cache(cache, now, cfg.radar_span_min + 15)
+    # observed conditions now (five-minute cycle): written by every run, fast or full; observation only
+    now_mod.write(now_mod.now_record(frames, cfg, now, fstats), out, Path(a.now_log) if a.now_log else None)
     if errs and not frames:
         ex.errors += [f"radar {x}" for x in errs[:3]]
     steering = None
@@ -133,6 +143,8 @@ def main(argv=None) -> int:
         print(f"verification truth: {e} (kept the earlier hour alignment)")
     scores = archive.score(arc.forecasts(now - timedelta(days=30)), truth, cfg.heavy_in, cfg.any_in)
     storm_card = storms.report(truth, arc.forecasts(now - timedelta(days=120)), now, cfg.any_in, cfg.heavy_in)
+    if a.now_log:
+        print("fast-cycle records archived:", now_mod.flush_log(Path(a.now_log), Path(a.data)))
     (Path(a.data) / "storms.json").write_text(json.dumps(storm_card, default=str, indent=1))
     scores["_storms"] = storm_card
     try:    # lead-time scorecards (1–3 h, 3–6 h) against the Mint gauge; never blocks the update
