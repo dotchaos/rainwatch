@@ -87,7 +87,7 @@ export function nowBlock(s: Scenario, rn: RadarNow | null | undefined, nowMs: nu
   // one reading of now: a fresh observation over the block sets the condition (Now, Going outside and Today agree)
   if (band && band !== 'none') { condition = `${cap(band)} rain`; icon = band === 'heavy' ? 'heavy-rain' : 'rain'; }
   else if (band === 'none' && RAINY.test(condition)) { condition = 'No rain showing on radar'; icon = 'overcast'; }
-  return { temp: deg(s.current.temperatureF), icon, condition, observed: obs, prediction: radarPrediction(s, nowMs, rn), disagree: nearDisagreement(s) };
+  return { temp: deg(s.current.temperatureF), icon, condition, observed: obs, prediction: radarPrediction(s, nowMs, rn), disagree: newerObservation(s, rn, nowMs) ? null : nearDisagreement(s) };
 }
 
 /* ---------------- Going outside ---------------- */
@@ -201,8 +201,10 @@ export function todayBlock(s: Scenario, nowMs?: number, rn?: RadarNow | null): T
   const amount = tt !== null && tt >= 0.01 && (wet.length || rs.some(r => r.kind === 'possible')) ? rest(tt) : null;
   // the observation over the block now, when fresh: it speaks for now even where the forecast had no rain
   const obsBand = freshRadar(s, rn, nowMs ?? Date.parse(s.provenance?.generated ?? ''))?.block?.band;
-  const forecastNow = rs[0] && rs[0].start <= a + 1e-9 && (rs[0].kind === 'wet' || rs[0].kind === 'possible');
-  const unforecast = obsBand && obsBand !== 'none' && !forecastNow ? `${cap(obsBand)} rain now, not in the last forecast` : null;
+  const forecastNow = rs[0] && rs[0].start <= a + 1e-9 && rs[0].kind === 'wet';   // possible rain is not rain now
+  const possibleNow = rs[0] && rs[0].start <= a + 1e-9 && rs[0].kind === 'possible';
+  const unforecast = obsBand && obsBand !== 'none' && !forecastNow
+    ? `${cap(obsBand)} rain now${possibleNow ? '' : ', not in the last forecast'}` : null;
   if (!wet.length && !rs.some(r => r.kind === 'possible')) {
     if (unforecast) {
       const rest = unknown.length ? 'the rest of today is incomplete in the forecast' : 'the forecast has no more rain today';
@@ -215,7 +217,7 @@ export function todayBlock(s: Scenario, nowMs?: number, rn?: RadarNow | null): T
   const clauses: string[] = [];
   if (unforecast) clauses.push(unforecast);
   if (pastWet && !observed && !(wet[0] && wet[0].start <= a + 1e-9)) clauses.push('Rain earlier today');
-  if (!wet.length) { const p = rs.find(r => r.kind === 'possible')!; clauses.push(`${clauses.length ? 'rain' : 'Rain'} possible ${partPhrase(s, p.start, p.end, a)}`); }
+  if (!wet.length && !unforecast) { const p = rs.find(r => r.kind === 'possible')!; clauses.push(`${clauses.length ? 'rain' : 'Rain'} possible ${partPhrase(s, p.start, p.end, a)}`); }
   // the day's peak (moderate or heavy), said inside the round it belongs to, in order
   const tops = ps.filter(p => (RANK[p.cls] ?? 0) >= 3), topCls = tops.reduce<PeriodClass | null>((m, p) => !m || RANK[p.cls]! > RANK[m]! ? p.cls : m, null);
   const peak = topCls ? ps.find(p => p.cls === topCls)! : null;
@@ -232,7 +234,7 @@ export function todayBlock(s: Scenario, nowMs?: number, rn?: RadarNow | null): T
     else if (now) clauses.push(`${cap(band ? `${band} rain` : lead)} now`);
     else {
       const win = startWindow(s, r.start, i === 0 ? a : wet[i - 1].end, a);
-      const pre = i === 0 ? rs.find(x => x.kind === 'possible' && x.start <= a + 1e-9 && x.end === r.start) : undefined;
+      const pre = i === 0 && !unforecast ? rs.find(x => x.kind === 'possible' && x.start <= a + 1e-9 && x.end === r.start) : undefined;
       if (pre) clauses.push(`${clauses.length ? 'rain' : 'Rain'} possible before ${clockOf(s, r.start)}`);
       if (i === 0) {
         const dryBefore = rs.filter(x => x.end <= r.start).every(x => x.kind === 'dry');
