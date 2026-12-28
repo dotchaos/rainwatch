@@ -23,13 +23,15 @@ const r1 = () => withSignals(Object.assign(liveThuLight(), { startHourLocal: 11 
 
 // before: the published 11:28 AM card said "Dry until 1 AM Fri" (field screenshot, Nov 19); that card was not archived
 describe('R1 Nov 19 observed shower', () => {
-  it('says showers are possible in the classified hours, then dry until the next possible hour', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('says showers are possible in the classified hours, then dry until the next possible hour', () => {
     const s = r1();
     expect(nearTermLead(s, todayTimeline(s)!)).toBe('Showers possible 11 AM–1 PM, then dry until 1 AM Fri');
     expect(leadOf(s)).toBeNull();          // Next rain spec (Nov 29): the lead line is replaced by the headline
     expect(html(s)).toContain('<p class="nr-headline">Possible rain');
   });
-  it('headline, gear and selection are unchanged', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('headline, gear and selection are unchanged', () => {
     const s = r1(), h = html(s);
     expect(s.insight?.headline).toBe('Only a slight chance of showers');
     expect(h).toContain('Usual clothes');
@@ -47,7 +49,8 @@ describe('R2 Nov 17 genuinely dry window', () => {
 });
 
 describe('R3 Nov 18 meaningful storm', () => {
-  it('Wed 12:51 AM card: no lead line before or after (rain within the lead window), storm guidance unchanged', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('Wed 12:51 AM card: no lead line before or after (rain within the lead window), storm guidance unchanged', () => {
     const before = stormWedNight(), s = withSignals(stormWedNight(), nov18);
     expect((nov18.rainSignals.hours as { state: string }[]).slice(0, 3).map(h => h.state)).toEqual(['dry', 'possible', 'measurable']);
     expect(leadOf(before)).toBeNull();

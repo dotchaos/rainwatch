@@ -342,7 +342,10 @@ export function dayInStormTotal(s: Scenario, dayIndex: number): string | null {
   const w = stormTotalWindow(s);
   if (!w || dayIndex < 1) return null;
   const start = 24 - s.startHourLocal + (dayIndex - 1) * 24, end = start + 24;
-  return start < w.to && w.from < end ? `Included in ${tenths(w.inches)}" storm total` : null;
+  if (!(start < w.to && w.from < end)) return null;
+  // the figure once, on the storm's first day; later days say only that they are part of it (card architecture, Dec 28)
+  const first = w.from < start ? dayInStormTotal(s, dayIndex - 1) === null : true;
+  return first ? `Included in ${tenths(w.inches)}" storm total` : 'In storm total';
 }
 
 /** "Wed 12 AM": weekday and clock time, always explicit (no "midnight", "noon" or "today"). */

@@ -482,3 +482,11 @@ p.nr-drystretch.nr-after{margin-top:2px}
 .strip-uncertain{margin:6px var(--strip-pad) 0;font-size:14px;line-height:1.2;color:#4f5e67}
 
 .todo-now{margin-bottom:8px}
+/* final architecture (Dec 28): Now, Today, Next event */
+.now-radar-obs{margin:6px 0 0;font-size:14px;color:#26343d}
+.now-predict{margin:6px 0 0;font-size:15px;font-weight:600;color:#1f2d36}
+.now-predict .tag{display:inline-block;margin-right:6px;padding:1px 6px;border:1px solid #9fb3c0;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#4a5d69;vertical-align:1px}
+.blk-now .near-disagree{margin:8px 0 0}
+.today-pattern{margin:4px 0 0;font-size:17px;line-height:1.4;font-weight:600;color:#1f2d36}
+.today-detail{margin:4px 0 0;font-size:15px;color:#26343d}
+.today-facts{margin:8px 0 0;font-size:15px;color:#26343d}

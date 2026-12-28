@@ -77,6 +77,8 @@ Definitions:
   not make a day wet.
 - **Prevailing pattern:** recent observed weather where the card carries it (`recentDays`), today's forecast and
   the outlook. Previous forecasts are never described as observed conditions.
+  The engine does not yet supply `recentDays`; until it does, the live card judges the pattern from today and the
+  outlook, so dry weather returning after a wet spell that ended yesterday is not recognised.
 
 Rules:
 - A temporary lull in today's rain is not an event; more of the same does not qualify.
@@ -88,7 +90,9 @@ Rules:
 ### Hourly forecast and Looking ahead
 - Unchanged: the scrollable 72-hour hourly forecast starting now; seven future days with amounts, temperatures and
   strips; the shared classifications, native-resolution safeguards and evidence.
-- Repetition is removed without losing meaning.
+- Repetition is removed without losing meaning: the storm-total figure appears on the storm's first day only
+  ("Included in 2.8″ storm total"); later days read "In storm total". "Continues overnight" stays, because each
+  row's says something different.
 
 ### Official alerts and property protection
 - Official alerts keep their severity, source, links and exact validity times.

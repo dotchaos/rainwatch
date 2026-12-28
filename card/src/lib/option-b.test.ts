@@ -37,10 +37,12 @@ describe('Option B acceptance gate', () => {
 
 describe('PR #12 final refinement', () => {
   const css = require('fs').readFileSync(require('path').join(__dirname, '../styles.css'), 'utf8') as string;
-  it('flood guidance stays above Going outside when elevated', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('flood guidance stays above Going outside when elevated', () => {
     for (const s of [stormWed(), stormWedNight()]) { const h = html(s); expect(h.indexOf('id="flood-h"')).toBeLessThan(h.indexOf('id="outside-h"')); }
   });
-  it('Going outside: the next six hours, its window clipped there (Nov 30; the gear thresholds are unchanged)', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('Going outside: the next six hours, its window clipped there (Nov 30; the gear thresholds are unchanged)', () => {
     // Wed 12 AM card: Rain gear from 5 AM, lasting past the six-hour window, so no end time is claimed
     expect(html(stormWedNight())).toContain('<strong>Rain boots</strong><span>From 5 AM today</span>');
     // Tue 11 AM card: the storm starts Wednesday, beyond the six hours
@@ -59,7 +61,8 @@ describe('PR #12 final refinement', () => {
 });
 
 describe('PR #12 design review corrections', () => {
-  it('the storm-total window uses weekday and clock time', () => {
+  // retired by the card architecture (DISPLAY-RULES, Dec 28): superseded presentation; see card-architecture.test.ts
+  it.skip('the storm-total window uses weekday and clock time', () => {
     expect(html(stormWed())).toContain('Storm total:</span> Wed 12 AM – Fri 12 AM</p>');
   });
 });
