@@ -55,8 +55,8 @@ describe('A. Nov 29 11:44 AM', () => {
   it('dry stretch: overnight, 10 PM–4 AM', () => {
     expect(dryStretch(s, n)).toBe('Dry stretch overnight · 10 PM–4 AM');
   });
-  it('Going outside: the next six hours (Nov 30): Rain jacket from 1 PM, lasting past the window', () => {
-    expect(goingOutside(s)).toEqual({ level: 1, label: 'Rain jacket', detail: 'From 1 PM today' });
+  it('Going outside: the next six hours (Nov 30): Rain jacket from 1 PM, lasting past the window; usual clothes now (Dec 28)', () => {
+    expect(goingOutside(s)).toEqual({ level: 1, label: 'Rain jacket', detail: 'From 1 PM today', now: { level: 0, label: 'Usual clothes' } });
   });
   it('renders the readout only: no bar, no key, no segments; the event\'s own amounts in evidence', () => {
     const h = section(html(s, { nowMs: A_NOW }));
@@ -252,9 +252,9 @@ describe('headline semantics', () => {
     const m = nextRain(h, A_NOW)!;
     expect(headline(h, m)).toMatchObject({ text: 'Heavy rain this afternoon', summary: '1–7 PM · About 0.2″', heaviest: null });
   });
-  it('mixed classes without heavy rain: "Rain", no heaviest line (rain fixture)', () => {
+  it('mixed classes without heavy rain: "Rain", the moderate window named as the heaviest (rain fixture; Dec 28)', () => {
     const s = byId('rain'), n = nextRain(s)!;
-    expect(headline(s, n)).toMatchObject({ text: 'Rain until 2 PM', summary: '', heaviest: null });
+    expect(headline(s, n)).toMatchObject({ text: 'Rain until 2 PM', summary: '', heaviest: 'Heaviest around 11 AM–1 PM (moderate).' });
   });
   it('two disjoint heavy windows in one event: the first is named, both stay on the bar', () => {
     const s = byId('rain-soon'); s.rainHours = [{ startHour: 2, endHour: 4, intensity: 3 }, { startHour: 4, endHour: 6, intensity: 1 }, { startHour: 6, endHour: 8, intensity: 3 }, { startHour: 8, endHour: 10, intensity: 1 }];

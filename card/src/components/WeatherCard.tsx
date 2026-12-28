@@ -101,6 +101,10 @@ function GoingOutside({ s }: { s: Scenario }) {
   const g = goingOutside(s), Icon = OUTSIDE_ICON[g.level];
   return <section className="todo todo-outside" aria-labelledby="outside-h">
     <h2 className="section-title" id="outside-h">Going outside</h2>
+    {g.now && (() => { const NowIcon = OUTSIDE_ICON[g.now.level]; return <div className="todo-row todo-now"><NowIcon size={20} aria-hidden />
+      <span className="todo-text"><strong>{g.now.label}</strong><span>Now</span></span></div>; })()}
+    {g.then && <div className="todo-row todo-now"><Umbrella size={20} aria-hidden />
+      <span className="todo-text"><strong>{g.then.label}</strong><span>{g.then.detail}</span></span></div>}
     <div className="todo-row"><Icon size={20} aria-hidden /><span className="todo-text"><strong>{g.label}</strong>{g.detail && <span>{g.detail}</span>}</span></div>
   </section>;
 }

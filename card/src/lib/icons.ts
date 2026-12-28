@@ -11,7 +11,7 @@
 export type IconName =
   | 'clear-day' | 'clear-night' | 'partly-day' | 'partly-night' | 'overcast'
   | 'fog' | 'haze' | 'wind'
-  | 'possible-rain' | 'drizzle' | 'rain' | 'heavy-rain' | 'showers-day' | 'showers-night' | 'thunderstorm'
+  | 'possible-rain' | 'light-rain' | 'moderate-rain' | 'drizzle' | 'rain' | 'heavy-rain' | 'showers-day' | 'showers-night' | 'thunderstorm'
   | 'snow' | 'sleet' | 'hail' | 'freezing-rain'
   | 'heat' | 'sunset' | 'unknown';
 
@@ -62,6 +62,10 @@ export const GLYPHS: Record<IconName, Part[]> = {
   wind: [p('M12.8 19.6A2 2 0 1 0 14 16H2', 'cloud'), p('M17.5 8a2.5 2.5 0 1 1 2 4H2', 'cloud'), p('M9.8 4.4A2 2 0 1 1 11 8H2', 'cloud')],
   // possible rain (Nov 30): the cloud silhouette with one outlined raindrop; never faded (no transparency for uncertainty)
   'possible-rain': [p(CLOUD_TOP, 'cloud'), p('M12 14.5c-1.3 1.9-2.2 3.2-2.2 4.4a2.2 2.2 0 0 0 4.4 0c0-1.2-.9-2.5-2.2-4.4Z', 'rain')],
+  // the intensity ladder of the hourly row (Dec 28): possible (one outlined drop), light (two short drops), moderate
+  // (three full lines, the rain glyph), heavy (three slanted lines). Card-side names only; the producer emits rain icons.
+  'light-rain': [p(CLOUD_TOP, 'cloud'), p('M9.5 15v3', 'rain'), p('M14.5 17v3', 'rain')],
+  'moderate-rain': [p(CLOUD_TOP, 'cloud'), p('M16 14v6', 'rain'), p('M8 14v6', 'rain'), p('M12 16v6', 'rain')],
   drizzle: [p(CLOUD_TOP, 'cloud'), ...['M8 19v1', 'M8 14v1', 'M16 19v1', 'M16 14v1', 'M12 21v1', 'M12 16v1'].map(d => p(d, 'drizzle'))],
   rain: [p(CLOUD_TOP, 'cloud'), p('M16 14v6', 'rain'), p('M8 14v6', 'rain'), p('M12 16v6', 'rain')],
   'heavy-rain': [p(CLOUD_TOP, 'cloud'), p('m9.2 22 3-7', 'rain'), p('m9 13-3 7', 'rain'), p('m17 13-3 7', 'rain')],
@@ -86,7 +90,7 @@ export const GLYPHS: Record<IconName, Part[]> = {
 
 /** Precipitation conditions: an hour with one of these icons must be a forecast rain hour, and vice versa. */
 export const PRECIP: ReadonlySet<IconName> = new Set<IconName>(
-  ['drizzle', 'rain', 'heavy-rain', 'showers-day', 'showers-night', 'thunderstorm', 'snow', 'sleet', 'hail', 'freezing-rain']);
+  ['light-rain', 'moderate-rain', 'drizzle', 'rain', 'heavy-rain', 'showers-day', 'showers-night', 'thunderstorm', 'snow', 'sleet', 'hail', 'freezing-rain']);
 
 /** Accept current and legacy names; anything unrecognised falls back to a neutral overcast cloud. */
 export function resolveIcon(name: string): IconName {
@@ -97,7 +101,7 @@ export function resolveIcon(name: string): IconName {
 /** Screen-reader words when an icon stands alone (hourly row). */
 export const ICON_WORDS: Record<IconName, string> = {
   'clear-day': 'Sunny', 'clear-night': 'Clear', 'partly-day': 'Partly cloudy', 'partly-night': 'Partly cloudy',
-  overcast: 'Cloudy', fog: 'Fog', haze: 'Haze', wind: 'Windy', 'possible-rain': 'Possible rain', drizzle: 'Drizzle', rain: 'Rain', 'heavy-rain': 'Heavy rain',
+  overcast: 'Cloudy', fog: 'Fog', haze: 'Haze', wind: 'Windy', 'possible-rain': 'Possible rain', 'light-rain': 'Light rain', 'moderate-rain': 'Moderate rain', drizzle: 'Drizzle', rain: 'Rain', 'heavy-rain': 'Heavy rain',
   'showers-day': 'Showers', 'showers-night': 'Showers', thunderstorm: 'Thunderstorms', snow: 'Snow', sleet: 'Sleet',
   hail: 'Hail', 'freezing-rain': 'Freezing rain', heat: 'Hot', sunset: 'Sunset', unknown: 'No rain forecast',
 };

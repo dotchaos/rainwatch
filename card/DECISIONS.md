@@ -360,7 +360,7 @@ Ensemble members are pooled over common native-compatible intervals instead of h
   - **Occurrence.** `p_occ` on rows, `occurrence` on card hours, `occurrenceClass` on intervals: measurable rain at
     some time in the interval. Read only by Next rain (event selection and window wording), the daily descriptions
     ("Rain at times"; heat words keep precedence) and Going outside's Rain jacket (`protection`).
-  - **Hourly forecast and strips** show the interval average. The icons are interval-average forecast conditions, not
+  - **Hourly forecast and strips** show the interval average (superseded Dec 28: they read the card's one class, `rainClass`; see Rain clarity). The icons are interval-average forecast conditions, not
     independently resolved hourly predictions; their accessible description names the period and its occurrence.
   - **Going outside timing:** clock times only from hourly-resolved hours. Model periods wholly inside the window read
     "Sometime between 7 and 10 PM", or "Sometime before 10 AM" when the period starts now. Partial or combined
@@ -436,3 +436,14 @@ Ensemble members are pooled over common native-compatible intervals instead of h
   threshold, no forecast change. The lab flood-potential checks are not met in either burst (0 of 3 systems, 1 hour)
   and do not gate the panel, as before. Both replays are fixtures (card/scenarios/replay/) with regression tests.
 
+
+- **Rain clarity (Dec 28, after the 6:58 AM card review).** The card failed to say today's timing, amount, intensity and
+  dry windows although the forecast held them. Cause: calc 0.29 (Dec 1) left the hourly icons and the Looking ahead
+  strips on the interval average while Next rain and the daily words read occurrence, so one hour could be dry in one
+  module and possible or light in another (Saturday "Possible rain" beside "Dry"). Decision: one classification,
+  `rainClass` (occurrence sets the class, the interval average names its intensity), for every module; protection
+  levels stay separate. Next rain names the next meaningful period (it ends with its steady rain; the multi-day pattern
+  is a separate line), its heaviest window (moderate included), and today's labelled total; dry windows answer today
+  first and say when today's breaks can't be resolved; Going outside shows the current recommendation first; hourly
+  icons show light, moderate and heavy. No forecast, threshold, flood safeguard or horizon change. Regression fixture:
+  the Dec 28 7:14 AM archived forecast (card/scenarios/nextrain/dec28-0714.json; the 6:58 AM card is not archived).

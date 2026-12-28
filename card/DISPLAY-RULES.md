@@ -59,7 +59,7 @@ Three independent signals, each in its own place, none standing in for another:
 - Prototype fixtures include illustrative warnings solely for UI testing. Do not display these as actionable real-world advice.
 
 ## Responsibilities and horizons (architecture check-in, Nov 30)
-Each module answers one question from the same engine evidence and the shared hourly classes (`hourClass`); none
+Each module answers one question from the same engine evidence and the card's one precipitation class (`rainClass`, Dec 28: occurrence sets the class, the interval average names its intensity); none
 reinterprets the weather on its own. The horizons are product requirements. Where the card's data is shorter, the
 module says so; nothing is extrapolated.
 
@@ -67,7 +67,7 @@ module says so; nothing is extrapolated.
 |---|---|---|---|
 | Current conditions | What is happening outside? | now | unchanged; observation research is separate |
 | Going outside | What should I wear or bring? | next 6 hours | Rain jacket / Rain boots (unchanged thresholds), clipped to the window |
-| Hourly forecast | How will weather evolve hour by hour? | next 72 hours | 72 hours; icons from the hourly class |
+| Hourly forecast | How will weather evolve hour by hour? | next 72 hours | 72 hours; icons from the card's class (`rainClass`), possible / light / moderate / heavy each its own glyph |
 | Next rain ("next weather event") | When is the next weather event? | 7 days | from now through the end of the seventh future day, the same endpoint as Looking ahead (`nextRainDays` 8), within contiguous coverage |
 | Looking ahead (daily forecast) | What does a particular day look like? | 7 days | seven future local days, Tomorrow through the seventh (`stripDays` 8 includes today, not shown) |
 
@@ -111,6 +111,42 @@ Conditional modules: official alerts (NWS products, as before), significant weat
   period boundaries). Its accessible description names the period and its occurrence: "forecast average for 7–10 PM;
   rain possible at some time in that period". Strips in Looking ahead use the same hourly representation. An interval
   probability is never shown as an hourly probability.
+- One classification (Dec 28; supersedes the icon and strip half of calc 0.29): icons and Looking ahead strips read the
+  same class as Next rain and the daily words (`rainClass`): occurrence sets it (rain at some time in the hour's native
+  period), the interval average names its intensity. An hour inside a model period with rain likely at some time in it
+  is never drawn dry. Intensity is visible: possible (one outlined drop), light (two short drops), moderate (three
+  lines), heavy (three slanted lines). Protection levels stay a separate decision (gear rungs, `protection`).
+
+## Hours inside model periods: a presentation convention (Dec 28 review)
+Not hourly forecast resolution. Inside a 3- or 6-hour model period the forecast gives the chance of rain at some time
+in the period and the period's average amount, never which hours it falls in. Hourly icons and Looking ahead strips
+draw each model hour from its period (`hourDepiction`):
+- rain likely at some time in the period but an average rate below measurable: possible (one outlined drop);
+- a measurable average rate: that average's intensity (light, moderate, heavy). A period-level expectation, not
+  continuous rain through the period;
+- radar hours are hourly and drawn as classified.
+Next rain and the daily words keep the period's class ("Rain at times"). Forecast evidence keeps each period's
+likelihood (runs with rain at some time in it) and its average intensity, and says that the hourly drawing is not hour
+by hour.
+
+## Next rain: the next meaningful period (Dec 28; wording revised in review the same day)
+- The event ends with its steady rain (hours with the engine's interval-average intensity). Monday's onset and
+  Friday's end are never one time range.
+- A near event whose rain comes from model periods reads "Rain at times today" ("Light rain at times this afternoon";
+  the part of day when it lasts six hours or less, else the day). The window and amount follow, the window in the
+  existing native-resolution form: "Between 10 AM and 10 PM · About 0.6″". Possible rain before it is its own line:
+  "Rain possible before 10 AM." Radar-resolved, under-way and far events keep their wording.
+- Heaviest: heavy keeps "Heaviest rain: 7–11 AM"; moderate at most reads "Heaviest around 11 AM–1 PM (moderate)."
+- "Today's total: about 0.6″" only when it differs from the event's own amount as shown.
+- Occurrence-only rain after the event: "Rain at times through Friday." (far: the day; near: the part of day).
+- Dry windows: a dry stretch only when it starts within the next 24 hours. Otherwise, when today's rain comes from
+  model periods: "Timing of dry breaks today is uncertain."; a distant break is never substituted (Looking ahead shows
+  those days). Why (the periods' length) is in Forecast evidence.
+
+## Going outside: now first (Dec 28)
+- When the current hour needs less than the six-hour call, the current recommendation comes first ("Usual clothes ·
+  Now"), then the call with its timing. A Rain jacket hour before a later Rain boots call is shown with its onset when
+  that hour is hourly-resolved ("Rain jacket · From 2 AM today"). Thresholds and horizons unchanged.
 
 ## Now & next (integrated design, v0.12)
 Since Nov 30 ordinary rain days and calm days show none of the headline, detail or label below (see Responsibilities

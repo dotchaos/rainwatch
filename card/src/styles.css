@@ -463,6 +463,10 @@ p.nr-drystretch{margin:12px 0 0;font-size:15px;color:#26343d}
 .nr-link[aria-pressed="true"]{font-weight:650}
 .nr-nw{white-space:nowrap}
 .nr-heaviest{margin:2px 0 0;font-size:15px;font-weight:600;color:#1f2b33}
+.nr-today{margin:6px 0 0;font-size:15px;font-weight:600;color:#1f2b33}
+.nr-onset{margin:2px 0 0;font-size:15px;color:#26343d}
+.nr-continues{margin:14px 0 0;font-size:15px;color:#26343d}
+p.nr-drystretch.nr-after{margin-top:2px}
 .nr-split{box-shadow:inset 1px 0 0 rgba(255,255,255,.75)}
 .nr-legend{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;font-size:14px;font-weight:400;color:#3f4d55}
 .nr-legend li{display:flex;align-items:center;gap:4px;white-space:nowrap;flex:none}
@@ -475,3 +479,5 @@ p.nr-drystretch{margin:12px 0 0;font-size:15px;color:#26343d}
 .seg-possible{background:var(--rain-possible)}
 .weather-card .strip-key{margin:8px var(--strip-pad) 0}
 .strip-uncertain{margin:6px var(--strip-pad) 0;font-size:14px;line-height:1.2;color:#4f5e67}
+
+.todo-now{margin-bottom:8px}

@@ -6,6 +6,7 @@
 import type { Scenario } from '../types';
 import nov29 from '../../scenarios/nextrain/nov29-1144.json';
 import nov24 from '../../scenarios/nextrain/nov24-reconstructed.json';
+import dec28 from '../../scenarios/nextrain/dec28-0714.json';
 import { ageCard, elapsedHours } from './derive';
 import { stormWedNight } from './cases';
 import nov18 from '../../scenarios/near-term/nov18_storm_0014.json';
@@ -84,3 +85,8 @@ export function F(minutes: number): { s: Scenario; nowMs: number } {
 /** S. Storm review case: the archived Nov 18 12:51 AM card with the engine's hourly states exported for 12:14 AM
  *  (scenarios/near-term, the pairing near-term.test.ts already uses). Labelled; not a historical card as published. */
 export const S = () => ({ ...stormWedNight(), rainSignals: nov18.rainSignals } as unknown as Scenario);
+
+/** Dec 28 regression (prolonged wet pattern): the 7:14 AM PST forecast rebuilt from the archive, the nearest record to
+ *  the 6:58 AM card it reproduces (see its provenance note). */
+export const DEC28 = () => structuredClone(dec28) as unknown as Scenario;
+export const DEC28_NOW = Date.parse('2026-12-28T15:14:00Z');
