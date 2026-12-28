@@ -6,7 +6,9 @@ and regression storms. The rule was fixed before any tuning run (Dec 27):
      at all, and cessations recognised stably, no fewer.
   3. Responsive to genuine changes: at least 90% of sustained changes in storm motion followed within one frame.
   4. Ties (within 0.001 Brier): fewer 60-minute swings.
-Motion-vector stability (jumps) is reported, not optimised.
+Motion-vector stability (jumps) is reported, not optimised. The stateless nowcast (no change) is eligible: if nothing
+beats it, the answer is to keep it. Round 2 (estimator alternatives, E-*) was declared after round 1 and is picked by
+the same rule.
 
     python -m replay.tune replay_grid.json [--md tune.md]
 """
@@ -48,7 +50,7 @@ def main(path: str, md: str):
                   and S["transitions"]["cessation"]["stable"] >= ref["transitions"]["cessation"]["stable"]
                   and resp >= 0.9)
         rows.append((v, acc(S), S, resp, passes))
-        if passes and v != "stateless":
+        if passes:
             ok.append((round(acc(S), 3), S["stability"]["swing60"], v))
     pick = min(ok)[2] if ok else None
     L = ["# Step 2 tuning (tune storms only)", "",

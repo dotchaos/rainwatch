@@ -34,12 +34,35 @@ from .storms import STORMS, by_name, t_of
 
 WET, HEAVY = 0.02, 0.20   # in/h at an instant (scoring definitions, unchanged from the research)
 PRODUCTION = "production"
-VARIANTS: dict[str, nowcast.TrackParams | None] = {PRODUCTION: nowcast.TRACK, "stateless": None}
+
+
+def _steer(cand, steering, cov, lat, dx):
+    """Echo motion from the 700 hPa wind whenever there are echoes and a usable wind (motion benchmark, Nov 24:
+    steering beat radar tracking at every lead); radar tracking otherwise."""
+    if steering is not None and steering[1] >= 15 and cov >= 0.0005:
+        return nowcast.steering_motion(steering, lat, dx)
+    return cand
+
+
+def _radar_high(cand, steering, cov, lat, dx):
+    """Radar tracking only when it is high-confidence and agrees with the wind; the wind otherwise."""
+    if cand.known and cand.source == "radar" and cand.confidence == "high":
+        return cand
+    return _steer(cand, steering, cov, lat, dx)
+
+
+ESTIMATORS = {"production": None, "steer": _steer, "radar-high": _radar_high}
+# name -> (estimator, tracking parameters or None for no carried state)
+VARIANTS: dict[str, tuple] = {PRODUCTION: ("production", nowcast.TRACK), "stateless": ("production", None)}
 # Step 2 tuning grid, chosen before any run and scored on the tune storms only: how far an estimate may differ and
 # still refine the carried motion, and how much weight a new estimate gets (by confidence: high / medium / low).
 WEIGHTS = {"w-hi": (0.85, 0.7, 0.5), "w-mid": (0.7, 0.5, 0.35), "w-lo": (0.5, 0.35, 0.25)}
-GRID = {f"a{deg}-{wn}": nowcast.TrackParams(agree_deg=deg, w_high=w[0], w_medium=w[1], w_low=w[2])
+GRID = {f"a{deg}-{wn}": ("production", nowcast.TrackParams(agree_deg=deg, w_high=w[0], w_medium=w[1], w_low=w[2]))
         for deg in (30, 45, 60) for wn, w in WEIGHTS.items()}
+# Round 2 (declared after round 1 showed carried motion alone does not beat the stateless nowcast on accuracy): the
+# estimator alternatives from the Nov 24 motion benchmark, alone and with round 1's tracking pick.
+A30_HI = nowcast.TrackParams(agree_deg=30, w_high=0.85, w_medium=0.7, w_low=0.5)
+GRID.update({"E-steer": ("steer", None), "E-radar-high": ("radar-high", None), "E-radar-high+a30-w-hi": ("radar-high", A30_HI)})
 
 
 def _rec(m) -> list:
@@ -51,7 +74,7 @@ def replay_storm(name: str, cache_dir: str = str(cache.CACHE), grid: bool = Fals
     frames, steer = cache.load(name, Path(cache_dir))
     _, a, b, role = by_name(name)
     variants = {**VARIANTS, **(GRID if grid else {})}
-    states = {v: ({} if p is not None else None) for v, p in variants.items()}
+    states = {v: ({} if p is not None else None) for v, (_, p) in variants.items()}
     out = {v: {} for v in variants}
     t, end = t_of(a), t_of(b)
     times = sorted(frames)
@@ -59,10 +82,11 @@ def replay_storm(name: str, cache_dir: str = str(cache.CACHE), grid: bool = Fals
         win = [frames[x] for x in times if t - timedelta(minutes=cfg.radar_span_min) <= x <= t][-cfg.radar_frames:]
         if win:
             sw = steer.get(hour_floor(t))
-            cand = nowcast.estimate(win, cfg.lat, sw, nowcast.coverage_of(win[-1]))
-            for v, p in variants.items():
-                st = nowcast.steps(win, cfg.lat, cfg.lon, cfg.nowcast_max_h, sw, states[v], p or nowcast.TRACK,
-                                   candidate=copy.deepcopy(cand))
+            cov = nowcast.coverage_of(win[-1])
+            cand = nowcast.estimate(win, cfg.lat, sw, cov)
+            for v, (est, p) in variants.items():
+                c = copy.deepcopy(cand) if ESTIMATORS[est] is None else ESTIMATORS[est](copy.deepcopy(cand), sw, cov, cfg.lat, win[-1].dx)
+                st = nowcast.steps(win, cfg.lat, cfg.lon, cfg.nowcast_max_h, sw, states[v], p or nowcast.TRACK, candidate=c)
                 states[v] = st.state
                 rec = {"t0": st.t0.isoformat(), "m": _rec(st.motion) + [len(win)], "c": _rec(cand),
                        "dbz": None if st.dbz_now is None else round(st.dbz_now, 1)}
@@ -81,7 +105,8 @@ def run(names: list[str], cache_dir: str = str(cache.CACHE), workers: int = 4, g
         res = list(ex.map(replay_storm, names, [cache_dir] * len(names), [grid] * len(names)))
     return {"leads_min": list(range(0, int(Config().nowcast_max_h * 60) + 5, 5)),
             "definitions": {"wet_in_h": WET, "heavy_in_h": HEAVY},
-            "params": {v: (asdict(p) if p else None) for v, p in {**VARIANTS, **(GRID if grid else {})}.items()},
+            "params": {v: {"estimator": e, "tracking": asdict(p) if p else None}
+                       for v, (e, p) in {**VARIANTS, **(GRID if grid else {})}.items()},
             "storms": {r["name"]: r for r in res}}
 
 

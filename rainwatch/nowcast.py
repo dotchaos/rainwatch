@@ -160,6 +160,13 @@ def check_steering(m: Motion, steering: tuple[float, float] | None, lat: float, 
             m.confidence = "low"
             return m
     # fall back to steering wind (cells move at roughly 0.8x the 700 hPa wind)
+    return steering_motion(steering, lat, dx)
+
+
+def steering_motion(steering: tuple[float, float], lat: float, dx: float) -> Motion:
+    """Echo motion from the 700 hPa wind: cells move at roughly 0.8x the wind, toward where it blows."""
+    frm, spd = steering
+    toward = (frm + 180) % 360
     sp = 0.8 * spd
     north, east = sp * math.cos(math.radians(toward)), sp * math.sin(math.radians(toward))
     px_km = dx * KM_PER_DEG
