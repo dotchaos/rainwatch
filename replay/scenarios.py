@@ -83,7 +83,8 @@ if __name__ == "__main__":
     ap.add_argument("--record", action="store_true", help="write the current sequences as the fixtures")
     ap.add_argument("--md", default="replay_scenarios.md")
     a = ap.parse_args()
-    rep = json.loads(Path(a.replay).read_text())
+    from .gate import select
+    rep = select(json.loads(Path(a.replay).read_text()))
     truth = json.loads(TRUTH.read_text())["storms"]
     if a.record:
         FIX.mkdir(exist_ok=True)

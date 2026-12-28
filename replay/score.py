@@ -11,6 +11,9 @@ Definitions are the research's (Dec 27 radar and nowcasting report), unchanged, 
   all-clear      rain in the last 30 min, forecast dry for the next 60; premature if rain returns for 10+ min
   motion jump    source switches (radar <-> steering) or speed changes more than twofold between consecutive issues
   swing          the 60-minute chance of rain moves 50 points or more between consecutive issues
+  responsiveness a sustained change in the frame's own motion estimate (it disagrees with the previous frame's, and
+                 the next two frames agree with it): frames until the motion used agrees with it (0 = at once).
+                 "Agree": direction within 45 degrees and speed within a factor of 1.6, or both under 10 km/h.
 
     python -m replay.score replay_out.json [--truth replay/data/truth.json] [--md out.md] [--json metrics.json]
     python -m replay.score replay_out.json --baseline replay/baseline.json    (adds a comparison)
@@ -150,6 +153,30 @@ def recognition(issues: dict, T, kind, leads):
     return first, stable
 
 
+# ---------- motion responsiveness ----------
+def _agree(a, b) -> bool:
+    """a, b = [known, source, confidence, speed, toward]"""
+    if a[3] < 10 and b[3] < 10:
+        return True
+    diff = abs((a[4] - b[4] + 180) % 360 - 180)
+    return diff <= 45 and max(a[3], b[3]) / max(min(a[3], b[3]), 1e-6) <= 1.6
+
+
+def responsiveness(iss: dict) -> list[int]:
+    keys = sorted(k for k in iss if "c" in iss[k] and iss[k]["c"][0] and iss[k]["m"][0])
+    lags = []
+    for i in range(1, len(keys) - 2):
+        ts = [P(keys[j]) for j in (i - 1, i, i + 1, i + 2)]
+        if any(b - a != FIVE for a, b in zip(ts, ts[1:])):
+            continue
+        c_prev, c, c1, c2 = (iss[keys[j]]["c"] for j in (i - 1, i, i + 1, i + 2))
+        if _agree(c_prev, c) or not (_agree(c, c1) and _agree(c, c2)):
+            continue
+        lag = next((k for k in range(0, 3) if _agree(iss[keys[i + k]]["m"], c)), 3)
+        lags.append(lag)
+    return lags
+
+
 # ---------- scoring ----------
 def score_set(storms: list[dict], truth: dict, leads: list) -> dict:
     wet = {L: Cont() for L in LEADS}; heavy = {L: Cont() for L in LEADS}; pers = {L: Cont() for L in LEADS}
@@ -157,6 +184,7 @@ def score_set(storms: list[dict], truth: dict, leads: list) -> dict:
     windows = foreseen = 0
     false_arr = withdrawn = ac = ac_bad = 0
     pairs = jumps = swings = 0
+    lags = []
     i60 = leads.index(60)
     for s in storms:
         tr = truth_series(truth[s["name"]]["mrms"])
@@ -190,6 +218,7 @@ def score_set(storms: list[dict], truth: dict, leads: list) -> dict:
                     if L is not None and abs(t + timedelta(minutes=L) - a) <= TOL:
                         foreseen += 1
                         break
+        lags += responsiveness(iss)
         keys = sorted(iss)
         for k in keys:
             t, rec = P(k), iss[k]
@@ -232,7 +261,9 @@ def score_set(storms: list[dict], truth: dict, leads: list) -> dict:
             "false_arrivals": {"n": false_arr, "withdrawn": withdrawn},
             "all_clear": {"n": ac, "premature": ac_bad, "share": round(ac_bad / ac, 3) if ac else None},
             "stability": {"pairs": pairs, "motion_jump": round(jumps / pairs, 3) if pairs else None,
-                          "swing60": round(swings / pairs, 3) if pairs else None}}
+                          "swing60": round(swings / pairs, 3) if pairs else None},
+            "responsiveness": {"changes": len(lags), "at_once": sum(x == 0 for x in lags),
+                               "within_1": sum(x <= 1 for x in lags), "later": sum(x >= 2 for x in lags)}}
 
 
 def truth_check(truth: dict) -> dict:
@@ -304,7 +335,12 @@ def markdown(m: dict, base: dict | None = None) -> str:
               f"- Motion jumps between consecutive issues: {_f(sb['motion_jump'])}"
               + (f" (baseline {_f(B['stability']['motion_jump'])})" if B else "")
               + f"; 60-min chance swings of 50+ points: {_f(sb['swing60'])}"
-              + (f" (baseline {_f(B['stability']['swing60'])})" if B else ""), ""]
+              + (f" (baseline {_f(B['stability']['swing60'])})" if B else "")]
+        rp = S.get("responsiveness") or {}
+        if rp.get("changes"):
+            L.append(f"- Sustained changes in storm motion: {rp['changes']}; followed at once {rp['at_once']}, within one "
+                     f"frame {rp['within_1']}, later {rp['later']}")
+        L.append("")
     L += ["## Truth check: MRMS against the Mint gauge (hourly)", "",
           "| storm | hours | wet/dry agree | MRMS total (in) | Mint total (in) |", "|---|---|---|---|---|"]
     for n, v in m["truth_check"].items():
@@ -319,8 +355,10 @@ if __name__ == "__main__":
     ap.add_argument("--baseline")
     ap.add_argument("--md", default="replay_report.md")
     ap.add_argument("--json", default="replay_metrics.json")
+    ap.add_argument("--variant", default="production")
     a = ap.parse_args()
-    m = score(json.loads(Path(a.replay).read_text()), json.loads(Path(a.truth).read_text())["storms"])
+    from .gate import select
+    m = score(select(json.loads(Path(a.replay).read_text()), a.variant), json.loads(Path(a.truth).read_text())["storms"])
     base = json.loads(Path(a.baseline).read_text()) if a.baseline else None
     Path(a.json).write_text(json.dumps(m, indent=1))
     Path(a.md).write_text(markdown(m, base))

@@ -48,7 +48,19 @@ def main(argv=None) -> int:
         steering = openmeteo.fetch_steering(s, cfg.lat, cfg.lon, now)
     except Exception as e:
         ex.errors.append(f"700 hPa wind: {e}")
-    nc = ex.nowcast = nowcast.run(frames, cfg.lat, cfg.lon, cfg.nowcast_max_h, steering)
+    # radar motion carried from the previous run (step 2): a missing or unreadable file starts fresh, never stops the run
+    mstate_path = Path(a.data) / "nowcast_state.json"
+    try:
+        mstate = json.loads(mstate_path.read_text()) if mstate_path.exists() else {}
+    except Exception as e:  # noqa: BLE001
+        mstate, _ = {}, ex.errors.append(f"motion state: {e}")
+    nc = ex.nowcast = nowcast.run(frames, cfg.lat, cfg.lon, cfg.nowcast_max_h, steering, state=mstate)
+    try:
+        if nc.state is not None:
+            mstate_path.parent.mkdir(parents=True, exist_ok=True)
+            mstate_path.write_text(json.dumps(nc.state, indent=1))
+    except Exception as e:  # noqa: BLE001
+        ex.errors.append(f"motion state: {e}")
     overlay = None
     if frames:
         sw, ne = nowcast.overlay_png(frames[-1], str(out / "radar.png"))
