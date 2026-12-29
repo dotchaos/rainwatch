@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import alerts, archive, forecast, nowcast, provenance, render, shading, storms
+from . import alerts, archive, forecast, nowcast, provenance, render, shading, storms, shadow
 from . import now as now_mod
 from . import observed as observed_mod
 from .config import Config
@@ -60,6 +60,8 @@ def main(argv=None) -> int:
     except Exception as e:
         ex.errors.append(f"700 hPa wind: {e}")
     nc = ex.nowcast = nowcast.run(frames, cfg.lat, cfg.lon, cfg.nowcast_max_h, steering)
+    if cache:   # the fast cycle reuses this 700 hPa wind for its shadow nowcast (it makes no model requests)
+        shadow.write_steering(cache.parent / "steering.json", steering, now)
     overlay = None
     if frames:
         sw, ne = nowcast.overlay_png(frames[-1], str(out / "radar.png"))
@@ -152,7 +154,14 @@ def main(argv=None) -> int:
     scores = archive.score(arc.forecasts(now - timedelta(days=30)), truth, cfg.heavy_in, cfg.any_in)
     storm_card = storms.report(truth, arc.forecasts(now - timedelta(days=120)), now, cfg.any_in, cfg.heavy_in)
     if a.now_log:
+        # shadow nowcast by lead time (plan step 4): this run's record with its fresh report, then archive the batch
+        sh_log = Path(a.now_log).with_name("shadow-log.jsonl")
+        try:
+            shadow.append(shadow.record(frames, cfg, now, report, steering), sh_log)
+        except Exception as e:  # noqa: BLE001 - shadow work never affects the forecast
+            print("shadow nowcast:", e)
         print("fast-cycle records archived:", now_mod.flush_log(Path(a.now_log), Path(a.data)))
+        print("shadow records archived:", now_mod.flush_log(sh_log, Path(a.data), "shadow"))
     (Path(a.data) / "storms.json").write_text(json.dumps(storm_card, default=str, indent=1))
     scores["_storms"] = storm_card
     try:    # lead-time scorecards (1–3 h, 3–6 h) against the Mint gauge; never blocks the update

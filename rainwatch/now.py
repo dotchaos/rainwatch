@@ -106,8 +106,9 @@ def write(rec: dict, out: Path, log: Path | None) -> None:
             fh.write(json.dumps(rec) + "\n")
 
 
-def flush_log(log: Path, data: Path) -> int:
-    """Archive the fast-cycle records in one batch (data/now/YYYY-MM.jsonl); the log is emptied. Returns the count."""
+def flush_log(log: Path, data: Path, sub: str = "now") -> int:
+    """Archive the fast-cycle records in one batch (data/<sub>/YYYY-MM.jsonl: now, or shadow for the shadow nowcast);
+    the log is emptied. Returns the count."""
     if not log.is_file():
         return 0
     lines = [x for x in log.read_text().splitlines() if x.strip()]
@@ -118,7 +119,7 @@ def flush_log(log: Path, data: Path) -> int:
         except Exception:
             continue
     for m, xs in by_month.items():
-        p = data / "now" / f"{m}.jsonl"
+        p = data / sub / f"{m}.jsonl"
         p.parent.mkdir(parents=True, exist_ok=True)
         with p.open("a") as fh:
             fh.write("\n".join(xs) + "\n")
@@ -131,14 +132,17 @@ def main(argv=None) -> int:
     ap.add_argument("--out", default="site")
     ap.add_argument("--frames", default=None, help="frame cache directory")
     ap.add_argument("--log", default=None, help="fast-cycle record log, archived by the next full run")
+    ap.add_argument("--shadow", default=None, help="shadow nowcast log (plan step 4), archived by the next full run")
     ap.add_argument("--config", default=None)
     a = ap.parse_args(argv)
     cfg = Config.load(a.config)
     now = datetime.now(UTC)
     cache = Path(a.frames) if a.frames else None
     stats: dict = {}
-    frames, errs = radar.fetch_frames(session(cfg.contact), cfg.lat, cfg.lon, cfg.radar_box_deg, now, 1,
-                                      cfg.radar_span_min, budget_s=90.0, cache=cache, stats=stats)
+    # the shadow nowcast needs the motion frames: cached ones are reused, so normally only the newest is downloaded
+    frames, errs = radar.fetch_frames(session(cfg.contact), cfg.lat, cfg.lon, cfg.radar_box_deg, now,
+                                      cfg.radar_frames if a.shadow else 1, cfg.radar_span_min, budget_s=90.0,
+                                      cache=cache, stats=stats)
     if cache:
         radar.prune_cache(cache, now, cfg.radar_span_min + 15)
     rec = now_record(frames, cfg, now, stats)
@@ -146,6 +150,17 @@ def main(argv=None) -> int:
         rec["errors"] = errs[:3]
     write(rec, Path(a.out), Path(a.log) if a.log else None)
     print("now:", json.dumps({k: rec[k] for k in ("frameTime", "fresh", "block", "nearby", "frames")}))
+    if a.shadow:   # plan step 4, never shown: nowcast by lead time, archived by the next full run
+        from . import shadow
+        try:
+            rep_p = Path(a.out) / "latest.json"
+            report = json.loads(rep_p.read_text()) if rep_p.is_file() else None
+            steer = shadow.read_steering(cache.parent / "steering.json", now) if cache else None
+            sh = shadow.record(frames, cfg, now, report, steer)
+            shadow.append(sh, Path(a.shadow))
+            print("shadow:", json.dumps({"radar": sh["radar"], "arrival": sh["arrival"], "nearest": sh.get("nearest")}))
+        except Exception as e:  # noqa: BLE001 - shadow work never affects now.json
+            print("shadow nowcast:", e)
     return 0
 
 

@@ -69,7 +69,7 @@ jobs:
         if: steps.mode.outputs.mode == 'fast'
         env:
           RAINWATCH_CONTACT: ${{ vars.RAINWATCH_CONTACT || github.repository }}
-        run: timeout -s INT 3m python -u -m rainwatch.now --out .rw/site --frames .rw/frames --log .rw/now-log.jsonl
+        run: timeout -s INT 3m python -u -m rainwatch.now --out .rw/site --frames .rw/frames --log .rw/now-log.jsonl --shadow .rw/shadow-log.jsonl
 
       - name: Tests
         if: steps.mode.outputs.mode == 'full' && github.event_name != 'schedule'
