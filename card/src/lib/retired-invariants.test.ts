@@ -14,7 +14,7 @@ import nov17 from '../../scenarios/near-term/nov17_dry_1100.json';
 import { A, A_NOW, C, C_NOW, D, DEC28, DEC28_NOW, DEC28_9AM, DEC28_9AM_NOW } from './nextrain-cases';
 import { scenarios } from '../data/scenarios';
 import { archCases } from './arch-cases';
-import { floodUrgent, nextEvent, precautions, todayBlock } from './blocks';
+import { floodUrgent, nextEvent, nowBlock, precautions, todayBlock } from './blocks';
 import { dayInStormTotal, goingOutside, propertyFlood, stormTotalWindow } from './today';
 import { eventHero } from './derive';
 
@@ -268,5 +268,49 @@ describe('transitions between full forecast updates, both directions (PR #66 rev
   });
   it('… and the threat moves off (nothing heavy within reach): Consider waiting goes', () => {
     expect(view(heavyCard(), obs('none', { band: 'moderate', km: 12, dir: 'east' })).out).toEqual(['Take rain gear if out past 10 AM']);   // the forecast's own call, no waiting
+  });
+});
+
+describe('verification on the live card, Dec 28 3:50 PM (follow-up to #66)', () => {
+  const later = archCases()[3];       // forecast: rain possible now, rain developing later
+  const rn = (band: 'none' | 'light') => ({ generated: '2026-12-28T17:01:00Z', frameTime: '2026-12-28T17:00:00Z', fresh: true,
+    block: { dbz: band === 'light' ? 22 : 5, band }, nearby: null, nearKm: 25 });
+  it('rain observed now where the forecast had rain only as possible: Today opens with it, never "Rain possible"', () => {
+    const s = structuredClone(later.s); s.rainSignals!.hours.find(h => h.hour === 0)!.state = 'possible';   // as on the 3:50 card
+    expect(todayBlock(s, later.nowMs).text[0]).toMatch(/^Rain possible before/);
+    const t = todayBlock(s, later.nowMs, rn('light')).text[0];
+    expect(t).toMatch(/^Light rain now, then rain developing between 1 and 4 PM/);
+    expect(t).not.toMatch(/possible before|not in the last forecast/);
+  });
+  it('a newer observation supersedes the full run’s radar/model note', () => {
+    const s = structuredClone(later.s); s.evidence = { ...(s.evidence ?? { pHeavy: [], floodValidated: false }), nearDisagree: { kind: 'models_only', hours: 2, radarIn: 0, modelsIn: 0.2 } };
+    expect(nowBlock(s, null, later.nowMs).disagree).not.toBeNull();
+    expect(nowBlock(s, rn('light'), later.nowMs).disagree).toBeNull();
+  });
+});
+
+describe('the observation replaces only the current period (#67 safeguard)', () => {
+  const dry = archCases()[0];
+  const rn = { generated: '2026-12-28T17:01:00Z', frameTime: '2026-12-28T17:00:00Z', fresh: true, block: { dbz: 22, band: 'light' as const }, nearby: null, nearKm: 25 };
+  const card = () => {   // possible rain now, dry, then a distinct possible-rain period this evening (5–7 PM)
+    const s = structuredClone(dry.s);
+    for (const h of s.rainSignals!.hours) if (h.hour === 0 || (h.hour >= 8 && h.hour < 10)) h.state = 'possible';
+    return s;
+  };
+  it('without an observation: both possible periods are the forecast’s to describe', () => {
+    expect(todayBlock(card(), dry.nowMs).text[0]).toMatch(/^Rain possible/);
+  });
+  it('with rain observed now: Today opens with it and still says rain is possible later', () => {
+    const t = todayBlock(card(), dry.nowMs, rn).text[0];
+    expect(t).toMatch(/^Light rain now, rain possible this evening\./);
+  });
+  it('later possible periods after measurable rain are kept too', () => {
+    const later = archCases()[3], s = structuredClone(later.s);
+    s.rainSignals!.hours.find(h => h.hour === 0)!.state = 'possible';
+    for (const h of s.rainSignals!.hours) if (h.hour >= 13 && h.hour < 15) { h.state = 'possible'; delete (h as { occurrence?: string }).occurrence; }
+    const plain = todayBlock(s, later.nowMs).text[0], obs = todayBlock(s, later.nowMs, rn).text[0];
+    const tail = /a few showers possible [^,.]+/.exec(plain)?.[0];
+    if (tail) expect(obs).toContain(tail);
+    expect(obs).toMatch(/^Light rain now/);
   });
 });
