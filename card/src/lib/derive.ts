@@ -585,7 +585,7 @@ export function hourClass(s: Scenario, h: number): PeriodClass {
   const st = stateAt(s, h);
   if (!st || st === 'unknown' || isUnknown(s, h)) return 'unknown';
   // the strongest engine intensity covering the hour (rainHours entries may overlap in hand-built fixtures)
-  const i = (s.rainHours ?? []).filter(q => q.startHour <= h && h < q.endHour).reduce((m, q) => Math.max(m, q.intensity), 0);
+  const i = intensityAt(s, h);
   if (i >= 3) return 'heavy';
   if (i === 2) return 'moderate';
   if (st === 'measurable') return 'light';
@@ -600,7 +600,7 @@ export function periodClass(s: Scenario, h: number): PeriodClass {
   if (!hr?.occurrence || hr.occurrence === hr.state) return hourClass(s, h);
   if (hr.occurrence === 'unknown' || isUnknown(s, h)) return 'unknown';
   if (hr.occurrence === 'measurable') {
-    const i = (s.rainHours ?? []).filter(q => q.startHour <= h && h < q.endHour).reduce((m, q) => Math.max(m, q.intensity), 0);
+    const i = intensityAt(s, h);
     return i >= 3 ? 'heavy' : i === 2 ? 'moderate' : 'light';
   }
   return hr.occurrence === 'possible' ? 'possible' : 'dry';
@@ -674,8 +674,39 @@ export function stripDays(s: Scenario) {
     /** local clock hour at `start` */ localStart: i === 0 ? s.startHourLocal : 0,
   }));
 }
-/** Typical rain intensity at hour offset h: 0 none, 1 light, 2 moderate, 3 heavy. Never derived from the gear rung. */
-export const intensityAt = (s: Scenario, h: number): 0 | 1 | 2 | 3 => s.rainHours?.find(r => r.startHour <= h && h < r.endHour)?.intensity ?? 0;
+/** The intensity scale for an hourly rate (inches per hour): 0 below measurable, 1 light, 2 moderate, 3 heavy. The
+ *  card's stated scale ("Light under 0.10"/h · Moderate 0.10–0.20"/h · Heavy 0.20"/h and up"; heavy is the engine's
+ *  heavy_in). One function for every block, the evidence's "on average" words and the burst wording. */
+export const rateClass = (r: number): 0 | 1 | 2 | 3 => r < 0.01 ? 0 : r < 0.10 ? 1 : r < 0.20 ? 2 : 3;
+const engineIntensity = (s: Scenario, h: number): number =>
+  (s.rainHours ?? []).filter(q => q.startHour <= h && h < q.endHour).reduce((m, q) => Math.max(m, q.intensity), 0);
+/**
+ * Sustained rain intensity at hour offset h: 0 none, 1 light, 2 moderate, 3 heavy. Never derived from the gear rung.
+ * The engine's hourly figure (rainHours): radar hours as observed and nowcast; inside a 3- or 6-hour model period, the
+ * matched ensemble median's hourly shape, so the period's own heavier hours are kept (signal audit, Dec 29: in the
+ * archive this placed the Dec 26 heavy hours 6–13 h ahead with no false heavy hours, where the period average, 0.16"
+ * an hour, would have called them moderate). Forecast evidence states each period's average separately ("on average").
+ * Every block reads this one rule; the credible burst (below) and the radar observation are separate signals.
+ */
+export const intensityAt = (s: Scenario, h: number): 0 | 1 | 2 | 3 => Math.min(3, engineIntensity(s, h)) as 0 | 1 | 2 | 3;
+
+export interface Burst { lo: number; hi: number; hour: number; hourEnd: number; heavy: boolean; systems: string[] }
+/**
+ * A credible burst inside hours [a, b) (signal audit, Dec 29): the engine's peak check (rainwatch/intervals.py
+ * peak_rate), published only when two or more independent hourly model families agree on the heaviest hour and its
+ * rate. A possibility, worded as one ("possible"); `heavy` when even its low end is at the heavy rate.
+ */
+export function credibleBurst(s: Scenario, a: number, b: number): Burst | null {
+  const pr = s.peakRate;
+  if (!pr || pr.hour < Math.floor(a) || pr.hour >= b) return null;
+  return { lo: pr.lo, hi: pr.hi, hour: pr.hour, hourEnd: pr.hourEnd ?? pr.hour, heavy: rateClass(pr.lo) === 3, systems: pr.systems };
+}
+const fmtRate = (x: number) => `${x.toFixed(2).replace(/^0/, '')}"`;
+/** "up to about .20–.30\" an hour around 6 PM" (or "between 5 PM and 6 PM" when the families differ by an hour). */
+export function burstRate(s: Scenario, x: Burst): string {
+  const when = x.hourEnd > x.hour ? `between ${clock(s, x.hour)} and ${clock(s, x.hourEnd)}` : `around ${clock(s, x.hour)}`;
+  return `up to about ${x.lo === x.hi ? fmtRate(x.lo) : `${fmtRate(x.lo).slice(0, -1)}–${fmtRate(x.hi)}`} an hour ${when}`;
+}
 
 export type StripKind = 'past' | 'dry' | 'possible' | 'rain' | 'unknown';
 /** A piece of one day's strip in local clock hours (0–24). `intensity` only on rain. */
@@ -1421,10 +1452,9 @@ export function eventHero(s: Scenario): EventHero | null {
   const scopeNow = onsetNow ? scope.replace(/^ of rain/, ' more rain') : scope;
   const starting = onsetNow ? 'falling now' : lvl === 'coarse' ? `starting ${partNamed(s, st.start)}`
     : `starting ${lvl === 'near' ? 'around' : 'about'} ${atNamed(s, st.start)}`;
-  const pr = s.peakRate && s.peakRate.hour >= heavy.start - 1 && s.peakRate.hour < heavy.end + 1 ? s.peakRate : undefined;
-  // one hour per independent model family; a span when they differ (Nov 18: ICON 8 AM, HRRR/NBM 10 AM)
-  const prWhen = pr ? (pr.hourEnd !== undefined && pr.hourEnd > pr.hour ? `between ${clock(s, pr.hour)} and ${clock(s, pr.hourEnd)}` : `around ${clock(s, pr.hour)}`) : '';
-  const rate = pr ? `, up to about ${pr.lo === pr.hi ? fmtIn(pr.lo) : `${fmtIn(pr.lo).slice(0, -1)}–${fmtIn(pr.hi)}`} an hour ${prWhen}` : '';
+  // the credible burst (shared with Today): one hour per independent model family; a span when they differ
+  const pr = credibleBurst(s, heavy.start - 1, heavy.end + 1);
+  const rate = pr ? `, ${burstRate(s, pr)}` : '';
   const when = heavyNow ? 'now' : lvl === 'coarse' ? partNamed(s, heavy.start, false, false, true)
     : lvl === 'near' && dayIndexAt(s, heavy.start) === dayIndexAt(s, heavy.end - 1) && !openEnd(s, heavy.end) ? `${span(s, heavy.start, heavy.end)}${dayIndexAt(s, heavy.start) ? ` ${fullDay[clockAt(s.startDay, s.startHourLocal, heavy.start).day]}` : ''}`
     : `from ${lvl === 'near' ? 'around' : 'about'} ${atNamed(s, heavy.start)}`;

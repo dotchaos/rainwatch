@@ -1,0 +1,596 @@
+{
+ "heavy_in": 0.2,
+ "tolerance_h": 1,
+ "cards": 883,
+ "first": "2026-11-22T22:01:02.411419+00:00",
+ "last_obs": "2026-12-29T18:00:00+00:00",
+ "storms": [
+  {
+   "start": "2026-11-25T07:00:00+00:00",
+   "end": "2026-11-25T09:00:00+00:00",
+   "total": 0.44,
+   "peak_t": "2026-11-25T07:00:00+00:00",
+   "peak": 0.29,
+   "heavy": true,
+   "name": "Nov 24 (heavy)"
+  },
+  {
+   "start": "2026-11-29T16:00:00+00:00",
+   "end": "2026-11-30T04:00:00+00:00",
+   "total": 0.37,
+   "peak_t": "2026-11-29T23:00:00+00:00",
+   "peak": 0.12,
+   "heavy": false,
+   "name": "Nov 29"
+  },
+  {
+   "start": "2026-12-01T02:00:00+00:00",
+   "end": "2026-12-01T11:00:00+00:00",
+   "total": 0.28,
+   "peak_t": "2026-12-01T08:00:00+00:00",
+   "peak": 0.07,
+   "heavy": false,
+   "name": "Nov 30"
+  },
+  {
+   "start": "2026-12-03T14:00:00+00:00",
+   "end": "2026-12-03T22:00:00+00:00",
+   "total": 0.51,
+   "peak_t": "2026-12-03T18:00:00+00:00",
+   "peak": 0.14,
+   "heavy": false,
+   "name": "Dec 3"
+  },
+  {
+   "start": "2026-12-20T20:00:00+00:00",
+   "end": "2026-12-21T19:00:00+00:00",
+   "total": 0.86,
+   "peak_t": "2026-12-20T23:00:00+00:00",
+   "peak": 0.2,
+   "heavy": true,
+   "name": "Dec 20 (heavy)"
+  },
+  {
+   "start": "2026-12-25T01:00:00+00:00",
+   "end": "2026-12-25T15:00:00+00:00",
+   "total": 0.15,
+   "peak_t": "2026-12-25T07:00:00+00:00",
+   "peak": 0.03,
+   "heavy": false,
+   "name": "Dec 24"
+  },
+  {
+   "start": "2026-12-26T10:00:00+00:00",
+   "end": "2026-12-27T06:00:00+00:00",
+   "total": 1.4,
+   "peak_t": "2026-12-26T20:00:00+00:00",
+   "peak": 0.24,
+   "heavy": true,
+   "name": "Dec 26 (heavy)"
+  },
+  {
+   "start": "2026-12-28T15:00:00+00:00",
+   "end": "2026-12-29T18:00:00+00:00",
+   "total": 1.44,
+   "peak_t": "2026-12-28T21:00:00+00:00",
+   "peak": 0.29,
+   "heavy": true,
+   "name": "Dec 28 (heavy)"
+  }
+ ],
+ "missed": {
+  "hourly|Nov 24 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "average|Nov 24 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "burst|Nov 24 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "hourly+burst|Nov 24 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "forecast median|Nov 24 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "forecast chance|Nov 24 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "hourly|Nov 24 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "average|Nov 24 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "burst|Nov 24 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "hourly+burst|Nov 24 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "forecast median|Nov 24 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "forecast chance|Nov 24 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "hourly|Nov 24 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "average|Nov 24 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "burst|Nov 24 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "hourly+burst|Nov 24 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "forecast median|Nov 24 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "forecast chance|Nov 24 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "hourly|Nov 24 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "average|Nov 24 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "burst|Nov 24 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "hourly+burst|Nov 24 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "forecast median|Nov 24 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "forecast chance|Nov 24 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "hourly|Dec 20 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "average|Dec 20 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "burst|Dec 20 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "hourly+burst|Dec 20 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "forecast median|Dec 20 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "forecast chance|Dec 20 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "hourly|Dec 20 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "average|Dec 20 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "burst|Dec 20 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "hourly+burst|Dec 20 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "forecast median|Dec 20 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "forecast chance|Dec 20 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "hourly|Dec 20 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "average|Dec 20 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "burst|Dec 20 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "hourly+burst|Dec 20 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "forecast median|Dec 20 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "forecast chance|Dec 20 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "hourly|Dec 20 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "average|Dec 20 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "burst|Dec 20 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "hourly+burst|Dec 20 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "forecast median|Dec 20 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "forecast chance|Dec 20 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "hourly|Dec 26 (heavy)|24-48 h": [
+   46,
+   46
+  ],
+  "average|Dec 26 (heavy)|24-48 h": [
+   46,
+   46
+  ],
+  "burst|Dec 26 (heavy)|24-48 h": [
+   46,
+   46
+  ],
+  "hourly+burst|Dec 26 (heavy)|24-48 h": [
+   46,
+   46
+  ],
+  "forecast median|Dec 26 (heavy)|24-48 h": [
+   46,
+   46
+  ],
+  "forecast chance|Dec 26 (heavy)|24-48 h": [
+   46,
+   46
+  ],
+  "hourly|Dec 26 (heavy)|12-24 h": [
+   22,
+   24
+  ],
+  "average|Dec 26 (heavy)|12-24 h": [
+   24,
+   24
+  ],
+  "burst|Dec 26 (heavy)|12-24 h": [
+   24,
+   24
+  ],
+  "hourly+burst|Dec 26 (heavy)|12-24 h": [
+   22,
+   24
+  ],
+  "forecast median|Dec 26 (heavy)|12-24 h": [
+   24,
+   24
+  ],
+  "forecast chance|Dec 26 (heavy)|12-24 h": [
+   24,
+   24
+  ],
+  "hourly|Dec 26 (heavy)|6-12 h": [
+   4,
+   12
+  ],
+  "average|Dec 26 (heavy)|6-12 h": [
+   12,
+   12
+  ],
+  "burst|Dec 26 (heavy)|6-12 h": [
+   10,
+   12
+  ],
+  "hourly+burst|Dec 26 (heavy)|6-12 h": [
+   4,
+   12
+  ],
+  "forecast median|Dec 26 (heavy)|6-12 h": [
+   12,
+   12
+  ],
+  "forecast chance|Dec 26 (heavy)|6-12 h": [
+   12,
+   12
+  ],
+  "hourly|Dec 26 (heavy)|0-6 h": [
+   6,
+   12
+  ],
+  "average|Dec 26 (heavy)|0-6 h": [
+   11,
+   12
+  ],
+  "burst|Dec 26 (heavy)|0-6 h": [
+   12,
+   12
+  ],
+  "hourly+burst|Dec 26 (heavy)|0-6 h": [
+   6,
+   12
+  ],
+  "forecast median|Dec 26 (heavy)|0-6 h": [
+   11,
+   12
+  ],
+  "forecast chance|Dec 26 (heavy)|0-6 h": [
+   11,
+   12
+  ],
+  "hourly|Dec 28 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "average|Dec 28 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "burst|Dec 28 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "hourly+burst|Dec 28 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "forecast median|Dec 28 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "forecast chance|Dec 28 (heavy)|24-48 h": [
+   23,
+   23
+  ],
+  "hourly|Dec 28 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "average|Dec 28 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "burst|Dec 28 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "hourly+burst|Dec 28 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "forecast median|Dec 28 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "forecast chance|Dec 28 (heavy)|12-24 h": [
+   12,
+   12
+  ],
+  "hourly|Dec 28 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "average|Dec 28 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "burst|Dec 28 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "hourly+burst|Dec 28 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "forecast median|Dec 28 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "forecast chance|Dec 28 (heavy)|6-12 h": [
+   6,
+   6
+  ],
+  "hourly|Dec 28 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "average|Dec 28 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "burst|Dec 28 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "hourly+burst|Dec 28 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "forecast median|Dec 28 (heavy)|0-6 h": [
+   6,
+   6
+  ],
+  "forecast chance|Dec 28 (heavy)|0-6 h": [
+   6,
+   6
+  ]
+ },
+ "false": {
+  "hourly|Nov 24 (heavy)|0-6 h": [
+   1,
+   2
+  ],
+  "average|Nov 24 (heavy)|0-6 h": [
+   1,
+   2
+  ],
+  "hourly+burst|Nov 24 (heavy)|0-6 h": [
+   1,
+   2
+  ],
+  "forecast median|Nov 24 (heavy)|0-6 h": [
+   1,
+   2
+  ],
+  "forecast chance|Nov 24 (heavy)|0-6 h": [
+   1,
+   2
+  ],
+  "hourly|Dec 26 (heavy)|12-24 h": [
+   0,
+   1
+  ],
+  "hourly+burst|Dec 26 (heavy)|12-24 h": [
+   0,
+   1
+  ],
+  "hourly|Dec 26 (heavy)|6-12 h": [
+   0,
+   8
+  ],
+  "hourly+burst|Dec 26 (heavy)|6-12 h": [
+   0,
+   8
+  ],
+  "hourly|Dec 26 (heavy)|0-6 h": [
+   0,
+   6
+  ],
+  "burst|Dec 26 (heavy)|0-6 h": [
+   0,
+   1
+  ],
+  "burst|Dec 26 (heavy)|6-12 h": [
+   0,
+   1
+  ],
+  "hourly+burst|Dec 26 (heavy)|0-6 h": [
+   0,
+   6
+  ],
+  "hourly|Dec 28 (heavy)|0-6 h": [
+   0,
+   1
+  ],
+  "average|Dec 28 (heavy)|0-6 h": [
+   0,
+   1
+  ],
+  "hourly+burst|Dec 28 (heavy)|0-6 h": [
+   0,
+   1
+  ],
+  "forecast median|Dec 28 (heavy)|0-6 h": [
+   0,
+   1
+  ],
+  "forecast chance|Dec 28 (heavy)|0-6 h": [
+   0,
+   1
+  ]
+ },
+ "peak": {
+  "hourly|Dec 26 (heavy)|12-24 h": [
+   1.0,
+   1.0
+  ],
+  "hourly+burst|Dec 26 (heavy)|12-24 h": [
+   1.0,
+   1.0
+  ],
+  "hourly|Dec 26 (heavy)|6-12 h": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "hourly+burst|Dec 26 (heavy)|6-12 h": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.0,
+   0.0
+  ],
+  "burst|Dec 26 (heavy)|6-12 h": [
+   1.0
+  ],
+  "hourly|Dec 26 (heavy)|0-6 h": [
+   1.0,
+   1.0,
+   0.0,
+   1.0,
+   1.0
+  ],
+  "hourly+burst|Dec 26 (heavy)|0-6 h": [
+   1.0,
+   1.0,
+   0.0,
+   1.0,
+   1.0
+  ],
+  "average|Dec 26 (heavy)|0-6 h": [
+   3.0,
+   1.0
+  ],
+  "forecast median|Dec 26 (heavy)|0-6 h": [
+   3.0,
+   1.0
+  ],
+  "forecast chance|Dec 26 (heavy)|0-6 h": [
+   3.0,
+   1.0
+  ]
+ }
+}

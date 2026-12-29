@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import type { Scenario } from '../types';
-import { amountsVsTotal, tenths } from '../lib/derive';
+import { amountsVsTotal, rateClass, tenths } from '../lib/derive';
 import { INTENSITY_LEGEND } from '../lib/today';
 import {
   dryStatement, dryWindows, headline, nextRain, rangeText,
@@ -19,8 +19,7 @@ const SRC_WORD: Record<NativeInterval['src'], string> = { radar: 'radar', model:
  *  from, kept here because the hours themselves don't carry it. */
 const avgWord = (x: NativeInterval) => {
   if (x.res <= 1 || x.in === 0) return '';
-  const r = x.in / x.res;
-  return ` · ${r < 0.01 ? 'below measurable' : r < 0.10 ? 'light' : r < 0.20 ? 'moderate' : 'heavy'} on average`;
+  return ` · ${['below measurable', 'light', 'moderate', 'heavy'][rateClass(x.in / x.res)]} on average`;
 };
 const intervalLine = (s: Scenario, x: NativeInterval, ref: number) =>
   `${rangeText(s, x.start, x.end, ref)}: ${x.in === 0 ? 'no rain' : `${Number(x.in.toFixed(3))}″`} · ${x.res === 1 ? '1-hour' : `${x.res}-hour`} ${SRC_WORD[x.src]} interval${avgWord(x)}`;
