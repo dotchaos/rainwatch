@@ -1,19 +1,23 @@
 """Read-only: rebuild cards from archived ensemble runs, for before/after comparisons (native-resolution correction).
 
     python tools/native_replay.py RUNS_JSONL FORECASTS_JSONL OUT_DIR ISSUED [ISSUED ...]
+    HRRR_JSONL=data/hrrr/2026-12.jsonl python tools/native_replay.py ...      (adds the archived HRRR runs)
 
 For each forecast issued at ISSUED (a prefix of its `issued` time, e.g. 2026-11-30T20:08), the three ensemble runs it
 referenced (data/runs, by sha) are rebuilt as the engine received them (provenance.expand: 3-hour records spread
 evenly, exactly as Open-Meteo served them), then engine.build and card.build run with the engine version on
 PYTHONPATH. The ensemble is replayed exactly; the radar nowcast's hours are rebuilt from the forecast record (its
 stored median and chances of measurable and heavy rain, as 100 equivalent samples), so radar-led hours lead as they
-did; NWS, deterministic models and gauges are left out (the same for both versions, so the comparison isolates the
-ensemble pooling). Temperature and sky are neutral placeholders (rain only).
+did; NWS and gauges are left out (the same for both versions, so the comparison isolates the
+ensemble pooling). Deterministic models (signal audit, Dec 29): with HRRR_JSONL set (data/hrrr), the latest HRRR run
+fetched by the forecast's time is passed in full, as production passes it to the engine and the card's peak check;
+NBM and ECMWF come from the forecast record's own hourly values, which cover its first hours only. Temperature and sky are neutral placeholders (rain only).
 Run times are not archived: each model's is taken as the latest 00/12 UTC run at least 6 hours before the forecast
 (a replay assumption; the Nov 30 12 UTC runs are confirmed by tools/native_resolution3.py).
 Writes OUT_DIR/<issued>.json (the card) and OUT_DIR/<issued>.engine.json (rows and days). Changes nothing.
 """
 import json
+import os
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -66,6 +70,7 @@ def main():
         r = json.loads(line)
         runs[r["sha"]] = r
     fcs = [json.loads(x) for x in open(sys.argv[2])]
+    hrrr = [json.loads(x) for x in open(os.environ["HRRR_JSONL"])] if os.environ.get("HRRR_JSONL") else []
     out = Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
     cfg = Config.load("config.toml")
     tz = ZoneInfo(cfg.tz)
@@ -81,10 +86,25 @@ def main():
                           daily={(now.astimezone(tz).date() + timedelta(days=k)).isoformat(): {"hi": 60.0, "lo": 50.0, "code": 3}
                                  for k in range(7)}, tz=cfg.tz)
         nc = radar_nowcast(fc, cfg)
-        rep = engine.build(cfg, now, None, ens, parts, [], nc, [], [])
+        # the deterministic models the live run had (HRRR, NBM, ECMWF), from the archived hourly values: production
+        # passes them to the engine and to the card's peak check, so the replay does too (signal audit, Dec 29)
+        det = []
+        hr = [r for r in hrrr if datetime.fromisoformat(r["fetched"]) <= now]
+        if hr:
+            r = max(hr, key=lambda r: r["fetched"])
+            det.append(Series(key="hrrr", label="HRRR", issued=datetime.fromisoformat(r["run"]),
+                              values={datetime.fromisoformat(k): float(v) for k, v in r["values"].items() if v is not None}))
+        for dk, label in (("hrrr", "HRRR"), ("nbm", "NBM"), ("ecmwf", "ECMWF")):
+            if hr and dk == "hrrr":
+                continue
+            vals = {datetime.fromisoformat(k): float(h[dk]["v"]) for k, h in fc["hours"].items()
+                    if isinstance(h.get(dk), dict) and h[dk].get("v") is not None}
+            if vals:
+                det.append(Series(key=dk, label=label, issued=None, values=vals))
+        rep = engine.build(cfg, now, None, ens, parts, det, nc, [], [])
         rad = nc.series if nc else None
         c = card.build(rep, cond, cfg, now, ens, used=["Open-Meteo models", "radar"],
-                       total_of=lambda hs: totals.window(parts, rad, hs), parts=parts, det=[], radar=rad)
+                       total_of=lambda hs: totals.window(parts, rad, hs), parts=parts, det=det, radar=rad)
         stamp = key.replace(":", "")
         (out / f"{stamp}.json").write_text(json.dumps(c))
         (out / f"{stamp}.engine.json").write_text(json.dumps({

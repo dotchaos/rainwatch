@@ -8,6 +8,18 @@ The reference the card is built against. Superseded rules below are retired wher
 Presentation only: the forecasting mechanisms, classifications and thresholds are unchanged. Every block must say
 something distinct and useful; nothing is repeated across blocks.
 
+### Intensity: three signals (signal audit, Dec 29)
+Every block reads the same three, each worded at its own certainty (docs/signal-audit):
+- Sustained (forecast): `intensityAt`, the engine's hourly figure; model periods keep its hourly shape. Forecast
+  evidence states each period's average separately.
+- Credible burst (possible): `credibleBurst` / `burstRate`, the engine's peak check (two independent hourly families).
+  Today: "heavy bursts possible, up to about .20–.30″ an hour around 6 PM", or "possibly up to about …" inside a
+  window already named heavy; "heavy" only when the low end is at the heavy rate. The storm sentence uses the same words.
+- Observed now (radar): the one reading of now, unchanged.
+
+Next event: a wind product that begins inside the wet weather underway (`underwayUntil`) is not a next event; it stays
+in Official alerts. One that begins after that weather ends, or with none underway, is.
+
 ### Blocks and visibility
 | Block | Presence | Default place |
 |---|---|---|

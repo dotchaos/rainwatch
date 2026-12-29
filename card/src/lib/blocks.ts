@@ -4,7 +4,7 @@
  * or threshold of its own. Each block says something the others don't.
  */
 import type { Scenario } from '../types';
-import { coarseAt, eventHero, floodStorm, stormFigure, intensityAt, nowAt, propertyStorm, rainClass, sevAt, type PeriodClass } from './derive';
+import { burstRate, coarseAt, credibleBurst, eventHero, floodStorm, stormFigure, intensityAt, nowAt, propertyStorm, rainClass, sevAt, type PeriodClass } from './derive';
 import { clockOf, dayIndexAt, fullDay, localHour } from './derive';
 import { amountText, betweenText, dryWindows, nextRain, partPhrase, partWindow, rangeText, todayTotal, WET, type NextRain, type Period } from './nextrain';
 import { goingOutside, nearDisagreement, propertyFlood } from './today';
@@ -225,7 +225,7 @@ export function todayBlock(s: Scenario, nowMs?: number, rn?: RadarNow | null): T
   // the day's peak (moderate or heavy), said inside the round it belongs to, in order
   const tops = ps.filter(p => (RANK[p.cls] ?? 0) >= 3), topCls = tops.reduce<PeriodClass | null>((m, p) => !m || RANK[p.cls]! > RANK[m]! ? p.cls : m, null);
   const peak = topCls ? ps.find(p => p.cls === topCls)! : null;
-  let peakSaid = false, i = 0;
+  let peakSaid = false, burstSaid = false, i = 0;
   for (const r of wet) {
     const now = r.start <= a + 1e-9, toEnd = r.end >= b - 1e-9, coarse = coarseAt(s, Math.floor(r.start));
     const bl = block(s, r.start), inFirst = r.ps.filter(p => bl ? p.start < bl[1] : p === r.ps[0]);
@@ -248,6 +248,15 @@ export function todayBlock(s: Scenario, nowMs?: number, rn?: RadarNow | null): T
     }
     // the peak, where it lies inside this round, when the round's start did not already name it
     if (peak && !peakSaid && r.ps.includes(peak)) { clauses.push(`heaviest ${spanText(s, peak.start, peak.end, a)} (${peak.cls})`); peakSaid = true; }
+    // a credible burst inside this round (shared with Next event): a possibility from independent hourly models,
+    // said apart from the sustained (period-average) wording above and never folded into it
+    // (inside a window already named heavy, only its rate and time are added)
+    const bu = !burstSaid ? credibleBurst(s, Math.max(r.start, a), r.end) : null;
+    if (bu) {
+      const named = peak && peak.cls === 'heavy' && r.ps.includes(peak) && bu.hour >= peak.start && bu.hour < peak.end;
+      clauses.push(named ? `possibly ${burstRate(s, bu)}` : `${bu.heavy ? 'heavy bursts' : 'bursts'} possible, ${burstRate(s, bu)}`);
+      burstSaid = true;
+    }
     // a heavier start that eases within the round is said, so the round is not read as heavy throughout
     const after = RANK[first.cls]! >= 3 && !(now && band) ? r.ps.find(p => p.start > first.start && RANK[p.cls]! < RANK[first.cls]!) : undefined;
     if (after) clauses.push(`lighter ${coarseAt(s, Math.floor(after.start)) ? partPhrase(s, after.start, after.end, a) : `from ${clockOf(s, after.start)}`}`);
@@ -318,6 +327,17 @@ function stormOrHeat(s: Scenario): NextEvent | null {
            lines: [e.sentence, partial ? `${endLine}; the total covers rain ${partial} only.` : `${endLine}.`], start: st?.start ?? 0 };
 }
 
+/** The end (card hour) of the wet weather underway now, or null when none is: the forecast's run of rain from now,
+ *  through possible rain between rounds, up to the first dry or unknown period (the same runs Today reads). */
+export function underwayUntil(n: NextRain | null): number | null {
+  if (!n) return null;
+  const rs = runs(n.periods.filter(p => p.end > n.from));
+  if (!rs.length || rs[0].start > n.from + 1e-9 || rs[0].kind !== 'wet') return null;
+  let end = rs[0].end;
+  for (const r of rs.slice(1)) { if (r.kind !== 'wet' && r.kind !== 'possible') break; end = r.end; }
+  return end;
+}
+
 function wind(s: Scenario): NextEvent | null {
   const a = (s.evidence?.alerts ?? []).find(x => /wind/i.test(x.event) && x.startHour > nowAt(s) + 0.5);
   if (!a) return null;
@@ -373,9 +393,12 @@ export function nextEvent(s: Scenario, nowMs?: number): NextEvent | null {
   if (s.hazard !== 'heat' && !nextRain(s, nowMs) && !s.days.length) return null;
   const n = nextRain(s, nowMs);
   const cands = [stormOrHeat(s), wind(s), rainAfterDry(s, n), dryReturning(s)].filter((x): x is NextEvent => x !== null);
-  // a wind product during a storm that Next event already names belongs with the storm's official alerts
-  const storm = cands.find(c => c.kind === 'storm');
-  const list = storm ? cands.filter(c => c.kind !== 'wind') : cands;
+  // a wind product during a storm that Next event already names belongs with the storm's official alerts; so does one
+  // that begins inside the wet weather already underway (signal audit, Dec 29: a High Wind Warning from 1 PM during
+  // a storm raining since morning is the same weather, shown in Official alerts, not a next event). A wind product
+  // that begins after the current wet spell ends, or with none underway, is a distinct developing hazard and stays.
+  const storm = cands.find(c => c.kind === 'storm'), until = underwayUntil(n);
+  const list = cands.filter(c => c.kind !== 'wind' || (!storm && !(until !== null && c.start < until)));
   return list.sort((x, y) => x.start - y.start)[0] ?? null;
 }
 
