@@ -1244,8 +1244,8 @@
   },
   {
    "start": "2026-12-28T15:00:00+00:00",
-   "end": "2026-12-29T17:00:00+00:00",
-   "total": 1.37,
+   "end": "2026-12-29T18:00:00+00:00",
+   "total": 1.44,
    "peak_t": "2026-12-28T21:00:00+00:00",
    "peak": 0.29,
    "heavy": true,
@@ -1268,7 +1268,7 @@
       41,
       122
      ],
-     "p_heavy_hour_max": 0.02,
+     "p_heavy_hour_max": 0.18,
      "inside": {
       "onset": true,
       "peak_t": true,
@@ -1292,7 +1292,7 @@
       37,
       122
      ],
-     "p_heavy_hour_max": 0.02,
+     "p_heavy_hour_max": 0.23,
      "inside": {
       "onset": false,
       "peak_t": true,
@@ -1316,7 +1316,7 @@
       31,
       122
      ],
-     "p_heavy_hour_max": 0.025,
+     "p_heavy_hour_max": 0.131,
      "inside": {
       "onset": false,
       "peak_t": true,
@@ -1340,7 +1340,7 @@
       28,
       122
      ],
-     "p_heavy_hour_max": 0.025,
+     "p_heavy_hour_max": 0.107,
      "inside": {
       "onset": false,
       "peak_t": true,
@@ -1364,7 +1364,7 @@
       30,
       122
      ],
-     "p_heavy_hour_max": 0.057,
+     "p_heavy_hour_max": 0.123,
      "inside": {
       "onset": false,
       "peak_t": true,
