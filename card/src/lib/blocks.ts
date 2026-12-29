@@ -217,7 +217,11 @@ export function todayBlock(s: Scenario, nowMs?: number, rn?: RadarNow | null): T
   const clauses: string[] = [];
   if (unforecast) clauses.push(unforecast);
   if (pastWet && !observed && !(wet[0] && wet[0].start <= a + 1e-9)) clauses.push('Rain earlier today');
-  if (!wet.length && !unforecast) { const p = rs.find(r => r.kind === 'possible')!; clauses.push(`${clauses.length ? 'rain' : 'Rain'} possible ${partPhrase(s, p.start, p.end, a)}`); }
+  // possible rain later today stays: the observation replaces only the current period's possible-rain wording
+  if (!wet.length) {
+    const p = rs.find(r => r.kind === 'possible' && !(unforecast && r.start <= a + 1e-9));
+    if (p) clauses.push(`${clauses.length ? 'rain' : 'Rain'} possible ${partPhrase(s, p.start, p.end, a)}`);
+  }
   // the day's peak (moderate or heavy), said inside the round it belongs to, in order
   const tops = ps.filter(p => (RANK[p.cls] ?? 0) >= 3), topCls = tops.reduce<PeriodClass | null>((m, p) => !m || RANK[p.cls]! > RANK[m]! ? p.cls : m, null);
   const peak = topCls ? ps.find(p => p.cls === topCls)! : null;
