@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-30T01:55:48.811130+00:00",
+ "generated": "2026-12-30T02:11:16.247064+00:00",
  "truth": "SFOC1 (US Mint) only; hours from its raw accumulator readings, each increment in the clock hour holding most of its interval (v0.24)",
  "window_days": 60,
  "heavy_in": 0.2,
@@ -2487,10 +2487,10 @@
  },
  "now_split_meta": {
   "corroborated_by": {
-   "ensemble": 22,
+   "ensemble": 23,
    "HRRR": 23,
    "ECMWF": 8,
-   "NBM": 12,
+   "NBM": 11,
    "Flood Advisory": 17,
    "Mint gauge 0.54\" last hour": 1,
    "Mint gauge 0.93\" last hour": 1,
