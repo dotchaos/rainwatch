@@ -1244,8 +1244,8 @@
   },
   {
    "start": "2026-12-28T15:00:00+00:00",
-   "end": "2026-12-30T10:00:00+00:00",
-   "total": 2.64,
+   "end": "2026-12-30T15:00:00+00:00",
+   "total": 2.65,
    "peak_t": "2026-12-30T03:00:00+00:00",
    "peak": 0.32,
    "heavy": true,
@@ -1259,21 +1259,24 @@
      "valid_until": "2026-12-30T15:00:00+00:00",
      "onset_err_h": 3.0,
      "onset_called": true,
-     "peak_err_h": -33.0,
-     "peak_pred": 0.137,
-     "total_pred": 0.776,
-     "p_heavy": 0.336,
-     "threshold": "hit",
-     "threshold_runs": [
-      41,
-      122
-     ],
+     "peak_err_h": null,
+     "peak_pred": null,
+     "total_pred": null,
+     "p_heavy": null,
+     "threshold": null,
+     "threshold_runs": null,
      "p_heavy_hour_max": 0.18,
+     "invalid": {
+      "peak_t": "forecast ends 2026-12-30T15:00:00+00:00, before the storm ended",
+      "peak": "forecast ends 2026-12-30T15:00:00+00:00, before the storm ended",
+      "total": "forecast ends 2026-12-30T15:00:00+00:00, before the storm ended",
+      "threshold": "forecast ends 2026-12-30T15:00:00+00:00, before the storm ended"
+     },
      "inside": {
       "onset": true,
-      "peak_t": false,
-      "peak": true,
-      "total": false
+      "peak_t": null,
+      "peak": null,
+      "total": null
      }
     },
     {
@@ -1376,7 +1379,7 @@
    "coverage": {
     "scored": 5,
     "rejected": 0,
-    "partial": 0,
+    "partial": 1,
     "no_forecast": 0
    }
   }
@@ -1388,15 +1391,15 @@
   ],
   "peak_t": [
    29,
-   43
+   42
   ],
   "peak": [
-   14,
-   43
+   13,
+   42
   ],
   "total": [
    20,
-   43
+   42
   ]
  },
  "archive_start": "2026-11-13T18:47:54.564415+00:00"
