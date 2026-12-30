@@ -11,9 +11,15 @@ A heavy hour carried by the radar nowcast alone (nothing corroborates it: rainwa
 """
 from __future__ import annotations
 
+from .model import UTC
 from .outlook import chance
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+
+
+def _triggered(last: dict) -> datetime:
+    """When this alert last triggered. State written before Dec 30 2026 called it `sent`, delivered or not."""
+    return datetime.fromisoformat(last.get("triggered") or last["sent"])
 
 
 def decide(report: dict, state: dict, now: datetime, cfg) -> list[dict]:
@@ -28,8 +34,7 @@ def decide(report: dict, state: dict, now: datetime, cfg) -> list[dict]:
         fresh = True
         if last:
             last_t = datetime.fromisoformat(last["peak"])
-            sent = datetime.fromisoformat(last["sent"])
-            same_event = abs((pk_t - last_t).total_seconds()) < 2 * 3600 and now - sent < timedelta(hours=12)
+            same_event = abs((pk_t - last_t).total_seconds()) < 2 * 3600 and now - _triggered(last) < timedelta(hours=12)
             if same_event and pk["p_heavy"] - last["p"] < cfg.alert_reraise_pts:
                 fresh = False
         radar_only = pk.get("primary") == "radar" and not (pk.get("radar_heavy") or {}).get("corroborated")
@@ -107,7 +112,7 @@ def block_alerts(report: dict, state: dict, now: datetime, cfg) -> list[dict]:
         last = state.get(f"block_{key}")
         if last:
             same = abs((datetime.fromisoformat(first["t"]) - datetime.fromisoformat(last["start"])).total_seconds()) < 3 * 3600
-            recent = now - datetime.fromisoformat(last["sent"]) < timedelta(hours=12)
+            recent = now - _triggered(last) < timedelta(hours=12)
             if same and recent and peak["levels"][key] - last["p"] < cfg.alert_reraise_pts:
                 continue
         evid = ", ".join(f"{k} says {v}" for k, v in (peak.get("model_flags") or {}).items()) or "no single model run agrees yet"
@@ -121,10 +126,16 @@ def block_alerts(report: dict, state: dict, now: datetime, cfg) -> list[dict]:
     return out
 
 
-def send(msgs: list[dict], state: dict, now: datetime, cfg, session) -> list[str]:
+def send(msgs: list[dict], state: dict, now: datetime, cfg, session, events: list[dict] | None = None) -> list[str]:
+    """Push each triggered alert when a topic is configured. `events` collects one record per triggered alert, saying
+    what became of it (issue #71): a triggered alert is never recorded as sent merely because it triggered.
+      delivered  the push service accepted it (not proof that a phone showed it)
+      disabled   push is off (no NTFY_TOPIC): nothing was attempted
+      failed     attempted and refused or unreachable; the next run tries again while it still applies
+    Which alerts trigger, and when they repeat, does not depend on the record."""
     log = []
     for m in msgs:
-        ok = True
+        outcome, delivered, error = "disabled", None, None
         if cfg.ntfy_topic:
             body = {"topic": cfg.ntfy_topic, "title": m["title"], "message": m["message"],
                     "priority": m["priority"], "tags": m["tags"]}
@@ -132,16 +143,22 @@ def send(msgs: list[dict], state: dict, now: datetime, cfg, session) -> list[str
                 body["click"] = cfg.site_url
             try:
                 session.post(cfg.ntfy_server.rstrip("/"), json=body, timeout=15).raise_for_status()
+                outcome, delivered = "delivered", datetime.now(UTC).isoformat()
             except Exception as e:
-                ok = False
+                # the archive is public: the kind of error only, never its text
+                outcome, error = "failed", type(e).__name__
                 log.append(f"ntfy failed: {e}")
         else:
             log.append(f"(no NTFY_TOPIC) would send: {m['title']}")
-        if ok:
+        if events is not None:
+            events.append({"triggered": now.isoformat(), "kind": m["kind"], "title": m["title"], "outcome": outcome,
+                           "delivered": delivered, **({"error": error} if error else {}),
+                           **{k: m[k] for k in ("peak", "start", "p", "radar_only", "ids") if k in m}})
+        if outcome != "failed":
             if m["kind"] == "heavy":
-                state["heavy"] = {"peak": m["peak"], "p": m["p"], "sent": now.isoformat()}
+                state["heavy"] = {"peak": m["peak"], "p": m["p"], "triggered": now.isoformat(), "delivered": delivered}
             elif m["kind"].startswith("block_"):
-                state[m["kind"]] = {"start": m["start"], "p": m["p"], "sent": now.isoformat()}
+                state[m["kind"]] = {"start": m["start"], "p": m["p"], "triggered": now.isoformat(), "delivered": delivered}
             else:
                 state.setdefault("nws_seen", []).extend(m["ids"])
     state["nws_seen"] = state.get("nws_seen", [])[-200:]
