@@ -1,0 +1,50 @@
+name: research 71 (steering study)
+# Research branch only (#71). Read-only: publishes nothing and pushes nothing; the report is in the run log and summary.
+on:
+  push:
+    branches: [research-71-steering]
+permissions:
+  contents: read
+concurrency:
+  group: research-71
+  cancel-in-progress: true
+jobs:
+  storm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        storm: ["Nov 13", "Nov 15", "Nov 18", "Nov 24", "Nov 29", "Dec 1", "Dec 3", "Dec 20", "Dec 24", "Dec 26", "Dec 29"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt pygrib
+      - id: slug
+        run: echo "s=$(echo '${{ matrix.storm }}' | tr -d ' ' | tr 'A-Z' 'a-z')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: replay/.cache/${{ steps.slug.outputs.s }}.npz
+          key: replay-frames-v1-${{ steps.slug.outputs.s }}
+      - run: |
+          git fetch -q --depth=1 origin data
+          for m in 2026-11 2026-12; do git show origin/data:forecasts/$m.jsonl > fc_$m.jsonl; done
+      - run: python -m replay.steering_study --storm "${{ matrix.storm }}" --forecasts fc_2026-11.jsonl fc_2026-12.jsonl --out "part_${{ steps.slug.outputs.s }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steer-${{ steps.slug.outputs.s }}
+          path: part_*.json
+          retention-days: 14
+  report:
+    needs: storm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with: {pattern: "steer-*", merge-multiple: true}
+      - run: python -m replay.steering_study --merge part_*.json > steering.md; cat steering.md >> "$GITHUB_STEP_SUMMARY"; echo "REPORT-BEGIN"; cat steering.md; echo "REPORT-END"
