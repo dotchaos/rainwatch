@@ -142,6 +142,9 @@ def test_model_inputs_from_a_full_run():
     m = shadow.model_inputs(rep, ens, [hr], cfg, T)
     assert m["intervals"][0]["pHeavy"] == 0.25 and m["intervals"][0]["rate"] == 0.08
     assert m["hours"][h.isoformat()] == {"ens": [0.1, 0.5, 0.75], "hrrr": 0.22}
+    # a run at 14:00:39 keeps the 13:00 hour: the next fast tick's frame (13:50) lies in it (first live record)
+    late = shadow.model_inputs(rep, ens, [hr], cfg, h + timedelta(hours=1, seconds=39))
+    assert h.isoformat() in late["hours"]
 
 
 def test_shadow_step_reads_cache_only_and_archives(tmp_path, monkeypatch):
