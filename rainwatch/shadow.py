@@ -58,6 +58,7 @@ def radar_weight(lead_min: float) -> float:
 def model_inputs(report: dict, ens, det: list, cfg, now: datetime, hours: int = 6) -> dict:
     """What the shadow needs from a full run, independent of radar: native intervals and hourly model values."""
     end = now + timedelta(hours=hours)
+    first = hour_floor(now) - timedelta(hours=1)   # a fast tick's frame can lie in the previous clock hour
     ivs = [{"start": v["start"], "end": v["end"], "hours": v["hours"], "members": v.get("members"),
             "pWet": (v.get("pRate") or {}).get(f"{cfg.any_in:.2f}"), "pHeavy": (v.get("pRate") or {}).get(f"{cfg.heavy_in:.2f}"),
             "rate": (v.get("rate") or [None, None, None])[1], "pMeasurable": v.get("pMeasurable")}
@@ -65,14 +66,14 @@ def model_inputs(report: dict, ens, det: list, cfg, now: datetime, hours: int = 
            if datetime.fromisoformat(v["end"]) > now - timedelta(hours=1) and datetime.fromisoformat(v["start"]) < end]
     hrs: dict[str, dict] = {}
     for t in sorted(ens.values) if ens else []:
-        if now - timedelta(hours=1) <= t < end:
+        if first <= t < end:
             ph, pa = ens.p_exceed(t, cfg.heavy_in), ens.p_exceed(t, cfg.any_in)
             hrs[t.isoformat()] = {"ens": [round(ens.values[t], 3), None if ph is None else round(ph, 3),
                                           None if pa is None else round(pa, 3)]}
     for d in det or []:
         if d.key in ("hrrr", "nbm"):
             for t, v in d.values.items():
-                if now - timedelta(hours=1) <= t < end:
+                if first <= t < end:
                     hrs.setdefault(t.isoformat(), {})[d.key] = round(v, 3)
     return {"generated": now.isoformat(), "intervals": ivs, "hours": hrs}
 
