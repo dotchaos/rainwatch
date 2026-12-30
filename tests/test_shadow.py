@@ -38,11 +38,13 @@ def approaching(n=5, speed_kmh=36.0):
     return out
 
 
-def report(rate=0.05, p=0.6):
-    h0 = T.replace(minute=0)
-    return {"generated": (T - timedelta(minutes=12)).isoformat(),
-            "rows": [{"t": (h0 + timedelta(hours=i)).isoformat(), "sources": {"ens": rate}, "sig": {"ensemble": {"p": p}}}
-                     for i in range(-1, 6)]}
+def report(rate=0.05, p=0.6, ph=0.1):
+    """Model inputs as the full run writes them: 3-hour native intervals and hourly values."""
+    h0 = T.replace(minute=0, hour=21)
+    ivs = [{"start": (h0 + timedelta(hours=3 * i)).isoformat(), "end": (h0 + timedelta(hours=3 * i + 3)).isoformat(),
+            "hours": 3, "members": 122, "pWet": p, "pHeavy": ph, "rate": rate, "pMeasurable": 0.9} for i in range(3)]
+    hrs = {(h0 + timedelta(hours=i)).isoformat(): {"ens": [rate, 0.2, 0.7], "hrrr": 0.3, "nbm": 0.1} for i in range(9)}
+    return {"generated": (T - timedelta(minutes=12)).isoformat(), "intervals": ivs, "hours": hrs}
 
 
 def test_radar_weight_hands_over_between_60_and_90_minutes():
@@ -53,17 +55,38 @@ def test_record_has_every_five_minute_lead_and_both_versions():
     cfg = Config.load("config.toml")
     rec = shadow.record(approaching(), cfg, T, report(), None)
     assert [x[0] for x in rec["leads"]] == list(range(0, 125, 5))
-    assert rec["radar"]["extrapolated"] and rec["radar"]["known"]
-    for lead, rad, mod, w, blend in rec["leads"]:
-        assert len(rad) == 5 and rad[0] <= rad[1] <= rad[2]                 # p10 <= p50 <= p90
-        assert mod == [0.05, 0.6]
+    assert rec["radar"]["extrapolated"] and rec["radarStatus"] == "ok"
+    assert len(rec["intervals"]) == 1 and rec["intervals"][0]["hours"] == 3          # native 3-hour interval, once
+    for lead, rad, iv, ens, hrrr, nbm, w, blend in rec["leads"]:
+        assert len(rad) == 5 and rad[0] <= rad[1] <= rad[2]                          # p10 <= p50 <= p90
+        assert iv == 0 and ens == [0.05, 0.2, 0.7] and hrrr == 0.3 and nbm == 0.1    # model kept apart from radar
         if lead <= 60:
-            assert blend[:2] == [rad[1], rad[3]]                          # radar alone
+            assert blend[:3] == [rad[1], rad[3], rad[4]]                              # radar alone
         elif lead >= 90:
-            assert blend[:2] == [0.05, 0.6]                               # model alone
+            assert blend[:3] == [0.05, 0.6, 0.1]                                      # model interval alone
         else:
-            assert min(rad[1], 0.05) - 1e-9 <= blend[0] <= max(rad[1], 0.05) + 1e-9
+            assert min(rad[4], 0.1) - 1e-9 <= blend[2] <= max(rad[4], 0.1) + 1e-9    # heavy chance blended
     json.dumps(rec)
+
+
+def test_model_heavy_chance_is_kept_when_radar_is_unavailable():
+    cfg = Config.load("config.toml")
+    old = [frame(T - timedelta(minutes=50), [(0, 0, 40, 5)])]                        # newest frame 50 min old
+    rec = shadow.record(old, cfg, T, report(ph=0.4), None)
+    assert rec["radarStatus"] == "stale" and rec["frameAgeMin"] == 50
+    assert all(x[1] is None for x in rec["leads"])                                    # not zero: unknown
+    assert rec["leads"][0][7] == [0.05, 0.6, 0.4, "model only (radar stale)"]
+    rec = shadow.record([], cfg, T, report(), None)
+    assert rec["radarStatus"] == "unavailable" and rec["leads"][3][7][3] == "model only (radar unavailable)"
+
+
+def test_no_echo_is_zero_but_an_empty_crop_is_flagged():
+    cfg = Config.load("config.toml")
+    clear = [frame(T - timedelta(minutes=5 * i), [(60, 60, 5, 2)]) for i in (1, 0)]   # clear-air return far away
+    rec = shadow.record(clear, cfg, T, report(), None)
+    assert rec["radarStatus"] == "ok" and rec["radar"]["noEcho"] and rec["leads"][4][1] == [0, 0, 0, 0, 0]
+    blank = [frame(T - timedelta(minutes=5 * i), []) for i in (1, 0)]                  # not a single return
+    assert shadow.record(blank, cfg, T, report(), None)["radarStatus"] == "empty"
 
 
 def test_arrival_is_timed_and_placed_on_the_motion_track():
@@ -72,7 +95,7 @@ def test_arrival_is_timed_and_placed_on_the_motion_track():
     a = rec["arrival"]["heavy"]
     assert 20 <= a["leadMin"] <= 75                                       # ~30 km at ~36 km/h
     assert a["dir"] in ("south", "southwest") and a["km"] >= 15
-    assert rec["arrival"]["measurable"]["leadMin"] <= a["leadMin"]
+    assert rec["arrival"]["wet"]["leadMin"] <= a["leadMin"]
 
 
 def test_nearest_any_intensity_and_strongest_are_both_reported():
@@ -82,13 +105,13 @@ def test_nearest_any_intensity_and_strongest_are_both_reported():
     assert rec["nearest"]["km"] in range(33, 38) and rec["nearest"]["dir"] == "south"
     assert rec["strongest"]["band"] == "heavy" and rec["strongest"]["km"] in range(58, 63)
     assert rec["radar"] is None                                           # one frame: no motion, no extrapolation
-    assert all(x[1] is None and x[4][2].startswith("model only") for x in rec["leads"])
+    assert all(x[1] is None and x[7][3] == "model only (radar without motion)" for x in rec["leads"])
 
 
-def test_no_frames_and_no_report():
+def test_no_frames_and_no_model():
     cfg = Config.load("config.toml")
     rec = shadow.record([], cfg, T, None, None)
-    assert rec["frameTime"] is None and all(x[4] is None for x in rec["leads"])
+    assert rec["frameTime"] is None and all(x[7] is None for x in rec["leads"])
 
 
 def test_place_names():
@@ -99,32 +122,39 @@ def test_place_names():
     assert far["place"] and " of " in far["text"] or far["text"].startswith("near ")
 
 
-def test_steering_round_trip_and_age(tmp_path):
-    p = tmp_path / "steering.json"
-    shadow.write_steering(p, (240.0, 30.0), T)
-    assert shadow.read_steering(p, T + timedelta(hours=1)) == (240.0, 30.0)
-    assert shadow.read_steering(p, T + timedelta(hours=4)) is None
+def test_inputs_round_trip_and_age(tmp_path):
+    shadow.write_inputs(tmp_path, T, (240.0, 30.0), report())
+    assert shadow.read_steering(tmp_path / "steering.json", T + timedelta(hours=1)) == (240.0, 30.0)
+    assert shadow.read_steering(tmp_path / "steering.json", T + timedelta(hours=4)) is None
+    assert shadow.read_model(tmp_path / "shadow-model.json", T)["intervals"][0]["pHeavy"] == 0.1
+    assert shadow.read_model(tmp_path / "shadow-model.json", T + timedelta(hours=4)) is None
     assert shadow.read_steering(tmp_path / "missing.json", T) is None
 
 
-def test_shadow_log_is_archived_in_its_own_folder(tmp_path):
+def test_model_inputs_from_a_full_run():
+    from rainwatch.model import Series
+    cfg = Config.load("config.toml")
+    h = T.replace(minute=0)
+    ens = Series(key="ens", label="Ensemble", issued=None, values={h: 0.1}, members={h: [0.0, 0.1, 0.25, 0.3]})
+    hr = Series(key="hrrr", label="HRRR", issued=None, values={h: 0.22})
+    rep = {"intervals": [{"start": h.isoformat(), "end": (h + timedelta(hours=3)).isoformat(), "hours": 3, "members": 4,
+                          "pRate": {"0.01": 0.75, "0.20": 0.25}, "rate": [0.0, 0.08, 0.2], "pMeasurable": 0.75}]}
+    m = shadow.model_inputs(rep, ens, [hr], cfg, T)
+    assert m["intervals"][0]["pHeavy"] == 0.25 and m["intervals"][0]["rate"] == 0.08
+    assert m["hours"][h.isoformat()] == {"ens": [0.1, 0.5, 0.75], "hrrr": 0.22}
+
+
+def test_shadow_step_reads_cache_only_and_archives(tmp_path, monkeypatch):
+    cfg = Config.load("config.toml")
+    cache = tmp_path / "frames"
+    for f in approaching():
+        radar._store(cache, f, cfg.lat, cfg.lon, cfg.radar_box_deg)
+    shadow.write_inputs(tmp_path, T, None, report())
+    monkeypatch.setattr(shadow, "datetime", type("D", (), {"now": staticmethod(lambda tz=None: T),
+                                                           "fromisoformat": staticmethod(datetime.fromisoformat)}))
+    monkeypatch.setattr(radar, "fetch_frames", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no downloads")))
     log = tmp_path / "shadow-log.jsonl"
-    shadow.append({"generated": T.isoformat(), "leads": []}, log)
-    assert N.flush_log(log, tmp_path / "data", "shadow") == 1
-    assert (tmp_path / "data" / "shadow" / "2026-12.jsonl").is_file() and not log.exists()
-
-
-def test_fast_cycle_writes_now_json_unchanged_and_a_shadow_record(tmp_path, monkeypatch):
-    frames = approaching()
-    monkeypatch.setattr(radar, "fetch_frames", lambda *a, **k: (frames, []))
-    monkeypatch.setattr(radar, "prune_cache", lambda *a, **k: None)
-    monkeypatch.setattr(N, "datetime", type("D", (), {"now": staticmethod(lambda tz=None: T)}))
-    site = tmp_path / "site"
-    site.mkdir()
-    (site / "latest.json").write_text(json.dumps(report()))
-    shadow.write_steering(tmp_path / "steering.json", None, T)
-    assert N.main(["--out", str(site), "--frames", str(tmp_path / "frames"), "--shadow", str(tmp_path / "sh.jsonl")]) == 0
-    now = json.loads((site / "now.json").read_text())
-    assert set(now) >= {"block", "nearby", "frameTime"} and "leads" not in now          # the card's input is unchanged
-    rec = json.loads((tmp_path / "sh.jsonl").read_text())
-    assert rec["schema"] == "shadow-1" and len(rec["leads"]) == 25 and rec["arrival"]["heavy"]["text"] == "near Pacifica"
+    assert shadow.main(["--frames", str(cache), "--state", str(tmp_path), "--log", str(log), "--archive", str(tmp_path / "data")]) == 0
+    rec = json.loads((tmp_path / "data" / "shadow" / "2026-12.jsonl").read_text())
+    assert rec["schema"] == "shadow-2" and rec["radar"]["frames"] == 5 and rec["arrival"]["heavy"]["text"] == "near Pacifica"
+    assert rec["run"]["seconds"] < 10 and not log.exists()

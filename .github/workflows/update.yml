@@ -69,7 +69,7 @@ jobs:
         if: steps.mode.outputs.mode == 'fast'
         env:
           RAINWATCH_CONTACT: ${{ vars.RAINWATCH_CONTACT || github.repository }}
-        run: timeout -s INT 3m python -u -m rainwatch.now --out .rw/site --frames .rw/frames --log .rw/now-log.jsonl --shadow .rw/shadow-log.jsonl
+        run: timeout -s INT 3m python -u -m rainwatch.now --out .rw/site --frames .rw/frames --log .rw/now-log.jsonl
 
       - name: Tests
         if: steps.mode.outputs.mode == 'full' && github.event_name != 'schedule'
@@ -151,6 +151,17 @@ jobs:
         if: steps.deploy.outcome == 'failure'
         continue-on-error: true
         uses: actions/deploy-pages@v4
+
+      # plan step 4, never displayed: the shadow nowcast record. It runs after publishing, from files this run already
+      # has (cached frames, the full run's model inputs), with no downloads; a failure or the time limit cannot affect
+      # the page. Full runs move the batch into the archive (data/shadow).
+      - name: Shadow nowcast (after publishing)
+        if: always() && steps.mode.outputs.mode != ''
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          RAINWATCH_MODE: ${{ steps.mode.outputs.mode }}
+        run: timeout -s INT 40s python -u -m rainwatch.shadow --frames .rw/frames --state .rw --log .rw/shadow-log.jsonl ${{ steps.mode.outputs.mode == 'full' && steps.forecast.outcome == 'success' && '--archive data' || '' }}
 
       - name: Save cycle state
         if: always()
