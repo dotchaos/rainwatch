@@ -3,6 +3,7 @@
 data/forecasts/YYYY-MM.jsonl  one snapshot per clock hour: every source's hourly values for the next 12 h
 data/obs.json                 merged hourly gauge totals {station: {hour_iso: inches}}
 data/state.json               alert bookkeeping
+data/alerts/YYYY-MM.jsonl     every triggered alert and its outcome: delivered, disabled or failed (from Dec 30 2026)
 """
 from __future__ import annotations
 
@@ -48,6 +49,13 @@ class Archive:
 
     def save_state(self, st: dict):
         self._write("state.json", st)
+
+    def record_alerts(self, events: list[dict], now: datetime) -> None:
+        """Append this run's triggered alerts, each with its outcome (alerts.send)."""
+        if events:
+            (self.root / "alerts").mkdir(exist_ok=True)
+            with open(self.root / "alerts" / f"{now.astimezone(UTC):%Y-%m}.jsonl", "a") as f:
+                f.write("".join(json.dumps(e) + "\n" for e in events))
 
     # ---------- forecasts ----------
     def snapshot(self, now: datetime, series: list[Series], report: dict, heavy: float, anyt: float,

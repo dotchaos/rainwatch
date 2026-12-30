@@ -189,9 +189,14 @@ def main(argv=None) -> int:
     if not a.no_alerts:
         st = arc.state()
         msgs = alerts.decide(report, st, now, cfg)
-        for line in alerts.send(msgs, st, now, cfg, s):
+        events: list[dict] = []
+        for line in alerts.send(msgs, st, now, cfg, s, events):
             print(line)
         arc.save_state(st)
+        try:
+            arc.record_alerts(events, now)
+        except Exception as e:      # a record only: it never stops a forecast
+            errors.append(f"alert record: {e}")
 
     print("radar:", nc.status, "/ 700 hPa from, km/h:", steering)
     print(report["bottom_line"])
