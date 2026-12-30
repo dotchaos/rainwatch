@@ -106,8 +106,9 @@ def write(rec: dict, out: Path, log: Path | None) -> None:
             fh.write(json.dumps(rec) + "\n")
 
 
-def flush_log(log: Path, data: Path) -> int:
-    """Archive the fast-cycle records in one batch (data/now/YYYY-MM.jsonl); the log is emptied. Returns the count."""
+def flush_log(log: Path, data: Path, sub: str = "now") -> int:
+    """Archive the fast-cycle records in one batch (data/<sub>/YYYY-MM.jsonl: now, or shadow for the shadow nowcast);
+    the log is emptied. Returns the count."""
     if not log.is_file():
         return 0
     lines = [x for x in log.read_text().splitlines() if x.strip()]
@@ -118,7 +119,7 @@ def flush_log(log: Path, data: Path) -> int:
         except Exception:
             continue
     for m, xs in by_month.items():
-        p = data / "now" / f"{m}.jsonl"
+        p = data / sub / f"{m}.jsonl"
         p.parent.mkdir(parents=True, exist_ok=True)
         with p.open("a") as fh:
             fh.write("\n".join(xs) + "\n")

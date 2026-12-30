@@ -103,6 +103,25 @@ def prune_cache(cache: Path, now: datetime, keep_min: int) -> None:
             p.unlink(missing_ok=True)
 
 
+def cached_frames(cache: Path, lat: float, lon: float, half_deg: float, now: datetime, want: int,
+                  span_min: int) -> list[Frame]:
+    """The newest `want` cached frames within `span_min` minutes before `now`, oldest-first; never downloads (the
+    shadow nowcast reads what the live cycle already fetched)."""
+    if not cache.is_dir():
+        return []
+    cut = now.astimezone(UTC) - timedelta(minutes=span_min)
+    times = []
+    for p in cache.glob(f"n0q_*_{lat:.4f}_{lon:.4f}_{half_deg:.3f}.npz"):
+        try:
+            t = datetime.strptime(p.name[4:16], "%Y%m%d%H%M").replace(tzinfo=UTC)
+        except ValueError:
+            continue
+        if cut <= t <= now:
+            times.append(t)
+    out = [f for t in sorted(times)[-want:] if (f := _cached(cache, t, lat, lon, half_deg)) is not None]
+    return out
+
+
 def fetch_frames(s, lat: float, lon: float, half_deg: float, now: datetime,
                  want: int, span_min: int, budget_s: float = 120.0,
                  clock=time.monotonic, cache: Path | None = None,

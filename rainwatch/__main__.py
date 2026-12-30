@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import alerts, archive, forecast, nowcast, provenance, render, shading, storms
+from . import alerts, archive, forecast, nowcast, provenance, render, shading, shadow, storms
 from . import now as now_mod
 from . import observed as observed_mod
 from .config import Config
@@ -79,6 +79,11 @@ def main(argv=None) -> int:
     # --- The forecast itself: the same function any location uses
     fc = forecast.forecast_at(s, cfg, now, ex)
     report, nb, ens, det, errors, meta_sources = fc.report, fc.nws, fc.ensemble, fc.deterministic, fc.errors, fc.sources
+    if cache:   # inputs for the shadow nowcast step (plan step 4), which runs after publishing and makes no requests
+        try:
+            shadow.write_inputs(cache.parent, now, steering, shadow.model_inputs(report, ens, det, cfg, now))
+        except Exception as e:  # noqa: BLE001 - shadow inputs never affect the forecast
+            print("shadow inputs:", e)
     if fc.card is not None:
         live_card = fc.card
         # observed rain at the gauge (card architecture, Dec 28): rain so far today and recent wet days, from the

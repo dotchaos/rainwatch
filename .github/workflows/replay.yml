@@ -5,7 +5,7 @@ name: replay gate
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["rainwatch/nowcast.py", "rainwatch/sources/radar.py", "replay/**", ".github/workflows/replay.yml"]
+    paths: ["rainwatch/nowcast.py", "rainwatch/sources/radar.py", "rainwatch/shadow.py", "replay/**", ".github/workflows/replay.yml"]
 permissions:
   contents: read
 concurrency:
@@ -43,6 +43,18 @@ jobs:
           key: replay-frames-v1-${{ steps.slug.outputs.s }}
       # production, the stateless nowcast (before step 2) and the step 2 tuning grid, from one motion estimate per frame
       - run: python -m replay.gate --storms "${{ matrix.storm }}" --workers 1 --grid --out "part_${{ steps.slug.outputs.s }}.json"
+      # shadow nowcast baseline (plan step 4): the same frames through rainwatch.shadow.record, with the archived
+      # full-run forecasts as the model (data branch, read only)
+      - name: Archived forecasts for the shadow baseline
+        run: |
+          git fetch -q --depth=1 origin data
+          for m in 2026-11 2026-12; do git show origin/data:forecasts/$m.jsonl > fc_$m.jsonl; done
+      - run: python -m replay.shadow_base --storm "${{ matrix.storm }}" --forecasts fc_2026-11.jsonl fc_2026-12.jsonl --out "shadow_${{ steps.slug.outputs.s }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay-shadow-${{ steps.slug.outputs.s }}
+          path: shadow_${{ steps.slug.outputs.s }}.json
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: replay-part-${{ steps.slug.outputs.s }}
@@ -62,6 +74,10 @@ jobs:
         with:
           pattern: replay-part-*
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: replay-shadow-*
+          merge-multiple: true
       - run: python -m replay.gate --merge part_*.json --out replay_out.json
       - name: Score against MRMS (and the Mint gauge as a truth check); compare with the frozen baseline
         run: |
@@ -76,6 +92,11 @@ jobs:
           echo "::group::replay_metrics.json"; cat replay_metrics.json; echo; echo "::endgroup::"
           python -m replay.scenarios replay_out.json --record --md /dev/null > /dev/null
           for f in replay/fixtures/*.json; do echo "::group::$f"; cat "$f"; echo; echo "::endgroup::"; done
+      - name: Shadow nowcast baseline (radar, blend, model interval, model hourly, HRRR; never displayed)
+        run: |
+          python -m replay.shadow_score shadow_*.json --md shadow_report.md --json shadow_metrics.json > /dev/null
+          cat shadow_report.md >> "$GITHUB_STEP_SUMMARY"
+          cat shadow_report.md
       - uses: actions/upload-artifact@v4
         with:
           name: replay-report
@@ -85,4 +106,6 @@ jobs:
             replay_report.md
             replay_scenarios.md
             replay_tune.md
+            shadow_report.md
+            shadow_metrics.json
           retention-days: 30
