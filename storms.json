@@ -1385,8 +1385,8 @@
   },
   {
    "start": "2026-12-31T05:00:00+00:00",
-   "end": "2026-12-31T10:00:00+00:00",
-   "total": 0.17,
+   "end": "2026-12-31T11:00:00+00:00",
+   "total": 0.27,
    "peak_t": "2026-12-31T10:00:00+00:00",
    "peak": 0.15,
    "heavy": false,
@@ -1492,7 +1492,7 @@
       "onset": true,
       "peak_t": true,
       "peak": false,
-      "total": false
+      "total": true
      }
     },
     {
@@ -1516,7 +1516,7 @@
       "onset": true,
       "peak_t": true,
       "peak": false,
-      "total": false
+      "total": true
      }
     }
    ],
@@ -1542,7 +1542,7 @@
    45
   ],
   "total": [
-   21,
+   23,
    45
   ]
  },
