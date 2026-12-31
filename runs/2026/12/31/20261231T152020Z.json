@@ -1,0 +1,169 @@
+{
+ "run": "20261231T152020Z",
+ "collector_version": "1.2",
+ "started": "2026-12-31T15:20:20.224258+00:00",
+ "sources": {
+  "nws_gridpoint": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 0.2,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "wpc_ero": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 2.8,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "refs": {
+   "execution": "ok with request failures",
+   "collection": "incomplete",
+   "incomplete_reason": "listing or retrieval failures",
+   "seconds": 285.2,
+   "failures": 7,
+   "health": "catching_up",
+   "health_reason": "incomplete this run (listing or retrieval failures); 1 consecutive run(s) so far",
+   "incomplete_runs": 1,
+   "incomplete_since": "2026-12-31T15:20:20.224258+00:00"
+  },
+  "wpc_qpf": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 1.0,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  }
+ },
+ "failures": [
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261231/12/ensprod/refs.t12z.prob.f45.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261231/12/ensprod/refs.t12z.mean.f47.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261231/12/ensprod/refs.t12z.pmmn.f47.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261231/12/ensprod/refs.t12z.lpmm.f48.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261231/12/ensprod/refs.t12z.eas.f49.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261231/12/ensprod/refs.t12z.eas.f50.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  },
+  {
+   "source": "refs",
+   "url": "https://nomads.ncep.noaa.gov/pub/data/nccf/com/refs/prod/refs.20261231/12/ensprod/refs.t12z.ffri.f50.conus.grib2.idx",
+   "error": "index could not be retrieved",
+   "status": 404,
+   "detail": null
+  }
+ ],
+ "coverage": {
+  "nws_gridpoint": {
+   "complete": true,
+   "empty_products": []
+  },
+  "wpc_ero": {
+   "days_ok": 5,
+   "days_failed": 0,
+   "unknown": 0,
+   "complete": true
+  },
+  "refs": {
+   "listed_on_server": 2854,
+   "collected": 2847,
+   "outstanding": 7,
+   "collected_this_run": 272,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "oldest_outstanding_cycle": null,
+   "awaiting_publication": 86,
+   "awaiting_sample": [
+    "2026123112 pmmn f51",
+    "2026123112 pmmn f52",
+    "2026123112 pmmn f53",
+    "2026123112 pmmn f54",
+    "2026123112 pmmn f55"
+   ],
+   "expired_declared": 0,
+   "complete": false,
+   "reason": "listing or retrieval failures"
+  },
+  "wpc_qpf": {
+   "listed_on_server": 827,
+   "collected": 827,
+   "outstanding": 0,
+   "collected_this_run": 0,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "awaiting_publication": 0,
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  }
+ },
+ "nws_update_time": "2026-12-31T11:51:59+00:00",
+ "finished": "2026-12-31T15:25:09.808476+00:00",
+ "http_requests": 576,
+ "requests_skipped_at_deadline": 0,
+ "execution_ok": true,
+ "collection_complete": false,
+ "declared": {
+  "refs": {
+   "failed": 7
+  }
+ },
+ "health": "catching_up",
+ "counts": {
+  "nws_gridpoint": {
+   "duplicate": 2
+  },
+  "wpc_ero": {
+   "duplicate": 5
+  },
+  "refs": {
+   "new": 1439
+  }
+ }
+}
