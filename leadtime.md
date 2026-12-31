@@ -1,6 +1,6 @@
 # Lead-time scorecards vs the Mint gauge
 
-Generated 2026-12-31T14:56 UTC · last 60 days · truth: SFOC1 (US Mint) only; hours from its raw accumulator readings, each increment in the clock hour holding most of its interval (v0.24) · heavy = an hour >= 0.20". One verdict per gauge hour per bucket (the latest forecast issued in it). Probabilistic sources say heavy at >= 20% of runs.
+Generated 2026-12-31T15:17 UTC · last 60 days · truth: SFOC1 (US Mint) only; hours from its raw accumulator readings, each increment in the clock hour holding most of its interval (v0.24) · heavy = an hour >= 0.20". One verdict per gauge hour per bucket (the latest forecast issued in it). Probabilistic sources say heavy at >= 20% of runs.
 
 
 ## 0–1 h (the hour in progress and the next)
@@ -23,7 +23,7 @@ Primary forecast by what carried the hour (heavy = the same rule as above):
 | radar-corroborated | 58 | 0.082 | +0.007 | 6 | 2 | 13 |
 | models | 51 | 0.003 | -0.003 | 0 | 0 | 0 |
 
-Corroborating sources (radar hours): ECMWF 8, Flood Advisory 17, HRRR 24, Mint gauge 0.20" last hour 1, Mint gauge 0.23" last hour 2, Mint gauge 0.24" last hour 1, Mint gauge 0.26" last hour 1, Mint gauge 0.29" last hour 2, Mint gauge 0.32" last hour 1, Mint gauge 0.54" last hour 1, Mint gauge 0.93" last hour 1, NBM 13, ensemble 26
+Corroborating sources (radar hours): ECMWF 8, Flood Advisory 17, HRRR 24, Mint gauge 0.20" last hour 3, Mint gauge 0.23" last hour 2, Mint gauge 0.24" last hour 1, Mint gauge 0.26" last hour 1, Mint gauge 0.29" last hour 2, Mint gauge 0.32" last hour 1, Mint gauge 0.54" last hour 1, Mint gauge 0.93" last hour 1, NBM 13, ensemble 26
 
 76 radar hours predate the corroboration record; inferred from the archived sources at that hour (no gauge or NWS products).
 
