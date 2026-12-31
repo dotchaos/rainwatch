@@ -7,7 +7,7 @@ import type { Scenario } from '../types';
 import { burstRate, coarseAt, credibleBurst, eventHero, floodStorm, stormFigure, intensityAt, nowAt, propertyStorm, rainClass, sevAt, type PeriodClass } from './derive';
 import { clockOf, dayIndexAt, fullDay, localHour } from './derive';
 import { amountText, betweenText, dryWindows, nextRain, partPhrase, partWindow, rangeText, todayTotal, WET, type NextRain, type Period } from './nextrain';
-import { goingOutside, nearDisagreement, propertyFlood } from './today';
+import { goingOutside, propertyFlood } from './today';
 import { clock, radarNowLine, type RadarNow } from './radarnow';
 
 const cap = (x: string) => x ? x[0].toUpperCase() + x.slice(1) : x;
@@ -22,7 +22,6 @@ export interface NowBlock {
   /** "Heavy rain likely here before 10 AM" (radar nowcast, hourly-resolved, bounded). Always shown as a forecast. */
   prediction: string | null;
   /** The engine's radar/model comparison for the next hours, when it matters. */
-  disagree: string | null;
 }
 
 // the observed band, by the engine's existing scales (rainwatch/now.py): 15 dBZ echo line; Marshall-Palmer rate
@@ -87,7 +86,7 @@ export function nowBlock(s: Scenario, rn: RadarNow | null | undefined, nowMs: nu
   // one reading of now: a fresh observation over the block sets the condition (Now, Going outside and Today agree)
   if (band && band !== 'none') { condition = `${cap(band)} rain`; icon = band === 'heavy' ? 'heavy-rain' : 'rain'; }
   else if (band === 'none' && RAINY.test(condition)) { condition = 'No rain showing on radar'; icon = 'overcast'; }
-  return { temp: deg(s.current.temperatureF), icon, condition, observed: obs, prediction: radarPrediction(s, nowMs, rn), disagree: newerObservation(s, rn, nowMs) ? null : nearDisagreement(s) };
+  return { temp: deg(s.current.temperatureF), icon, condition, observed: obs, prediction: radarPrediction(s, nowMs, rn) };
 }
 
 /* ---------------- Going outside ---------------- */
@@ -240,7 +239,11 @@ export function todayBlock(s: Scenario, nowMs?: number, rn?: RadarNow | null): T
       const win = startWindow(s, r.start, i === 0 ? a : wet[i - 1].end, a);
       const pre = i === 0 && !unforecast ? rs.find(x => x.kind === 'possible' && x.start <= a + 1e-9 && x.end === r.start) : undefined;
       if (pre) clauses.push(`${clauses.length ? 'rain' : 'Rain'} possible before ${clockOf(s, r.start)}`);
-      if (i === 0) {
+      // rain observed now (fresh radar over the block): the next round returns, it does not develop (DISPLAY-RULES,
+      // "Rain that resumes": "Moderate rain returns between 10 AM and 1 PM"; Dec 31 10:01 AM: "Light rain now, then
+      // rain developing between 11 AM and 1 PM")
+      if (i === 0 && obsBand && obsBand !== 'none') clauses.push(`${lead} returning ${win}`);
+      else if (i === 0) {
         const dryBefore = rs.filter(x => x.end <= r.start).every(x => x.kind === 'dry');
         clauses.push(dryBefore && !clauses.length && r.start - a >= 2 && !coarse ? `Dry until about ${clockOf(s, r.start)}, then ${lead} developing`
           : `${clauses.length ? `then ${lead}` : cap(lead)}${coarse ? ' developing' : ''} ${win}`);

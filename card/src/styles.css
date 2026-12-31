@@ -333,10 +333,8 @@ details.todo-row[open] .todo-chev{transform:rotate(90deg)}
 .nws-alerts ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .nws-alerts li{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:16px;color:#16232b}
 .nws-alerts li span{color:#3f4d55;font-size:15px}
-.near-disagree{margin:-4px 0 0;font-size:15px;line-height:1.4;color:#3f4d55;border-left:3px solid #4d6e83;padding-left:10px}
 
 /* PR #11 review */
-.near-disagree strong{color:#16232b}
 .in-storm-total.coverage{text-align:left;color:#3f4d55}
 .now-mark{position:absolute;top:-8px;bottom:-8px;border-left:2px solid #16232b;z-index:6;pointer-events:none}
 .now-mark b{position:absolute;top:-17px;left:-12px;font-size:12px;font-weight:700;color:#16232b;background:#fff;padding:0 2px}
@@ -486,7 +484,6 @@ p.nr-drystretch.nr-after{margin-top:2px}
 .now-radar-obs{margin:6px 0 0;font-size:14px;color:#26343d}
 .now-predict{margin:6px 0 0;font-size:15px;font-weight:600;color:#1f2d36}
 .now-predict .tag{display:inline-block;margin-right:6px;padding:1px 6px;border:1px solid #9fb3c0;border-radius:4px;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:#4a5d69;vertical-align:1px}
-.blk-now .near-disagree{margin:8px 0 0}
 .today-pattern{margin:4px 0 0;font-size:17px;line-height:1.4;font-weight:600;color:#1f2d36}
 .today-detail{margin:4px 0 0;font-size:15px;color:#26343d}
 .today-facts{margin:8px 0 0;font-size:15px;color:#26343d}
