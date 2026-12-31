@@ -89,6 +89,10 @@ Rules:
   their uncertainty. A model period already under way has no start time ("heaviest through about 1 PM").
 - Rain observed now where the forecast had none opens Today: "Heavy rain now, not in the last forecast; the forecast
   has no more rain today."
+- While fresh radar shows rain over the block, the next forecast round returns; it never develops ("Light rain now,
+  rain returning between 11 AM and 1 PM", Dec 31).
+- No radar/model disagreement note on the card (Dec 31): the comparison stays in Forecast evidence ("Now and the next
+  2 hours"). Disagreement-based wording waits for the evidence in #69 and #71.
 - Hours with no forecast are named ("No forecast this evening"), never described as dry.
 - No timing precision beyond the source. No evening switch to "Tonight".
 - The forecast evidence for today's rain sits here, collapsed.

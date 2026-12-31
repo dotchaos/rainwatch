@@ -279,13 +279,13 @@ describe('verification on the live card, Dec 28 3:50 PM (follow-up to #66)', () 
     const s = structuredClone(later.s); s.rainSignals!.hours.find(h => h.hour === 0)!.state = 'possible';   // as on the 3:50 card
     expect(todayBlock(s, later.nowMs).text[0]).toMatch(/^Rain possible before/);
     const t = todayBlock(s, later.nowMs, rn('light')).text[0];
-    expect(t).toMatch(/^Light rain now, then rain developing between 1 and 4 PM/);
+    expect(t).toMatch(/^Light rain now, rain returning between 1 and 4 PM/);   // Dec 31: never "developing" while raining
     expect(t).not.toMatch(/possible before|not in the last forecast/);
   });
-  it('a newer observation supersedes the full run’s radar/model note', () => {
+  it('the radar/model note is not on the card (Dec 31); it stays in Forecast evidence (rainwatch/render.py)', () => {
     const s = structuredClone(later.s); s.evidence = { ...(s.evidence ?? { pHeavy: [], floodValidated: false }), nearDisagree: { kind: 'models_only', hours: 2, radarIn: 0, modelsIn: 0.2 } };
-    expect(nowBlock(s, null, later.nowMs).disagree).not.toBeNull();
-    expect(nowBlock(s, rn('light'), later.nowMs).disagree).toBeNull();
+    expect('disagree' in nowBlock(s, null, later.nowMs)).toBe(false);
+    expect('disagree' in nowBlock(s, rn('light'), later.nowMs)).toBe(false);
   });
 });
 

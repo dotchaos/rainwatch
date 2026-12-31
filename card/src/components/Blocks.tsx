@@ -14,7 +14,6 @@ export function NowView({ s, rn, nowMs }: { s: Scenario; rn?: RadarNow | null; n
     <div className="now"><WeatherIcon name={b.icon} size={34} />{b.temp && <span className="now-temp">{b.temp}</span>}<span className="now-cond">{b.condition}</span></div>
     {b.observed && <p className="now-radar-obs">{b.observed}</p>}
     {b.prediction && <p className="now-predict"><span className="tag">Radar forecast</span>{nb(b.prediction)}</p>}
-    {b.disagree && <p className="near-disagree" role="note"><strong>Radar and models differ.</strong> {b.disagree}</p>}
     {u && <a className="now-radar" href={u} target="_blank" rel="noopener noreferrer"
       aria-label="Live radar loop around this location (opens the National Weather Service radar)"><Radar size={15} aria-hidden />Live radar</a>}
   </section>;
