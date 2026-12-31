@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-31T15:53:42.339763+00:00",
+ "generated": "2026-12-31T16:09:21.188870+00:00",
  "truth": "SFOC1 (US Mint) only; hours from its raw accumulator readings, each increment in the clock hour holding most of its interval (v0.24)",
  "window_days": 60,
  "heavy_in": 0.2,
@@ -2765,7 +2765,7 @@
    "Mint gauge 0.26\" last hour": 1,
    "Mint gauge 0.23\" last hour": 2,
    "Mint gauge 0.29\" last hour": 2,
-   "Mint gauge 0.20\" last hour": 3,
+   "Mint gauge 0.20\" last hour": 2,
    "Mint gauge 0.24\" last hour": 1,
    "Mint gauge 0.32\" last hour": 1
   },
