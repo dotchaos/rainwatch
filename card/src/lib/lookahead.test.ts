@@ -37,15 +37,16 @@ describe('the 3:01 AM card (Nov 30) with five-day hourly states', () => {
   it('daily amounts are unchanged from the published card', () => {
     const b = fiveDays(structuredClone(before301) as unknown as Scenario)!;
     expect(rows.map(r => [r.label, r.total.text, r.total.kind])).toEqual(b.map(r => [r.label, r.total.text, r.total.kind]));
-    expect(rows.map(r => r.total.text)).toEqual(['<0.1"', 'Dry', 'Dry', '~0.1"', '~0.2"']);
+    // Today: the card carries no measured rain for today, so the full day is Incomplete (Dec 31)
+    expect(rows.map(r => r.total.text)).toEqual(['Incomplete', 'Dry', 'Dry', '~0.1"', '~0.2"']);
   });
   it('renders the possible segments in the shared palette class, the compact key with Poss. only, and the words', () => {
     const h = five(html(s));
     expect(h).toContain('aria-label="Thursday: possible rain 10 AM–midnight"');
     expect(h).toContain('aria-label="Friday: possible rain midnight–4 PM"');
-    expect((h.match(/class="seg seg-possible"/g) ?? []).length).toBe(2);
+    expect((h.match(/class="seg seg-possible"/g) ?? []).length).toBe(3);   // Today's row is shown again (Dec 31)
     const full = html(s), key = full.slice(full.indexOf('<ul class="nr-legend strip-key"'), full.indexOf('</ul>', full.indexOf('<ul class="nr-legend strip-key"')));
-    expect([...key.matchAll(/<span aria-hidden="true">([^<]*)<\/span>/g)].map(m => m[1])).toEqual(['Poss.']);
+    expect([...key.matchAll(/<span aria-hidden="true">([^<]*)<\/span>/g)].map(m => m[1])).toEqual(['Earlier', 'Poss.']);
     expect(key).toContain('<span class="sr-only">Possible rain</span>');
     expect(full).not.toContain('Rain timing uncertain');
   });
@@ -96,7 +97,7 @@ describe('synthetic cases on the 3:01 AM card', () => {
     expect(kinds(r)).toEqual(['dry 0–6', 'rain1 6–8', 'rain2 8–10', 'rain3 10–11', 'rain1 11–12', 'possible 12–24']);
     expect(stripWords(r)).toBe('light rain 6 AM–8 AM, moderate rain 8 AM–10 AM, heavy rain 10 AM–11 AM, light rain 11 AM–noon, possible rain noon–midnight');
     const key = html(s).match(/<ul class="nr-legend strip-key"[\s\S]*?<\/ul>/)![0];
-    expect([...key.matchAll(/<span aria-hidden="true">([^<]*)<\/span>/g)].map(m => m[1])).toEqual(['Poss.', 'Light', 'Mod.', 'Heavy']);
+    expect([...key.matchAll(/<span aria-hidden="true">([^<]*)<\/span>/g)].map(m => m[1])).toEqual(['Earlier', 'Poss.', 'Light', 'Mod.', 'Heavy']);
   });
   it('incomplete coverage keeps the missing-data treatment: hatched, "Incomplete", never dry', () => {
     const s = card(), h = at(s, 4);
@@ -172,7 +173,7 @@ describe('older cards without five-day states keep their strips; words never con
   it('the published 3:01 AM card: dry gear-based strips, amounts unchanged, timing "not shown" rather than "no rain"', () => {
     const rows = fiveDays(old())!;
     expect(rows.map(r => [r.label, r.total.text, kinds(r).join(','), stripWords(r)])).toEqual([
-      ['Today', '<0.1"', 'past 0–3,dry 3–24', 'rain timing not shown'],
+      ['Today', 'Incomplete', 'past 0–3,dry 3–24', 'earlier hours not shown; rain timing not shown'],
       ['Tomorrow', 'Dry', 'dry 0–24', 'no rain'],
       ['Wednesday', 'Dry', 'dry 0–24', 'no rain'],
       ['Thursday', '~0.1"', 'dry 0–24', 'rain timing not shown'],

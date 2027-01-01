@@ -48,12 +48,12 @@ describe('PR #12 final refinement', () => {
     // Tue 11 AM card: the storm starts Wednesday, beyond the six hours
     expect(html(stormWed())).toContain('<strong>Usual clothes</strong></span>');
   });
-  it('Looking ahead: relative day labels from the forecast timestamp; storm-total inclusion', () => {
+  it('Daily forecast: relative day labels from the forecast timestamp; storm-total inclusion', () => {
     const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     for (const s of [stormWed(), stormWedNight()]) {
       const h = html(s), d0 = SHORT.indexOf(s.startDay);
       for (const m of h.matchAll(/id="five-day-(\d)"[^>]*><div class="five-top"><strong>([^<]+)<\/strong>/g)) {
-        const k = +m[1]; expect(m[2]).toBe(k === 1 ? 'Tomorrow' : DAYS[(d0 + k) % 7]);
+        const k = +m[1]; expect(m[2]).toBe(k === 0 ? 'Today' : k === 1 ? 'Tomorrow' : DAYS[(d0 + k) % 7]);
       }
       expect(h).toContain(`Included in ${tenths(stormTotalWindow(s)!.inches)}" storm total`);
     }

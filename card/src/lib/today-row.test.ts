@@ -1,0 +1,61 @@
+/**
+ * The Today row in Daily forecast (Dec 31): shown again above Tomorrow, with the estimated full-day rainfall (measured
+ * so far + forecast for the rest of the day), the forecast part of the strip with the Now marker, and elapsed hours
+ * marked apart from dry ones. The narrative Today block is unchanged.
+ */
+import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
+import { WeatherCard } from '../components/WeatherCard';
+import type { Scenario } from '../types';
+import { DEC28_9AM, DEC28_9AM_NOW } from './nextrain-cases';
+import { archCases } from './arch-cases';
+import { fiveDays, stripWords } from './derive';
+import { todayBlock } from './blocks';
+
+const measured = (s: Scenario, inches: number, through: string) => { s.observedToday = { in: inches, hours: 9, through, station: 'Mint gauge' }; return s; };
+const html = (s: Scenario, nowMs?: number) => renderToString(createElement(WeatherCard, { scenario: s, nowMs }));
+const todayRow = (h: string) => h.match(/<li class="five-row five-row-today"[\s\S]*?<\/li>/)![0];
+
+describe('Today row', () => {
+  it('Dec 28 9 AM: 0.3" measured + the rest of the day = the estimated full day, in the rows\' convention', () => {
+    const s = measured(DEC28_9AM(), 0.31, '2026-12-28T17:00:00Z');
+    const r = fiveDays(s)![0];
+    expect(r.label).toBe('Today');
+    expect(s.days[0].rainIn).toBeGreaterThan(0.4);                             // the forecast part alone ("About 0.5″ more")
+    expect(r.total).toEqual({ text: `~${(Math.round((0.31 + s.days[0].rainIn!) * 10) / 10).toFixed(1)}"`, kind: 'amount' });
+    expect(todayBlock(s, DEC28_9AM_NOW).amount).toBe('About 0.5″ more today.');   // the narrative block is unchanged
+  });
+
+  it('shown first, above Tomorrow, under the "Daily forecast" heading, with the Now marker', () => {
+    const s = measured(DEC28_9AM(), 0.31, '2026-12-28T17:00:00Z'), h = html(s, DEC28_9AM_NOW);
+    expect(h).toContain('<h2 class="section-title">Daily forecast</h2>');
+    expect(h).not.toContain('Looking ahead');
+    expect(h.indexOf('<strong>Today</strong>')).toBeLessThan(h.indexOf('<strong>Tomorrow</strong>'));
+    const row = todayRow(h);
+    expect(row).toContain('class="now-mark"');
+    expect(row).toMatch(/total-amount">~\d\.\d(&quot;|")/);
+  });
+
+  it('elapsed hours are drawn apart from dry hours, keyed as "Earlier", and never said to be dry', () => {
+    const s = measured(archCases()[0].s, 0.42, '2026-12-28T22:00:00Z');       // dry rest of day, rain measured earlier
+    const r = fiveDays(s)![0], h = html(s, archCases()[0].nowMs), row = todayRow(h);
+    expect(r.segs[0].kind).toBe('past');
+    expect(row).toContain('seg seg-past');
+    expect(r.total).toEqual({ text: '~0.4"', kind: 'amount' });              // the measured rain, not "Dry"
+    expect(stripWords(r)).toMatch(/^earlier hours not shown; /);
+    expect(h).toContain('<span aria-hidden="true">Earlier</span><span class="sr-only">Earlier today: hours already past, rain not plotted</span>');
+  });
+
+  it('without today\'s measurement the row says the full day is incomplete, never the rest of the day as the whole', () => {
+    const s = DEC28_9AM(); delete s.observedToday;
+    const h = html(s, DEC28_9AM_NOW), row = todayRow(h);
+    expect(fiveDays(s)![0].total).toEqual({ text: 'Incomplete', kind: 'incomplete' });
+    expect(row).toContain('Rain measured so far today is not available');
+  });
+
+  it('a measurement from another day is not used', () => {
+    const s = measured(DEC28_9AM(), 0.31, '2026-12-27T17:00:00Z');
+    expect(fiveDays(s)![0].total.kind).toBe('incomplete');
+  });
+});

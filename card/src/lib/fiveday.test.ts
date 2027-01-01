@@ -71,8 +71,8 @@ describe('shared axis', () => {
         expect(Number(m[4])).toBeCloseTo(((Number(m[2]) - Number(m[1])) / 24) * 100, 6);
       }
       expect(h).not.toContain('class="tick"');   // continuous track: no internal hour boundaries (v0.13 review)
-      // Today First (PR B): today's row moves up into the Today section, so Looking ahead starts tomorrow (no now mark)
-      expect(h).not.toContain('id="five-day-0"');
+      // Today's row is shown again with its now mark (Dec 31)
+      expect(h).toContain('id="five-day-0"');                 // Today's row is shown again (Dec 31)
     }
   });
 });
@@ -94,7 +94,7 @@ describe('overnight continuity', () => {
     expect(rs[0].description).toBe('Heavy rain, wind · continues overnight');
     expect(rs[3].description).toBe('Showers ending');
     const h = fiveHtml(byId('storm'));
-    expect(h.match(/cont cont-out/g)).toHaveLength(2);   // today's row is in the Today section (PR B)
+    expect(h.match(/cont cont-out/g)).toHaveLength(3);   // Today's row is shown again (Dec 31)
     expect(h.match(/cont cont-in/g)).toHaveLength(3);
   });
 
@@ -123,7 +123,9 @@ describe('dry-state hierarchy', () => {
   it('"Dry" only for a fully forecast day with no rain; rain days lead with an amount; gaps say Incomplete', () => {
     for (const s of scenarios) for (const r of rows(s)) {
       const rain = r.segs.some(g => g.kind === 'rain'), gap = r.segs.some(g => g.kind === 'unknown');
-      if (gap) expect(r.total, `${s.id} ${r.label}`).toEqual({ text: 'Incomplete', kind: 'incomplete' });
+      // Today without today's measured rain cannot give the full day: Incomplete (Dec 31)
+      const unmeasuredToday = r.label === 'Today' && !s.observedToday;
+      if (gap || unmeasuredToday) expect(r.total, `${s.id} ${r.label}`).toEqual({ text: 'Incomplete', kind: 'incomplete' });
       else if (rain) expect(r.total.kind, `${s.id} ${r.label}`).toBe('amount');
       if (r.total.kind === 'dry') expect(rain || gap).toBe(false);
     }
@@ -172,7 +174,8 @@ describe('unknown-data hatching', () => {
     expect(h).toContain('<span aria-hidden="true">No data</span><span class="sr-only">No forecast data</span>');
     expect(h).toContain('Rain forecast only covers through Wed 8 AM.');
     expect(fiveHtml(byId('storm'))).not.toContain('No data</span>');
-    expect(fiveHtml(byId('heat'))).not.toContain('strip-key');      // no rain, no gap: no key
+    // no rain, no gap: the key holds only "Earlier" (Today's elapsed hours, Dec 31)
+    expect(fiveHtml(byId('heat')).match(/<span aria-hidden="true">([^<]+)<\/span>/g)).toEqual(['<span aria-hidden="true">Earlier</span>']);
   });
 
   it('the graph hatches the same hours inside 72', () => {
