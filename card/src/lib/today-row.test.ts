@@ -57,6 +57,16 @@ describe('Today row', () => {
     expect(row).toContain('Rain measured so far today is not available');
   });
 
+  it('more rain forecast with uncertain timing is never "no more rain forecast" (PR #75 review)', () => {
+    const s = measured(archCases()[0].s, 0.42, '2026-12-28T22:00:00Z');
+    s.days[0].rainIn = 0.2;                                                  // the rest of today holds 0.2" in dry-drawn hours
+    const r = fiveDays(s)![0];
+    expect(r.timingUncertain).toBe(true);
+    expect(r.description).not.toMatch(/no more rain/);
+    expect(r.total).toEqual({ text: '~0.6"', kind: 'amount' });
+    expect(todayRow(html(s, archCases()[0].nowMs))).toContain('Rain timing uncertain');
+  });
+
   it('a missing forecast amount for the rest of the day is unknown, never zero (PR #75 review)', () => {
     const s = measured(DEC28_9AM(), 0.31, '2026-12-28T17:00:00Z'); delete s.days[0].rainIn;
     expect(fiveDays(s)![0].total).toEqual({ text: 'Incomplete', kind: 'incomplete' });

@@ -812,14 +812,17 @@ export function fiveDays(s: Scenario): FiveDayRow[] | null {
     const possibleOnly = statesCoverStrip(s) && occ.includes('possible') && !occ.some(c => c === 'light' || c === 'moderate' || c === 'heavy');
     // Today with rain measured earlier and none left in the forecast: never a dry-sounding description beside the
     // measured amount (PR #75 review)
-    const rainedEarlier = k === 0 && row?.label === 'Today' && total.kind === 'amount' && !segs.some(g => g.kind === 'rain' || g.kind === 'possible');
+    const timingUncertain = statesCoverStrip(s) && rainAmount(row?.rainIn) !== null && segs.every(g => g.kind === 'dry' || g.kind === 'past');
+    // ...but not when more rain is forecast with uncertain timing (the strip then says "Rain timing uncertain")
+    const rainedEarlier = k === 0 && row?.label === 'Today' && total.kind === 'amount' && !timingUncertain
+      && !segs.some(g => g.kind === 'rain' || g.kind === 'possible');
     return {
       label: row?.label ?? d.name,
       description: rainedEarlier ? 'Rain earlier · no more rain forecast'
         : possibleOnly ? CLASS_NAME.possible : (row?.description ?? '') + (into ? ' · continues overnight' : ''),
       highF: row?.highF ?? null, lowF: row?.lowF ?? null, segs, now: k === 0 ? s.startHourLocal + nowAt(s) : null,
       continuesFromPrev: from, continuesIntoNext: into, total,
-      timingUncertain: statesCoverStrip(s) && rainAmount(row?.rainIn) !== null && segs.every(g => g.kind === 'dry' || g.kind === 'past'),
+      timingUncertain,
       ...(k === 0 && row?.label === 'Today' ? { restTotal: dayTotal(segs, row.rainIn) } : {}),
     };
   });
