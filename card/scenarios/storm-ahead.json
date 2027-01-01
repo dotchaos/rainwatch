@@ -3,7 +3,7 @@
   "title": "Storm ahead",
   "season": "November",
   "location": "18th & Shotwell",
-  "observedAt": "Monday \u00b7 8:03 AM",
+  "observedAt": "Monday · 8:03 AM",
   "startDay": "Mon",
   "startHourLocal": 8,
   "hazard": "flood",
@@ -268,7 +268,7 @@
     }
   ],
   "alert": {
-    "actionTitle": "Driveway \u00b7 18th & Shotwell",
+    "actionTitle": "Driveway · 18th & Shotwell",
     "action": "Consider flood barriers and moving your car to higher ground before heavy rain arrives.",
     "context": "Local driveway risk isn't validated yet.",
     "prepare": "Consider checking flood barriers before the storm."
@@ -1230,5 +1230,11 @@
       }
     ],
     "dryUntilHour": 41
+  },
+  "observedToday": {
+    "in": 0.0,
+    "hours": 8,
+    "through": "2026-11-15T07:00:00-08:00",
+    "station": "Mint gauge"
   }
 }

@@ -171,10 +171,10 @@ describe('headings and navigation (v0.15)', () => {
     for (const s of scenarios) expect(html(s), s.id).not.toContain('timeline-section');
   });
 
-  it('the daily forecast is "Looking ahead" (PR B)', () => {
+  it('the daily forecast is "Daily forecast" (Dec 31; "Looking ahead" from PR B)', () => {
     for (const s of scenarios) {
       const h = html(s);
-      expect(h).toContain('<section class="more-info"><h2 class="section-title">Looking ahead</h2>');   // plain heading (PR B)
+      expect(h).toContain('<section class="more-info"><h2 class="section-title">Daily forecast</h2>');   // plain heading
       expect(h).not.toContain('More information');
       expect(h).not.toContain('Rain · High / Low');
     }

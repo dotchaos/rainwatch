@@ -24,7 +24,7 @@ describe('blocks: presence and order in every scenario', () => {
     expect(validateScenario(c.s)).toEqual([]);
     const h = html(c);
     // the four persistent blocks, in order
-    const at = ['aria-label="Now"', 'id="today-block-h"', 'Hourly forecast', 'Looking ahead'].map(x => pos(h, x));
+    const at = ['aria-label="Now"', 'id="today-block-h"', 'Hourly forecast', 'Daily forecast'].map(x => pos(h, x));
     expect(at.every(x => x >= 0)).toBe(true);
     expect([...at].sort((x, y) => x - y)).toEqual(at);
     // conditional blocks: present exactly when their derivation says so, in their default or urgent place
@@ -133,7 +133,7 @@ describe('consistency, precision and safeguards', () => {
   it('the existing fixtures render with every persistent block', () => {
     for (const s of scenarios) {
       const h = renderToString(createElement(WeatherCard, { scenario: s } as never));
-      for (const x of ['aria-label="Now"', 'id="today-block-h"', 'Looking ahead']) expect(h, s.id).toContain(x);
+      for (const x of ['aria-label="Now"', 'id="today-block-h"', 'Daily forecast']) expect(h, s.id).toContain(x);
     }
   });
 });

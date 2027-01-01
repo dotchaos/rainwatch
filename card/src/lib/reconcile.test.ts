@@ -26,7 +26,7 @@ describe('one rounding policy', () => {
     expect(rainAmount(0.1)).toBe('~0.1"');
     expect(rainAmount(0.15)).toBe('~0.2"');
     // the hero's event amount uses the same policy as the day rows
-    const s = byId('rain-soon');
+    const s = { ...byId('rain-soon'), observedToday: { in: 0, hours: 1, through: new Date().toISOString(), station: 'SFOC1' } };   // nothing measured yet (Dec 31)
     for (const [x, hero, row] of [[0.15, 'About 0.2" of rain.', '~0.2"'], [0.85, 'About 0.9" of rain.', '~0.9"'], [0.07, 'Under 0.1" of rain.', '<0.1"']] as const) {
       s.rainTotals![0] = { ...s.rainTotals![0], medianIn: x };
       s.days[0] = { ...s.days[0], rainIn: x };
@@ -45,7 +45,7 @@ describe('one rounding policy', () => {
 
 describe('event and day amounts tell one story', () => {
   it('a day whose only rain is the event shows the same amount in the hero and the row (engine: same window)', () => {
-    const s = byId('upcoming');
+    const s = { ...byId('upcoming'), observedToday: { in: 0, hours: 1, through: new Date().toISOString(), station: 'SFOC1' } };   // nothing measured yet (Dec 31)
     // the engine gives a day's only event exactly the day's total (rainwatch/card.py catchment); with equal numbers
     // the card must show equal text
     s.rainTotals![0] = { ...s.rainTotals![0], medianIn: 0.16 };

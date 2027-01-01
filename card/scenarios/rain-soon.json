@@ -1,6 +1,6 @@
 {
   "location": "18th & Shotwell",
-  "observedAt": "Tuesday \u00b7 2 PM",
+  "observedAt": "Tuesday · 2 PM",
   "startDay": "Tue",
   "startHourLocal": 14,
   "provenance": {
@@ -1019,5 +1019,11 @@
       }
     ],
     "dryUntilHour": 2
+  },
+  "observedToday": {
+    "in": 0.0,
+    "hours": 14,
+    "through": "2026-11-15T13:00:00-08:00",
+    "station": "Mint gauge"
   }
 }

@@ -30,7 +30,7 @@ in Official alerts. One that begins after that weather ends, or with none underw
 | Official alerts | conditional: an official product is in force | by urgency: first when it calls for action now (a warning, or a flood product in effect now); otherwise after Next event |
 | Street flood risk / property protection | conditional: the existing eligibility safeguards | by urgency: after Now when the risk window is within the six-hour planning boundary or underway; otherwise after Next event |
 | Hourly forecast | always | after the blocks above |
-| Looking ahead | always | last |
+| Daily forecast | always | last |
 
 ### Now
 - One coherent statement of the current temperature and conditions.
@@ -123,7 +123,7 @@ Rules:
 - Never duplicate Today. Never present an improvement as an all-clear.
 - When several qualify, the earliest is shown.
 
-### Hourly forecast and Looking ahead
+### Hourly forecast and Daily forecast ("Looking ahead" until Dec 31)
 - Unchanged: the scrollable 72-hour hourly forecast starting now; seven future days with amounts, temperatures and
   strips; the shared classifications, native-resolution safeguards and evidence.
 - Repetition is removed without losing meaning: the storm-total figure appears on the storm's first day only
@@ -234,7 +234,7 @@ module says so; nothing is extrapolated.
 | Going outside | What should I wear or bring? | next 6 hours | Rain jacket / Rain boots (unchanged thresholds), clipped to the window |
 | Hourly forecast | How will weather evolve hour by hour? | next 72 hours | 72 hours; icons from the card's class (`rainClass`), possible / light / moderate / heavy each its own glyph |
 | Next rain ("next weather event") | When is the next weather event? | 7 days | from now through the end of the seventh future day, the same endpoint as Looking ahead (`nextRainDays` 8), within contiguous coverage |
-| Looking ahead (daily forecast) | What does a particular day look like? | 7 days | seven future local days, Tomorrow through the seventh (`stripDays` 8 includes today, not shown) |
+| Daily forecast | What does a particular day look like? | 7 days | today (estimated full day) and seven future local days (`stripDays` 8) |
 
 Conditional modules: official alerts (NWS products, as before), significant weather and property protection.
 - **Hero:** exceptional weather only. That means the flood storm hero, the heat hero with an alert, the heat-specific
@@ -421,8 +421,20 @@ Implementation: select the event and its consequence first (Upcoming event, belo
 
 ## Daily rows (five from v0.13; seven with `stripDays`)
 - Today and seven future local days since the seven-day coverage (the card's `stripDays` 8; older cards: five), one
-  row each, on one shared axis (local midnight to midnight). Today's row is not shown (Today First homepage), so seven
-  future days show. Today's hours before now are empty, not dry. Next rain searches to the same endpoint, so rain on the
+  row each, on one shared axis (local midnight to midnight). Today's row is shown first (Dec 31; hidden from the Today
+  First homepage until then), above Tomorrow, under the heading "Daily forecast":
+  - its amount is the estimated full day: rain measured so far (Mint gauge, `observedToday`) plus the forecast for the
+    rest of the day, in the rows' convention (~0.8″). Without today's measurement it reads "Incomplete" with "Rain
+    measured so far today is not available", never the rest of the day shown as the whole. A missing forecast amount
+    for the rest of the day is unknown, never zero: "Incomplete" with "Forecast rain for the rest of today is not
+    available";
+  - rain measured earlier with none left in the forecast reads "Rain earlier · no more rain forecast", never a
+    dry-sounding description beside the measured amount;
+  - its strip is the forecast from now, with the Now marker. Elapsed hours are a dotted line, keyed "Earlier", and
+    said as "earlier hours not shown": never drawn or worded as dry. Observed rain is not plotted until reliable hourly
+    observations and an observed-versus-forecast distinction exist;
+  - the narrative Today block is unchanged.
+  Today's hours before now are empty, not dry. Next rain searches to the same endpoint, so rain on the
   last row is Next rain's event when nothing comes sooner.
 - Source coverage: each day's total uses the ensembles whose runs cover the whole local day; fewer than configured
   (a run that ends inside the week, such as ECMWF's 06/18 UTC runs at 144 h) is recorded on the row (`coverage`,

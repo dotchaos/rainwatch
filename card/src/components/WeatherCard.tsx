@@ -3,7 +3,7 @@ import type React from 'react';
 import { MapPin, Radar, ShieldAlert,  ChevronDown,  Droplets, TriangleAlert, Info } from 'lucide-react';
 import type { Scenario } from '../types';
 import { isUnknown, showTimeline } from '../lib/rules';
-import { edgeNote, eventHero, fiveDays, heroNowNext, hourLabel, hourlyIcon, type EventHero, rainAmount, stripCoverageNote, stripWords, type FiveDayRow } from '../lib/derive';
+import { edgeNote, eventHero, fiveDays, heroNowNext, hourLabel, hourlyIcon, type EventHero, rainAmount, stripCoverageNote, stripWords, todayRowNote, type FiveDayRow } from '../lib/derive';
 import { WeatherIcon } from './WeatherIcon';
 import { isStale, type Burst } from '../lib/nextrain';
 import { radarNowLine, type RadarNow } from '../lib/radarnow';
@@ -198,7 +198,8 @@ const pct = (L: number) => `${(L / 24) * 100}%`;
 
 /** One day's strip: local midnight to midnight on the shared axis (a continuous track; the axis above is the reference). Rain shows how hard it typically falls
  *  (light, moderate, heavy), not the gear rung; dry is one flat neutral; no forecast is hatched; today before now is empty. */
-const STRIP_KEY: Record<'possible' | 'light' | 'moderate' | 'heavy' | 'unknown', [string, string]> = {
+const STRIP_KEY: Record<'past' | 'possible' | 'light' | 'moderate' | 'heavy' | 'unknown', [string, string]> = {
+  past: ['Earlier', 'Earlier today: hours already past, rain not plotted'],
   possible: ['Poss.', 'Possible rain'], light: ['Light', 'Light rain'], moderate: ['Mod.', 'Moderate rain'], heavy: ['Heavy', 'Heavy rain'],
   unknown: ['No data', 'No forecast data'],
 };
@@ -219,21 +220,24 @@ function Strip({ r }: { r: FiveDayRow }) {
 
 /** Five compact day rows on one shared axis (lab, v0.13): rain amount leads, Dry stays quiet. */
 function FiveDays({ s, rows }: { s: Scenario; rows: FiveDayRow[] }) {
-  const shown = rows.filter((r, k) => !(k === 0 && r.label === 'Today')), note = stripCoverageNote(s);
+  // Today's row is shown again (Dec 31): its amount is the estimated full day, its strip the forecast from now, with
+  // the elapsed hours marked apart from dry ones (not plotted yet: no reliable hourly observations)
+  const shown = rows, note = stripCoverageNote(s);
   // the compact key (as Next rain's): only the classes on the shown strips, Dry omitted; full names for screen readers
   const has = (kind: string, i?: number) => shown.some(r => !r.timingUncertain && r.segs.some(g => g.kind === kind && (i === undefined || g.intensity === i)));
-  const key = ([['possible', has('possible')], ['light', has('rain', 1)], ['moderate', has('rain', 2)], ['heavy', has('rain', 3)], ['unknown', has('unknown')]] as const)
+  const key = ([['past', has('past')], ['possible', has('possible')], ['light', has('rain', 1)], ['moderate', has('rain', 2)], ['heavy', has('rain', 3)], ['unknown', has('unknown')]] as const)
     .filter(([, on]) => on).map(([c]) => c);
   return <div className="five-days">
-    <ol className="five-rows">{rows.map((r, k) => k === 0 && r.label === 'Today' ? null : <li className={`five-row${k === 1 ? ' five-row-next' : ''}`} key={r.label} id={`five-day-${k}`} tabIndex={-1}>
+    <ol className="five-rows">{rows.map((r, k) => <li className={`five-row${k === 1 ? ' five-row-next' : ''}${k === 0 && r.label === 'Today' ? ' five-row-today' : ''}`} key={r.label} id={`five-day-${k}`} tabIndex={-1}>
       <div className="five-top"><strong>{r.label}</strong><span className={`total total-${r.total.kind}`}>{r.total.text}</span></div>
       {r.total.kind === 'amount' && dayInStormTotal(s, k) && <p className="in-storm-total">{dayInStormTotal(s, k)}</p>}
-      {r.total.kind === 'incomplete' && dayCoverage(s, k) && <p className="in-storm-total coverage">{dayCoverage(s, k)}</p>}
+      {r.total.kind === 'incomplete' && (dayCoverage(s, k) ?? (k === 0 && r.label === 'Today' ? todayRowNote(s) : null)) &&
+        <p className="in-storm-total coverage">{dayCoverage(s, k) ?? todayRowNote(s)}</p>}
       <div className="five-sub"><span className="five-desc">{r.description}</span><span className="five-temps">{deg(r.highF)} / {deg(r.lowF)}</span></div>
       <Strip r={r} />
     </li>)}</ol>
     {key.length > 0 && <ul className="nr-legend strip-key" aria-label="Key">{key.map(c =>
-      <li key={c}><i className={`nr-sw ${c === 'unknown' ? 'nr-unknown-sw' : `nr-${c}`}`} aria-hidden />
+      <li key={c}><i className={`nr-sw ${c === 'unknown' ? 'nr-unknown-sw' : c === 'past' ? 'nr-past-sw' : `nr-${c}`}`} aria-hidden />
         <span aria-hidden="true">{STRIP_KEY[c][0]}</span><span className="sr-only">{STRIP_KEY[c][1]}</span></li>)}</ul>}
     {note && <p className="edge-note">{note}</p>}
   </div>;
@@ -246,7 +250,7 @@ function MoreInformation({ s, detailsHref, linksOnly = false }: { s: Scenario; d
       <span>{s.provenance.type === 'live' ? s.provenance.note : 'Illustrative scenario only · Not a live forecast or official warning.'}</span></footer>;
   if (linksOnly) return <section className="more-info">{footer}</section>;
   return <section className="more-info">
-    <h2 className="section-title">Looking ahead</h2>
+    <h2 className="section-title">Daily forecast</h2>
     {five ? <FiveDays s={s} rows={five} /> : <div className="days">{s.days.map(d => <div className="day" key={d.label}>
       <div><strong>{d.label}</strong><span className="day-desc">{d.description}{dayAmount(d) && ` · ${dayAmount(d)}`}</span></div>
       <span className="day-temps">{deg(d.highF)} / {deg(d.lowF)}</span>
@@ -278,7 +282,7 @@ export function WeatherCard({ scenario: s, detailsHref, nowMs, radarNow }: { sce
     <MoreInformation s={s} detailsHref={detailsHref} linksOnly />
   </article>;
   // final architecture (DISPLAY-RULES "Card architecture", Dec 28): four persistent blocks (Now, Today, Hourly
-  // forecast, Looking ahead) and four conditional ones, official alerts and property protection placed by urgency
+  // forecast, Daily forecast) and four conditional ones, official alerts and property protection placed by urgency
   const alertsFirst = alertsUrgent(s), floodFirst = floodUrgent(s), clock = nowMs ?? Date.parse(s.provenance?.generated ?? '');
   return <article className="weather-card">
     <Header s={s} />

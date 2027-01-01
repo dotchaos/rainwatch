@@ -1,6 +1,6 @@
 {
   "location": "18th & Shotwell",
-  "observedAt": "Thursday \u00b7 9 AM",
+  "observedAt": "Thursday · 9 AM",
   "startDay": "Thu",
   "startHourLocal": 9,
   "provenance": {
@@ -146,7 +146,8 @@
       "icon": "clear-day",
       "description": "Sunny",
       "lowF": 54,
-      "highF": 72
+      "highF": 72,
+      "rainIn": 0.0
     },
     {
       "label": "Tomorrow",
@@ -923,5 +924,11 @@
       }
     ],
     "dryUntilHour": null
+  },
+  "observedToday": {
+    "in": 0.0,
+    "hours": 9,
+    "through": "2026-11-15T08:00:00-08:00",
+    "station": "Mint gauge"
   }
 }

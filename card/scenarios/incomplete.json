@@ -3,7 +3,7 @@
   "title": "Incomplete forecast",
   "season": "November",
   "location": "18th & Shotwell",
-  "observedAt": "Sunday \u00b7 3:05 PM",
+  "observedAt": "Sunday · 3:05 PM",
   "startDay": "Sun",
   "startHourLocal": 15,
   "hazard": "rain",
@@ -142,7 +142,8 @@
       "icon": "partly-day",
       "description": "Partly cloudy",
       "lowF": 50,
-      "highF": 63
+      "highF": 63,
+      "rainIn": 0.0
     },
     {
       "label": "Tomorrow",
@@ -998,5 +999,11 @@
       }
     ],
     "dryUntilHour": 50
+  },
+  "observedToday": {
+    "in": 0.0,
+    "hours": 15,
+    "through": "2026-11-15T14:00:00-08:00",
+    "station": "Mint gauge"
   }
 }

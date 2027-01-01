@@ -718,6 +718,8 @@ export interface FiveDayRow {
   /** A fully covered day with a measurable total but no possible-or-wetter hour (Nov 30): the strip is replaced by
    *  "Rain timing uncertain". The amount stays; the day is never called dry. */
   timingUncertain: boolean;
+  /** Today's row only (Dec 31): the forecast part's own total (now to midnight), for the strip's words. */
+  restTotal?: DayTotal;
 }
 const LOCAL = (L: number) => L % 24 === 0 ? 'midnight' : L === 12 ? 'noon' : `${L % 12 || 12} ${L < 12 ? 'AM' : 'PM'}`;
 export const INTENSITY_WORDS = ['', 'light', 'moderate', 'heavy'] as const;
@@ -763,12 +765,42 @@ function dayTotal(segs: StripSeg[], rainIn: number | undefined): DayTotal {
   return a ? { text: a, kind: 'quiet' } : { text: 'Dry', kind: 'dry' };
 }
 
+/**
+ * Today's row amount (Dec 31): the estimated full-day rainfall, measured so far (Mint gauge, `observedToday`) plus the
+ * forecast for the rest of the day (the engine's Today figure runs from now to midnight), in the rows' approximation
+ * convention. Without today's measurement the figure would be only the rest of the day, so the row says so rather
+ * than show a part as the whole. Forecast gaps keep the existing "Incomplete".
+ */
+function todayTotal(s: Scenario, segs: StripSeg[], rest: number | undefined): DayTotal {
+  const base = dayTotal(segs, rest);
+  if (base.kind === 'incomplete') return base;
+  if (!todayMeasured(s)) return { text: 'Incomplete', kind: 'incomplete' };
+  // the rest of the day's forecast amount is missing: unknown, never zero (PR #75 review)
+  if (rest === undefined) return { text: 'Incomplete', kind: 'incomplete' };
+  const ob = s.observedToday!;
+  if (ob.in < 0.01) return base;                                   // nothing measured: the forecast alone is the day
+  return { text: rainAmount(ob.in + rest) ?? '<0.1"', kind: 'amount' };
+}
+
+/** Today's measured rain, when it is for the card's own local day. */
+function todayMeasured(s: Scenario): boolean {
+  const ob = s.observedToday;
+  return !!ob && (!s.startDate || new Date(ob.through).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }) === s.startDate);
+}
+
+/** Why Today's row reads "Incomplete", when the reason is Today's own (the forecast-gap note covers gaps). */
+export function todayRowNote(s: Scenario): string | null {
+  if (!todayMeasured(s)) return 'Rain measured so far today is not available';
+  if (s.days[0]?.rainIn === undefined || s.days[0]?.rainIn === null) return 'Forecast rain for the rest of today is not available';
+  return null;
+}
+
 /** The five-day rows, or null when the card has no five-day rain data (older producers, today's live card). */
 export function fiveDays(s: Scenario): FiveDayRow[] | null {
   if (!s.rainHours) return null;
   const days = stripDays(s);
   return days.map((d, k) => {
-    const segs = stripSegs(s, d), row = s.days[k], total = dayTotal(segs, row?.rainIn);
+    const segs = stripSegs(s, d), row = s.days[k], total = k === 0 && row?.label === 'Today' ? todayTotal(s, segs, row.rainIn) : dayTotal(segs, row?.rainIn);
     const into = k < days.length - 1 && intensityAt(s, d.end - 1) > 0 && intensityAt(s, d.end) > 0;
     const from = k > 0 && intensityAt(s, d.start - 1) > 0 && intensityAt(s, d.start) > 0;
     // possible hours but no measurable-rain hour (the shared hourly classes): the description says so, never a bare
@@ -778,12 +810,20 @@ export function fiveDays(s: Scenario): FiveDayRow[] | null {
     const dayHours = Array.from({ length: 24 }, (_, L) => d.start + L - d.localStart).filter(h => h >= nowAt(s));
     const occ = dayHours.map(h => periodClass(s, h));
     const possibleOnly = statesCoverStrip(s) && occ.includes('possible') && !occ.some(c => c === 'light' || c === 'moderate' || c === 'heavy');
+    // Today with rain measured earlier and none left in the forecast: never a dry-sounding description beside the
+    // measured amount (PR #75 review)
+    const timingUncertain = statesCoverStrip(s) && rainAmount(row?.rainIn) !== null && segs.every(g => g.kind === 'dry' || g.kind === 'past');
+    // ...but not when more rain is forecast with uncertain timing (the strip then says "Rain timing uncertain")
+    const rainedEarlier = k === 0 && row?.label === 'Today' && total.kind === 'amount' && !timingUncertain
+      && !segs.some(g => g.kind === 'rain' || g.kind === 'possible');
     return {
       label: row?.label ?? d.name,
-      description: possibleOnly ? CLASS_NAME.possible : (row?.description ?? '') + (into ? ' · continues overnight' : ''),
+      description: rainedEarlier ? 'Rain earlier · no more rain forecast'
+        : possibleOnly ? CLASS_NAME.possible : (row?.description ?? '') + (into ? ' · continues overnight' : ''),
       highF: row?.highF ?? null, lowF: row?.lowF ?? null, segs, now: k === 0 ? s.startHourLocal + nowAt(s) : null,
       continuesFromPrev: from, continuesIntoNext: into, total,
-      timingUncertain: statesCoverStrip(s) && rainAmount(row?.rainIn) !== null && segs.every(g => g.kind === 'dry' || g.kind === 'past'),
+      timingUncertain,
+      ...(k === 0 && row?.label === 'Today' ? { restTotal: dayTotal(segs, row.rainIn) } : {}),
     };
   });
 }
@@ -795,6 +835,9 @@ export function stripWords(r: FiveDayRow): string {
   const rain = r.segs.filter(g => g.kind === 'rain' || g.kind === 'possible')
     .map(g => `${g.kind === 'possible' ? 'possible' : INTENSITY_WORDS[g.intensity!]} rain ${LOCAL(g.from)}–${LOCAL(g.to)}`);
   const gap = r.segs.find(g => g.kind === 'unknown');
+  // today's elapsed hours are not plotted: say so, so they never read as dry (Dec 31)
+  const past = r.segs.find(g => g.kind === 'past');
+  if (past) { const rest = stripWords({ ...r, segs: r.segs.filter(g => g.kind !== 'past'), total: r.restTotal ?? r.total }); return `earlier hours not shown; ${rest}`; }
   const parts = [rain.length ? rain.join(', ') : gap ? '' : r.total.kind === 'quiet' ? 'rain timing not shown' : 'no rain'];
   if (gap) parts.push(gap.from === 0 ? 'no forecast this day' : `no forecast after ${LOCAL(gap.from)}`);
   return parts.filter(Boolean).join('; ');
