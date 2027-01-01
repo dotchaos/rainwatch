@@ -16,13 +16,11 @@
  },
  "last_card": "2027-01-01T22",
  "last_flood": "2027-01-01T22",
- "last_hrrr": "2027-01-01T20:00:00+00:00:f4f4fc2a74a0832d",
+ "last_hrrr": "2027-01-01T21:00:00+00:00:f4f4fc2a74a0832d",
  "last_shading": "2027-01-01T22",
  "last_signals": "2027-01-01T22",
  "last_snapshot": "2027-01-01T22",
  "nws_seen": [
-  "urn:oid:2.49.0.1.840.0.1bcd9e26b169becd39282a066f93814683bf9e7a.001.3",
-  "urn:oid:2.49.0.1.840.0.1bcd9e26b169becd39282a066f93814683bf9e7a.001.1",
   "urn:oid:2.49.0.1.840.0.1bcd9e26b169becd39282a066f93814683bf9e7a.001.2",
   "urn:oid:2.49.0.1.840.0.b3b7467ec118410acd2c9b37abd99986a1ff1521.001.2",
   "urn:oid:2.49.0.1.840.0.b3b7467ec118410acd2c9b37abd99986a1ff1521.001.3",
@@ -220,7 +218,9 @@
   "urn:oid:2.49.0.1.840.0.b2756f7b34873ba5040a6c6a57aa1f8c7b347758.001.1",
   "urn:oid:2.49.0.1.840.0.dbd72a334ded73f69259b5e9f61fe1cafb36b079.001.2",
   "urn:oid:2.49.0.1.840.0.dbd72a334ded73f69259b5e9f61fe1cafb36b079.001.3",
-  "urn:oid:2.49.0.1.840.0.dbd72a334ded73f69259b5e9f61fe1cafb36b079.001.1"
+  "urn:oid:2.49.0.1.840.0.dbd72a334ded73f69259b5e9f61fe1cafb36b079.001.1",
+  "urn:oid:2.49.0.1.840.0.e5699ff779df07f4f46d663d97c4c20ebb6154f7.002.1",
+  "urn:oid:2.49.0.1.840.0.e5699ff779df07f4f46d663d97c4c20ebb6154f7.002.2"
  ],
  "raw_backfill_SFOC1": "2026-11-17T17:38:06.552804+00:00",
  "runs_seen": [
