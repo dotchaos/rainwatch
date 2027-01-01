@@ -774,12 +774,25 @@ function dayTotal(segs: StripSeg[], rainIn: number | undefined): DayTotal {
 function todayTotal(s: Scenario, segs: StripSeg[], rest: number | undefined): DayTotal {
   const base = dayTotal(segs, rest);
   if (base.kind === 'incomplete') return base;
-  const ob = s.observedToday;
-  const sameDay = ob && (!s.startDate || new Date(ob.through).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }) === s.startDate);
-  if (!ob || !sameDay) return { text: 'Incomplete', kind: 'incomplete' };
-  const day = ob.in + (rest ?? 0);
+  if (!todayMeasured(s)) return { text: 'Incomplete', kind: 'incomplete' };
+  // the rest of the day's forecast amount is missing: unknown, never zero (PR #75 review)
+  if (rest === undefined) return { text: 'Incomplete', kind: 'incomplete' };
+  const ob = s.observedToday!;
   if (ob.in < 0.01) return base;                                   // nothing measured: the forecast alone is the day
-  return { text: rainAmount(day) ?? '<0.1"', kind: 'amount' };
+  return { text: rainAmount(ob.in + rest) ?? '<0.1"', kind: 'amount' };
+}
+
+/** Today's measured rain, when it is for the card's own local day. */
+function todayMeasured(s: Scenario): boolean {
+  const ob = s.observedToday;
+  return !!ob && (!s.startDate || new Date(ob.through).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }) === s.startDate);
+}
+
+/** Why Today's row reads "Incomplete", when the reason is Today's own (the forecast-gap note covers gaps). */
+export function todayRowNote(s: Scenario): string | null {
+  if (!todayMeasured(s)) return 'Rain measured so far today is not available';
+  if (s.days[0]?.rainIn === undefined || s.days[0]?.rainIn === null) return 'Forecast rain for the rest of today is not available';
+  return null;
 }
 
 /** The five-day rows, or null when the card has no five-day rain data (older producers, today's live card). */
@@ -797,9 +810,13 @@ export function fiveDays(s: Scenario): FiveDayRow[] | null {
     const dayHours = Array.from({ length: 24 }, (_, L) => d.start + L - d.localStart).filter(h => h >= nowAt(s));
     const occ = dayHours.map(h => periodClass(s, h));
     const possibleOnly = statesCoverStrip(s) && occ.includes('possible') && !occ.some(c => c === 'light' || c === 'moderate' || c === 'heavy');
+    // Today with rain measured earlier and none left in the forecast: never a dry-sounding description beside the
+    // measured amount (PR #75 review)
+    const rainedEarlier = k === 0 && row?.label === 'Today' && total.kind === 'amount' && !segs.some(g => g.kind === 'rain' || g.kind === 'possible');
     return {
       label: row?.label ?? d.name,
-      description: possibleOnly ? CLASS_NAME.possible : (row?.description ?? '') + (into ? ' · continues overnight' : ''),
+      description: rainedEarlier ? 'Rain earlier · no more rain forecast'
+        : possibleOnly ? CLASS_NAME.possible : (row?.description ?? '') + (into ? ' · continues overnight' : ''),
       highF: row?.highF ?? null, lowF: row?.lowF ?? null, segs, now: k === 0 ? s.startHourLocal + nowAt(s) : null,
       continuesFromPrev: from, continuesIntoNext: into, total,
       timingUncertain: statesCoverStrip(s) && rainAmount(row?.rainIn) !== null && segs.every(g => g.kind === 'dry' || g.kind === 'past'),

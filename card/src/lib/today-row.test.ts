@@ -12,6 +12,7 @@ import { DEC28_9AM, DEC28_9AM_NOW } from './nextrain-cases';
 import { archCases } from './arch-cases';
 import { fiveDays, stripWords } from './derive';
 import { todayBlock } from './blocks';
+import { scenarios } from '../data/scenarios';
 
 const measured = (s: Scenario, inches: number, through: string) => { s.observedToday = { in: inches, hours: 9, through, station: 'Mint gauge' }; return s; };
 const html = (s: Scenario, nowMs?: number) => renderToString(createElement(WeatherCard, { scenario: s, nowMs }));
@@ -43,6 +44,8 @@ describe('Today row', () => {
     expect(r.segs[0].kind).toBe('past');
     expect(row).toContain('seg seg-past');
     expect(r.total).toEqual({ text: '~0.4"', kind: 'amount' });              // the measured rain, not "Dry"
+    expect(r.description).toBe('Rain earlier · no more rain forecast');       // never a dry description beside it
+    expect(row.replace(/<[^>]+>/g, ' ')).not.toMatch(/\bDry\b|Sunny|Clear/);
     expect(stripWords(r)).toMatch(/^earlier hours not shown; /);
     expect(h).toContain('<span aria-hidden="true">Earlier</span><span class="sr-only">Earlier today: hours already past, rain not plotted</span>');
   });
@@ -52,6 +55,17 @@ describe('Today row', () => {
     const h = html(s, DEC28_9AM_NOW), row = todayRow(h);
     expect(fiveDays(s)![0].total).toEqual({ text: 'Incomplete', kind: 'incomplete' });
     expect(row).toContain('Rain measured so far today is not available');
+  });
+
+  it('a missing forecast amount for the rest of the day is unknown, never zero (PR #75 review)', () => {
+    const s = measured(DEC28_9AM(), 0.31, '2026-12-28T17:00:00Z'); delete s.days[0].rainIn;
+    expect(fiveDays(s)![0].total).toEqual({ text: 'Incomplete', kind: 'incomplete' });
+    expect(todayRow(html(s, DEC28_9AM_NOW))).toContain('Forecast rain for the rest of today is not available');
+  });
+
+  it('the illustrative scenarios carry representative gauge readings: no Today row reads Incomplete', () => {
+    for (const x of scenarios) expect(fiveDays(x)![0].total.kind, x.id).not.toBe('incomplete');
+    expect(fiveDays(scenarios.find(x => x.id === 'storm')!)![0].total.text).toBe('~3.0"');   // 0.85" so far + 2.1" more
   });
 
   it('a measurement from another day is not used', () => {

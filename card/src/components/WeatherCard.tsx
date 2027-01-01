@@ -3,7 +3,7 @@ import type React from 'react';
 import { MapPin, Radar, ShieldAlert,  ChevronDown,  Droplets, TriangleAlert, Info } from 'lucide-react';
 import type { Scenario } from '../types';
 import { isUnknown, showTimeline } from '../lib/rules';
-import { edgeNote, eventHero, fiveDays, heroNowNext, hourLabel, hourlyIcon, type EventHero, rainAmount, stripCoverageNote, stripWords, type FiveDayRow } from '../lib/derive';
+import { edgeNote, eventHero, fiveDays, heroNowNext, hourLabel, hourlyIcon, type EventHero, rainAmount, stripCoverageNote, stripWords, todayRowNote, type FiveDayRow } from '../lib/derive';
 import { WeatherIcon } from './WeatherIcon';
 import { isStale, type Burst } from '../lib/nextrain';
 import { radarNowLine, type RadarNow } from '../lib/radarnow';
@@ -231,8 +231,8 @@ function FiveDays({ s, rows }: { s: Scenario; rows: FiveDayRow[] }) {
     <ol className="five-rows">{rows.map((r, k) => <li className={`five-row${k === 1 ? ' five-row-next' : ''}${k === 0 && r.label === 'Today' ? ' five-row-today' : ''}`} key={r.label} id={`five-day-${k}`} tabIndex={-1}>
       <div className="five-top"><strong>{r.label}</strong><span className={`total total-${r.total.kind}`}>{r.total.text}</span></div>
       {r.total.kind === 'amount' && dayInStormTotal(s, k) && <p className="in-storm-total">{dayInStormTotal(s, k)}</p>}
-      {r.total.kind === 'incomplete' && (dayCoverage(s, k) ?? (k === 0 && r.label === 'Today' ? 'Rain measured so far today is not available' : null)) &&
-        <p className="in-storm-total coverage">{dayCoverage(s, k) ?? 'Rain measured so far today is not available'}</p>}
+      {r.total.kind === 'incomplete' && (dayCoverage(s, k) ?? (k === 0 && r.label === 'Today' ? todayRowNote(s) : null)) &&
+        <p className="in-storm-total coverage">{dayCoverage(s, k) ?? todayRowNote(s)}</p>}
       <div className="five-sub"><span className="five-desc">{r.description}</span><span className="five-temps">{deg(r.highF)} / {deg(r.lowF)}</span></div>
       <Strip r={r} />
     </li>)}</ol>

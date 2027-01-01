@@ -114,7 +114,9 @@ describe('overnight continuity', () => {
 
   it('each day keeps its own total: an overnight event is not merged or counted twice', () => {
     for (const s of scenarios) rows(s).forEach((r, k) => {
-      if (r.total.kind === 'amount' && s.days[k].rainIn !== undefined && s.days[k].rainIn! >= 0.1) expect(r.total.text).toBe(`~${tenths(s.days[k].rainIn!)}"`);
+      // Today's row adds the rain measured so far (Dec 31): its total is measured + the rest of the day
+      const day = k === 0 && r.label === 'Today' ? (s.days[0].rainIn ?? 0) + (s.observedToday?.in ?? 0) : s.days[k].rainIn;
+      if (r.total.kind === 'amount' && day !== undefined && day >= 0.1) expect(r.total.text).toBe(`~${tenths(day)}"`);
     });
   });
 });
@@ -148,7 +150,7 @@ describe('dry-state hierarchy', () => {
 
   it('rendered: rain rows get the bold class, dry rows the quiet one', () => {
     const h = fiveHtml(byId('october'));
-    expect(h.match(/total total-dry/g)).toHaveLength(3);   // today's row is in the Today section (PR B)
+    expect(h.match(/total total-dry/g)).toHaveLength(4);   // Today's row is shown again (Dec 31): a dry day, nothing measured
     expect(h.match(/total total-amount/g)).toHaveLength(1);   // Monday's showers
   });
 });

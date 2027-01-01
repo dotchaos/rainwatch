@@ -425,7 +425,11 @@ Implementation: select the event and its consequence first (Upcoming event, belo
   First homepage until then), above Tomorrow, under the heading "Daily forecast":
   - its amount is the estimated full day: rain measured so far (Mint gauge, `observedToday`) plus the forecast for the
     rest of the day, in the rows' convention (~0.8″). Without today's measurement it reads "Incomplete" with "Rain
-    measured so far today is not available", never the rest of the day shown as the whole;
+    measured so far today is not available", never the rest of the day shown as the whole. A missing forecast amount
+    for the rest of the day is unknown, never zero: "Incomplete" with "Forecast rain for the rest of today is not
+    available";
+  - rain measured earlier with none left in the forecast reads "Rain earlier · no more rain forecast", never a
+    dry-sounding description beside the measured amount;
   - its strip is the forecast from now, with the Now marker. Elapsed hours are a dotted line, keyed "Earlier", and
     said as "earlier hours not shown": never drawn or worded as dry. Observed rain is not plotted until reliable hourly
     observations and an observed-versus-forecast distinction exist;

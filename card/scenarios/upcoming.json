@@ -3,7 +3,7 @@
   "title": "Bigger storm ahead",
   "season": "November",
   "location": "18th & Shotwell",
-  "observedAt": "Sunday \u00b7 4:41 PM",
+  "observedAt": "Sunday · 4:41 PM",
   "startDay": "Sun",
   "startHourLocal": 16,
   "hazard": "rain",
@@ -1013,5 +1013,11 @@
       }
     ],
     "dryUntilHour": 0
+  },
+  "observedToday": {
+    "in": 0.12,
+    "hours": 16,
+    "through": "2026-11-15T15:00:00-08:00",
+    "station": "Mint gauge"
   }
 }
