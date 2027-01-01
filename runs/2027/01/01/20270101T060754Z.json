@@ -1,0 +1,109 @@
+{
+ "run": "20270101T060754Z",
+ "collector_version": "1.2",
+ "started": "2027-01-01T06:07:54.549742+00:00",
+ "sources": {
+  "nws_gridpoint": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 0.2,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "wpc_ero": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 2.7,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "refs": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 4.2,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  },
+  "wpc_qpf": {
+   "execution": "ok",
+   "collection": "complete",
+   "incomplete_reason": null,
+   "seconds": 3.8,
+   "failures": 0,
+   "health": "healthy",
+   "health_reason": null,
+   "incomplete_runs": 0,
+   "incomplete_since": null
+  }
+ },
+ "failures": [],
+ "coverage": {
+  "nws_gridpoint": {
+   "complete": true,
+   "empty_products": []
+  },
+  "wpc_ero": {
+   "days_ok": 5,
+   "days_failed": 0,
+   "unknown": 0,
+   "complete": true
+  },
+  "refs": {
+   "listed_on_server": 2100,
+   "collected": 2100,
+   "outstanding": 0,
+   "collected_this_run": 0,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "oldest_outstanding_cycle": null,
+   "awaiting_publication": 0,
+   "awaiting_sample": [],
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  },
+  "wpc_qpf": {
+   "listed_on_server": 803,
+   "collected": 803,
+   "outstanding": 0,
+   "collected_this_run": 5,
+   "revised_this_run": 0,
+   "deferred_this_run": 0,
+   "awaiting_publication": 3,
+   "expired_declared": 0,
+   "complete": true,
+   "reason": null
+  }
+ },
+ "nws_update_time": "2026-12-31T22:11:58+00:00",
+ "finished": "2027-01-01T06:08:05.690752+00:00",
+ "http_requests": 20,
+ "requests_skipped_at_deadline": 0,
+ "execution_ok": true,
+ "collection_complete": true,
+ "declared": {},
+ "health": "healthy",
+ "counts": {
+  "nws_gridpoint": {
+   "duplicate": 2
+  },
+  "wpc_ero": {
+   "duplicate": 5
+  },
+  "wpc_qpf": {
+   "new": 10
+  }
+ }
+}
